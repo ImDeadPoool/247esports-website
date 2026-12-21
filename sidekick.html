@@ -7,39 +7,39 @@
     <meta name="description" content="Explore Sidekick v2 by 24/7 Esports — privacy-first geo-radar, 1v1–5v5 Clash Arena, scheduled LFG sessions, Guild Command clans, Season 01 Leaderboard, 2.5D Operative Forge, and Sidecoin economy.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-void: #05070B;
-            --bg-elevated: #0A0E17;
-            --bg-card: rgba(13, 18, 28, 0.82);
-            --bg-card-hover: rgba(19, 27, 41, 0.96);
-            --text-main: #F8FAFC;
-            --text-secondary: #CBD5E1;
-            --text-muted: #94A3B8;
-            --accent-cyan: #00F0FF;
-            --accent-cyan-soft: rgba(0, 240, 255, 0.14);
-            --accent-cyan-border: rgba(0, 240, 255, 0.36);
-            --accent-purple: #A855F7;
-            --accent-purple-soft: rgba(168, 85, 247, 0.14);
-            --accent-purple-border: rgba(168, 85, 247, 0.38);
-            --accent-orange: #FF8C00;
-            --accent-orange-soft: rgba(255, 140, 0, 0.14);
-            --accent-orange-border: rgba(255, 140, 0, 0.38);
-            --accent-emerald: #10B981;
-            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
-            --accent-emerald-border: rgba(16, 185, 129, 0.38);
-            --accent-gold: #FACC15;
-            --accent-gold-soft: rgba(250, 204, 21, 0.12);
-            --accent-gold-border: rgba(250, 204, 21, 0.38);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.16);
-            --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --bg-arena: #07070A;
+            --text-primary: #FAFAFC;
+            --text-secondary: #D0D5E0;
+            --text-muted: #9299AA;
+            --volt: #D9FF00;
+            --volt-soft: rgba(217, 255, 0, 0.14);
+            --volt-border: rgba(217, 255, 0, 0.45);
+            --crimson: #FF2A4B;
+            --crimson-soft: rgba(255, 42, 75, 0.15);
+            --crimson-border: rgba(255, 42, 75, 0.45);
+            --emerald: #10B981;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --emerald-border: rgba(16, 185, 129, 0.42);
+            --violet: #A855F7;
+            --violet-soft: rgba(168, 85, 247, 0.14);
+            --violet-border: rgba(168, 85, 247, 0.42);
+            --gold: #FACC15;
+            --gold-soft: rgba(250, 204, 21, 0.12);
+            --gold-border: rgba(250, 204, 21, 0.42);
+            /* Liquid Glass Tokens */
+            --glass-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(217, 255, 0, 0.03) 100%);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-shadow: 0 22px 54px rgba(0, 0, 0, 0.56), inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -1px 1px rgba(255, 255, 255, 0.05), inset 1px 0 0 rgba(255, 255, 255, 0.12);
+            --glass-blur: blur(22px) saturate(165%);
+            --font-display: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
             --header-h: 72px;
-            --radius-lg: 18px;
-            --radius-md: 12px;
+            --radius-glass: 22px;
+            --radius-glass-sm: 14px;
         }
 
         * {
@@ -50,30 +50,36 @@
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: calc(var(--header-h) + 20px);
+            scroll-padding-top: calc(var(--header-h) + 46px);
             overflow-x: clip;
         }
 
         body {
-            background-color: var(--bg-void);
-            color: var(--text-main);
+            background-color: var(--bg-arena);
+            color: var(--text-primary);
             font-family: var(--font-body);
             line-height: 1.55;
-            letter-spacing: -0.01em;
             overflow-x: clip;
             -webkit-font-smoothing: antialiased;
         }
 
+        /* Ambient refracting floodlights matching homepage */
         body::before {
             content: "";
             position: fixed;
             inset: 0;
-            background-image:
-                radial-gradient(circle at 14% 12%, rgba(0, 240, 255, 0.07) 0%, transparent 42%),
-                radial-gradient(circle at 86% 45%, rgba(168, 85, 247, 0.06) 0%, transparent 44%),
-                linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+            background:
+                radial-gradient(circle 520px at 14% 12%, rgba(217, 255, 0, 0.15) 0%, transparent 65%),
+                radial-gradient(circle 560px at 88% 20%, rgba(255, 42, 75, 0.15) 0%, transparent 65%),
+                radial-gradient(circle 520px at 20% 66%, rgba(168, 85, 247, 0.11) 0%, transparent 65%),
+                radial-gradient(circle 480px at 82% 84%, rgba(217, 255, 0, 0.1) 0%, transparent 65%),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255, 255, 255, 0.016) 0px,
+                    rgba(255, 255, 255, 0.016) 1px,
+                    transparent 1px,
+                    transparent 20px
+                );
             z-index: -2;
             pointer-events: none;
         }
@@ -81,156 +87,86 @@
         a {
             text-decoration: none;
             color: inherit;
-            transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
         }
 
         ul { list-style: none; }
-
-        img, video, svg {
-            display: block;
-            max-width: 100%;
-        }
+        img, video, svg { display: block; max-width: 100%; }
 
         code {
             font-family: var(--font-mono);
-            font-size: 0.86em;
-            color: var(--accent-cyan);
-            background: rgba(0, 240, 255, 0.08);
-            border: 1px solid rgba(0, 240, 255, 0.18);
+            font-size: 0.85em;
+            color: var(--volt);
+            background: rgba(217, 255, 0, 0.09);
+            border: 1px solid rgba(217, 255, 0, 0.22);
             padding: 1px 6px;
-            border-radius: 5px;
+            border-radius: 6px;
         }
 
         .container {
             width: 100%;
-            max-width: 1220px;
+            max-width: 1240px;
             margin: 0 auto;
             padding: 0 24px;
         }
 
         section {
-            padding: 76px 0;
+            padding: 78px 0;
             position: relative;
         }
 
-        .section-divider {
-            border-top: 1px solid var(--border-subtle);
+        /* Liquid Glass Panel */
+        .liquid-glass {
+            --mx: 50%;
+            --my: 50%;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-glass);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* --- SHARED COMPONENTS --- */
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 13px;
-            border-radius: 999px;
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            margin-bottom: 14px;
-            background: var(--accent-cyan-soft);
-            color: var(--accent-cyan);
-            border: 1px solid var(--accent-cyan-border);
+        .liquid-glass::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(360px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.11), transparent 62%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            z-index: 0;
         }
 
-        .eyebrow-purple {
-            background: var(--accent-purple-soft);
-            color: #E9D5FF;
-            border-color: var(--accent-purple-border);
+        .liquid-glass:hover::after { opacity: 1; }
+
+        /* Top Scroll Progress Rail */
+        .scroll-rail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--volt) 0%, var(--crimson) 100%);
+            z-index: 1100;
+            transition: width 0.08s linear;
         }
 
-        .eyebrow-gold {
-            background: var(--accent-gold-soft);
-            color: #FDE047;
-            border-color: var(--accent-gold-border);
-        }
-
-        .eyebrow-emerald {
-            background: var(--accent-emerald-soft);
-            color: #6EE7B7;
-            border-color: var(--accent-emerald-border);
-        }
-
-        .section-head {
-            text-align: center;
-            max-width: 760px;
-            margin: 0 auto 42px;
-        }
-
-        .section-head h2 {
-            font-family: var(--font-heading);
-            font-size: clamp(1.9rem, 3.2vw, 2.6rem);
-            font-weight: 800;
-            line-height: 1.12;
-            letter-spacing: -0.025em;
-            margin-bottom: 12px;
-        }
-
-        .section-head p {
-            color: var(--text-muted);
-            font-size: 1rem;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 22px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.92rem;
-            cursor: pointer;
-            border: 1px solid transparent;
-            white-space: nowrap;
-        }
-
-        .btn-cyan {
-            background: var(--accent-cyan);
-            color: #030712;
-            font-weight: 700;
-            box-shadow: 0 6px 24px rgba(0, 240, 255, 0.24);
-        }
-        .btn-cyan:hover {
-            background: #FFFFFF;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.38);
-        }
-
-        .btn-ghost {
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-main);
-            border-color: var(--border-strong);
-        }
-        .btn-ghost:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent-cyan-border);
-            transform: translateY(-2px);
-        }
-
-        .glass-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        /* --- HEADER --- */
+        /* --- LIQUID GLASS HEADER --- */
         header {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: var(--header-h);
+            background: linear-gradient(180deg, rgba(16, 17, 24, 0.72) 0%, rgba(10, 11, 16, 0.56) 100%);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
             z-index: 1000;
-            background: rgba(5, 7, 11, 0.86);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--border-subtle);
         }
 
         .nav-inner {
@@ -241,47 +177,58 @@
             gap: 18px;
         }
 
-        .logo-text {
-            font-family: var(--font-heading);
-            font-weight: 900;
-            font-size: 1.25rem;
-            letter-spacing: -0.03em;
+        .brand-mark {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            color: var(--text-main);
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
             flex-shrink: 0;
         }
 
-        .logo-mark {
+        .brand-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
-            color: var(--accent-cyan);
-            font-size: 0.95rem;
+            padding: 3px 10px;
+            background: var(--volt);
+            color: #07070A;
+            font-size: 1.02rem;
+            font-weight: 900;
+            border-radius: 7px;
+            box-shadow: 0 0 18px rgba(217, 255, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 22px;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
 
         .nav-links a {
-            font-size: 0.86rem;
-            font-weight: 500;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             color: var(--text-muted);
-            padding: 4px 0;
+            padding: 7px 12px;
+            border-radius: 999px;
         }
 
         .nav-links a:hover,
         .nav-links a.active {
-            color: var(--accent-cyan);
+            color: #07070A;
+            background: var(--volt);
+            box-shadow: 0 4px 14px rgba(217, 255, 0, 0.25);
         }
 
         .nav-actions {
@@ -291,42 +238,73 @@
             flex-shrink: 0;
         }
 
-        .nav-back {
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
+        .btn-glass-volt {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #E5FF33 0%, #C7EC00 100%);
+            color: #07070A;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 10px 28px rgba(217, 255, 0, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+            white-space: nowrap;
         }
-        .nav-back:hover {
-            border-color: var(--accent-cyan-border);
-            color: var(--accent-cyan);
+        .btn-glass-volt:hover {
+            background: linear-gradient(180deg, #FFFFFF 0%, #E8ECEF 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(255, 255, 255, 0.26), inset 0 1px 1px #FFFFFF;
         }
 
-        .nav-cta {
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.84rem;
-            font-weight: 700;
-            background: var(--accent-cyan-soft);
-            color: var(--accent-cyan);
-            border: 1px solid var(--accent-cyan-border);
+        .btn-glass-frosted {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 14px;
+            background: linear-gradient(140deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+            white-space: nowrap;
         }
-        .nav-cta:hover {
-            background: var(--accent-cyan);
-            color: #030712;
+        .btn-glass-frosted:hover {
+            border-color: var(--volt-border);
+            color: var(--volt);
+            transform: translateY(-2px);
+        }
+
+        .nav-cta-sm {
+            padding: 8px 16px;
+            font-size: 0.88rem;
+            border-radius: 999px;
         }
 
         .mobile-toggle {
             display: none;
             width: 40px;
             height: 40px;
-            border-radius: 9px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-main);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--text-primary);
             font-size: 1.2rem;
             cursor: pointer;
             align-items: center;
@@ -339,32 +317,137 @@
             top: var(--header-h);
             left: 0;
             width: 100%;
-            background: rgba(8, 11, 18, 0.98);
-            backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(12, 13, 19, 0.88);
+            backdrop-filter: blur(26px) saturate(180%);
+            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
             padding: 18px 24px 24px;
             z-index: 999;
         }
         .mobile-drawer.open { display: block; }
-        .mobile-drawer ul {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
+        .mobile-drawer ul { display: grid; gap: 10px; margin-bottom: 16px; }
         .mobile-drawer a {
             display: block;
             padding: 8px 0;
-            font-size: 1rem;
-            font-weight: 600;
+            font-family: var(--font-display);
+            font-size: 1.22rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* --- BROADCAST TICKER --- */
+        .ticker-bar {
+            margin-top: var(--header-h);
+            background: rgba(255, 255, 255, 0.035);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            height: 38px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ticker-track {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            white-space: nowrap;
+            animation: tickerScroll 28s linear infinite;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
             color: var(--text-secondary);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+        .ticker-tag { color: var(--volt); }
+        .ticker-sep { color: var(--crimson); }
+
+        @keyframes tickerScroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* --- SHARED SECTION HEADER --- */
+        .section-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 38px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--volt);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .section-top h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2.15rem, 4vw, 3.15rem);
+            font-weight: 900;
+            line-height: 0.96;
+            text-transform: uppercase;
+        }
+
+        .section-top p {
+            max-width: 460px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            color: var(--volt);
+            border: 1px solid var(--volt-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .eyebrow-crimson {
+            color: #FF8DA1;
+            border-color: var(--crimson-border);
+            background: var(--crimson-soft);
+        }
+
+        .eyebrow-emerald {
+            color: #6EE7B7;
+            border-color: var(--emerald-border);
+            background: var(--emerald-soft);
+        }
+
+        .eyebrow-violet {
+            color: #E9D5FF;
+            border-color: var(--violet-border);
+            background: var(--violet-soft);
         }
 
         /* --- HERO --- */
         .hero {
-            padding-top: calc(var(--header-h) + 46px);
-            padding-bottom: 68px;
+            padding: 60px 0 74px;
         }
 
         .hero-grid {
@@ -375,68 +458,78 @@
         }
 
         .hero h1 {
-            font-family: var(--font-heading);
-            font-size: clamp(2.4rem, 4.4vw, 3.8rem);
-            line-height: 1.04;
+            font-family: var(--font-display);
+            font-size: clamp(3.1rem, 5.8vw, 5rem);
             font-weight: 900;
-            letter-spacing: -0.035em;
-            margin-bottom: 16px;
+            line-height: 0.92;
+            text-transform: uppercase;
+            margin-bottom: 18px;
         }
 
-        .hero h1 .cyan {
-            color: var(--accent-cyan);
-            text-shadow: 0 0 34px rgba(0, 240, 255, 0.3);
+        .hero h1 .volt-word {
+            color: var(--volt);
+            font-style: italic;
+            text-shadow: 0 0 36px rgba(217, 255, 0, 0.26);
         }
 
         .hero-subtitle {
-            font-size: 1.02rem;
-            color: var(--text-muted);
-            max-width: 510px;
-            margin-bottom: 24px;
+            font-size: 1.01rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin-bottom: 26px;
         }
 
         .hero-actions {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 26px;
+            margin-bottom: 28px;
         }
 
         .hero-stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 10px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-subtle);
         }
 
         .stat-box {
-            background: rgba(15, 20, 32, 0.58);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 11px 12px;
+            border-radius: 15px;
+            padding: 13px 12px;
         }
 
         .stat-num {
-            font-family: var(--font-heading);
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--text-main);
-            line-height: 1.15;
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--volt);
+            line-height: 1;
+            position: relative;
+            z-index: 1;
         }
 
         .stat-label {
-            font-size: 0.72rem;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
             color: var(--text-muted);
-            margin-top: 2px;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
         }
 
         .hero-stage {
-            border-radius: 20px;
+            padding: 10px;
+            border-color: var(--volt-border);
+        }
+
+        .hero-stage-inner {
+            border-radius: 14px;
             overflow: hidden;
-            border: 1px solid var(--accent-cyan-border);
-            background: #060A12;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 42px rgba(0, 240, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #06070B;
+            position: relative;
+            z-index: 1;
         }
 
         .hero-stage img {
@@ -450,11 +543,11 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 11px 16px;
-            background: rgba(8, 12, 20, 0.94);
-            border-top: 1px solid var(--border-subtle);
+            padding: 11px 14px;
+            background: rgba(10, 11, 16, 0.85);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
             font-family: var(--font-mono);
-            font-size: 0.71rem;
+            font-size: 0.7rem;
             color: var(--text-muted);
         }
 
@@ -462,7 +555,7 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            color: var(--accent-cyan);
+            color: var(--volt);
             font-weight: 700;
         }
 
@@ -471,19 +564,15 @@
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: var(--accent-cyan);
-            box-shadow: 0 0 10px var(--accent-cyan);
+            background: var(--crimson);
+            box-shadow: 0 0 10px var(--crimson);
         }
 
-        /* --- PICTORIAL 1: APP BOOT & 4-TAB SHELL --- */
-        .flow-section {
-            background: linear-gradient(180deg, rgba(11, 15, 23, 0.55) 0%, var(--bg-void) 100%);
-        }
-
+        /* --- PICTORIAL 1: BOOT & 4-TAB SHELL --- */
         .boot-diagram-card {
             padding: 26px;
             margin-bottom: 24px;
-            border-color: var(--accent-cyan-border);
+            border-color: rgba(217, 255, 0, 0.28);
         }
 
         .boot-diagram-head {
@@ -492,32 +581,37 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
         }
 
         .boot-diagram-head h3 {
-            font-family: var(--font-heading);
-            font-size: 1.3rem;
+            font-family: var(--font-display);
+            font-size: 1.65rem;
             font-weight: 800;
+            text-transform: uppercase;
         }
 
         .diagram-tag {
             font-family: var(--font-mono);
-            font-size: 0.72rem;
-            color: var(--accent-cyan);
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
-            padding: 4px 11px;
+            font-size: 0.71rem;
+            color: var(--volt);
+            background: var(--volt-soft);
+            border: 1px solid var(--volt-border);
+            padding: 4px 12px;
             border-radius: 999px;
         }
 
         .svg-diagram-box {
             width: 100%;
-            border-radius: 14px;
-            background: #060911;
-            border: 1px solid var(--border-subtle);
+            border-radius: 15px;
+            background: rgba(6, 7, 11, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 14px;
             overflow-x: auto;
+            position: relative;
+            z-index: 1;
         }
 
         .svg-diagram-box svg {
@@ -530,21 +624,20 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 16px;
-            margin-bottom: 26px;
+            margin-bottom: 28px;
         }
 
         .tab-node-card {
-            padding: 20px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            position: relative;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
         .tab-node-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--accent-cyan-border);
-            background: var(--bg-card-hover);
+            transform: translateY(-5px);
+            border-color: var(--volt-border);
         }
 
         .tab-node-top {
@@ -552,29 +645,36 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            position: relative;
+            z-index: 1;
         }
 
         .tab-index {
             font-family: var(--font-mono);
-            font-size: 0.7rem;
+            font-size: 0.69rem;
             font-weight: 700;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 999px;
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
-            color: var(--accent-cyan);
+            background: var(--volt-soft);
+            border: 1px solid var(--volt-border);
+            color: var(--volt);
         }
 
         .tab-node-card h4 {
-            font-family: var(--font-heading);
-            font-size: 1.15rem;
+            font-family: var(--font-display);
+            font-size: 1.45rem;
             font-weight: 800;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
         }
 
         .tab-node-card p {
-            font-size: 0.83rem;
+            font-size: 0.84rem;
             color: var(--text-muted);
             line-height: 1.48;
+            position: relative;
+            z-index: 1;
         }
 
         .mini-chip-list {
@@ -583,19 +683,22 @@
             gap: 6px;
             margin-top: auto;
             padding-top: 6px;
+            position: relative;
+            z-index: 1;
         }
 
         .mini-chip {
-            font-size: 0.7rem;
-            font-weight: 600;
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            font-weight: 700;
             color: var(--text-secondary);
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--border-subtle);
-            padding: 3px 8px;
-            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 8px;
         }
 
-        /* Live Media Duo paired with Push Routes diagram */
+        /* Live Media Duo + Push Routes */
         .preview-routes-grid {
             display: grid;
             grid-template-columns: 1.02fr 1fr;
@@ -611,20 +714,16 @@
         }
 
         .device-panel {
-            background: #070A11;
-            border: 1px solid var(--accent-cyan-border);
             border-radius: 18px;
-            overflow: hidden;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
             cursor: zoom-in;
             transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
         .device-panel:hover {
             transform: translateY(-4px);
-            border-color: var(--accent-cyan);
+            border-color: var(--volt-border);
         }
 
         .device-panel-head {
@@ -632,19 +731,23 @@
             align-items: center;
             justify-content: space-between;
             padding: 9px 12px;
-            background: rgba(13, 18, 29, 0.96);
-            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(0, 0, 0, 0.35);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             font-family: var(--font-mono);
             font-size: 0.67rem;
             font-weight: 700;
-            color: var(--accent-cyan);
+            color: var(--volt);
+            position: relative;
+            z-index: 1;
         }
 
         .device-panel-media {
             width: 100%;
             aspect-ratio: 9 / 16.3;
-            background: #04060A;
+            background: #040508;
             overflow: hidden;
+            position: relative;
+            z-index: 1;
         }
 
         .device-panel-media img,
@@ -656,36 +759,43 @@
         }
 
         .routes-map-card {
-            padding: 26px;
+            padding: 28px;
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
 
         .routes-map-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.45rem;
+            font-family: var(--font-display);
+            font-size: 1.85rem;
             font-weight: 800;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
         }
 
         .routes-map-card .lead {
             color: var(--text-muted);
             font-size: 0.93rem;
+            position: relative;
+            z-index: 1;
         }
 
         .route-list {
             display: grid;
             gap: 10px;
+            position: relative;
+            z-index: 1;
         }
 
         .route-item {
             display: flex;
             align-items: flex-start;
             gap: 12px;
-            padding: 12px 14px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-subtle);
+            padding: 13px 14px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.09);
         }
 
         .route-item-badge {
@@ -694,13 +804,13 @@
             font-weight: 700;
             padding: 4px 8px;
             border-radius: 7px;
-            background: var(--accent-purple-soft);
-            border: 1px solid var(--accent-purple-border);
-            color: #E9D5FF;
+            background: var(--crimson-soft);
+            border: 1px solid var(--crimson-border);
+            color: #FF8DA1;
             flex-shrink: 0;
         }
 
-        .route-item h4 { font-size: 0.91rem; font-weight: 700; }
+        .route-item h4 { font-size: 0.92rem; font-weight: 700; }
         .route-item p { font-size: 0.79rem; color: var(--text-muted); line-height: 1.42; }
 
         /* --- PICTORIAL 2: RADAR, CLASH & LFG DIAGRAMS --- */
@@ -715,21 +825,23 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
         .pictorial-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--accent-cyan-border);
-            background: var(--bg-card-hover);
+            transform: translateY(-5px);
+            border-color: var(--volt-border);
         }
 
         .pictorial-svg-wrap {
             width: 100%;
             aspect-ratio: 16 / 10.5;
-            border-radius: 13px;
-            background: #060912;
-            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            background: rgba(6, 7, 11, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             overflow: hidden;
+            position: relative;
+            z-index: 1;
         }
 
         .pictorial-svg-wrap svg {
@@ -738,21 +850,28 @@
         }
 
         .pictorial-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.22rem;
+            font-family: var(--font-display);
+            font-size: 1.55rem;
             font-weight: 800;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
         }
 
         .pictorial-card p {
             font-size: 0.87rem;
             color: var(--text-muted);
             line-height: 1.5;
+            position: relative;
+            z-index: 1;
         }
 
         .pictorial-points {
             display: grid;
             gap: 6px;
             margin-top: auto;
+            position: relative;
+            z-index: 1;
         }
 
         .pictorial-points li {
@@ -765,14 +884,10 @@
 
         .pictorial-points li::before {
             content: "▸";
-            color: var(--accent-cyan);
+            color: var(--volt);
         }
 
         /* --- 5-SCREEN INTERFACE BENTO --- */
-        .screens-section {
-            background: radial-gradient(ellipse at top center, rgba(0, 240, 255, 0.05) 0%, transparent 65%);
-        }
-
         .screens-row-top {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -781,28 +896,29 @@
         }
 
         .screen-card {
-            padding: 14px;
+            padding: 15px;
             display: flex;
             flex-direction: column;
             gap: 14px;
             cursor: zoom-in;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
         .screen-card:hover,
         .screen-card-wide:hover {
             transform: translateY(-5px);
-            background: var(--bg-card-hover);
-            border-color: var(--accent-cyan-border);
-            box-shadow: 0 14px 36px rgba(0, 240, 255, 0.12);
+            border-color: var(--volt-border);
         }
 
         .screen-frame-portrait {
             width: 100%;
             aspect-ratio: 4 / 4.85;
-            border-radius: 12px;
+            border-radius: 14px;
             overflow: hidden;
-            background: #04060A;
-            border: 1px solid var(--border-subtle);
+            background: #040508;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
         }
 
         .screen-frame-portrait img {
@@ -815,20 +931,23 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
+            position: relative;
+            z-index: 1;
         }
 
         .screen-step {
             font-family: var(--font-mono);
             font-size: 0.7rem;
-            color: var(--accent-cyan);
+            color: var(--volt);
             letter-spacing: 0.06em;
             text-transform: uppercase;
         }
 
         .screen-meta h3 {
-            font-family: var(--font-heading);
-            font-size: 1.08rem;
+            font-family: var(--font-display);
+            font-size: 1.42rem;
             font-weight: 800;
+            text-transform: uppercase;
         }
 
         .screen-meta p {
@@ -844,24 +963,27 @@
         }
 
         .screen-card-wide {
-            padding: 14px;
+            padding: 15px;
             display: grid;
             grid-template-columns: 1.15fr 0.85fr;
             gap: 18px;
             align-items: center;
             cursor: zoom-in;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
         .screen-frame-wide {
             width: 100%;
             aspect-ratio: 6 / 5;
-            border-radius: 12px;
+            border-radius: 14px;
             overflow: hidden;
-            background: #060912;
-            border: 1px solid var(--border-subtle);
+            background: #05060A;
+            border: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
+            z-index: 1;
         }
 
         .screen-frame-wide img {
@@ -886,19 +1008,15 @@
 
         .screen-bullets li::before {
             content: "▸";
-            color: var(--accent-cyan);
+            color: var(--volt);
             font-size: 0.75rem;
         }
 
         /* --- PICTORIAL 3: ECONOMY, FORGE & CLANS --- */
-        .economy-section {
-            background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.06) 0%, var(--bg-void) 75%);
-        }
-
         .economy-flow-card {
             padding: 26px;
             margin-bottom: 24px;
-            border-color: var(--accent-gold-border);
+            border-color: rgba(250, 204, 21, 0.36);
         }
 
         .economy-grid {
@@ -912,36 +1030,43 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
         .eco-card:hover {
             transform: translateY(-4px);
-            border-color: var(--accent-purple-border);
-            background: var(--bg-card-hover);
+            border-color: var(--volt-border);
         }
 
         .eco-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.25rem;
+            font-family: var(--font-display);
+            font-size: 1.55rem;
             font-weight: 800;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
         }
 
         .eco-card p {
             font-size: 0.87rem;
             color: var(--text-muted);
+            position: relative;
+            z-index: 1;
         }
 
         .count-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 9px;
+            position: relative;
+            z-index: 1;
         }
 
         .count-pill {
             padding: 9px 11px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.035);
-            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -952,8 +1077,8 @@
 
         .count-pill strong {
             font-family: var(--font-mono);
-            color: var(--accent-cyan);
-            font-size: 0.84rem;
+            color: var(--volt);
+            font-size: 0.82rem;
         }
 
         /* --- ARCHITECTURE & VIDEO SHOWCASE --- */
@@ -972,6 +1097,7 @@
 
         .stack-card {
             padding: 16px 18px;
+            border-radius: 16px;
             display: flex;
             align-items: flex-start;
             gap: 14px;
@@ -981,24 +1107,32 @@
             width: 38px;
             height: 38px;
             border-radius: 10px;
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
+            background: var(--volt-soft);
+            border: 1px solid var(--volt-border);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.05rem;
             flex-shrink: 0;
+            position: relative;
+            z-index: 1;
         }
 
-        .stack-card h4 { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; }
-        .stack-card p { font-size: 0.81rem; color: var(--text-muted); line-height: 1.44; }
+        .stack-card h4 { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; position: relative; z-index: 1; }
+        .stack-card p { font-size: 0.81rem; color: var(--text-muted); line-height: 1.44; position: relative; z-index: 1; }
 
         .video-stage {
-            border-radius: 18px;
+            padding: 10px;
+            border-color: var(--volt-border);
+        }
+
+        .video-stage-inner {
+            border-radius: 14px;
             overflow: hidden;
-            border: 1px solid var(--accent-cyan-border);
-            background: #04060A;
-            box-shadow: 0 22px 58px rgba(0, 0, 0, 0.52), 0 0 42px rgba(0, 240, 255, 0.16);
+            background: #040508;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
         }
 
         .video-stage video {
@@ -1009,34 +1143,33 @@
 
         /* --- CTA BANNER --- */
         .cta-section {
-            padding: 64px 0 78px;
+            padding: 40px 0 80px;
         }
 
         .cta-banner-card {
-            border-radius: 22px;
-            overflow: hidden;
-            border: 1px solid var(--accent-cyan-border);
+            border-color: var(--volt-border);
             display: grid;
             grid-template-columns: 1fr 1.1fr;
             align-items: center;
-            background: #060A13;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 44px rgba(0, 240, 255, 0.14);
         }
 
         .cta-content {
-            padding: 42px;
+            padding: 44px;
+            position: relative;
+            z-index: 2;
         }
 
         .cta-content h2 {
-            font-family: var(--font-heading);
-            font-size: clamp(1.85rem, 3.1vw, 2.5rem);
+            font-family: var(--font-display);
+            font-size: clamp(2.15rem, 3.6vw, 3rem);
             font-weight: 900;
-            line-height: 1.1;
+            line-height: 0.96;
+            text-transform: uppercase;
             margin-bottom: 12px;
         }
 
         .cta-content p {
-            color: var(--text-muted);
+            color: var(--text-secondary);
             font-size: 0.96rem;
             margin-bottom: 24px;
             max-width: 440px;
@@ -1047,7 +1180,7 @@
             min-height: 320px;
             position: relative;
             overflow: hidden;
-            background: #050811;
+            background: #05060B;
         }
 
         .cta-visual img {
@@ -1060,14 +1193,28 @@
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, #060A13 0%, rgba(6, 10, 19, 0.25) 28%, transparent 54%);
+            background: linear-gradient(90deg, rgba(13, 15, 21, 0.85) 0%, rgba(13, 15, 21, 0.25) 26%, transparent 52%);
+            z-index: 1;
             pointer-events: none;
+        }
+
+        /* --- REVEAL ANIMATION --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         /* --- FOOTER --- */
         footer {
-            background: #04060A;
-            border-top: 1px solid var(--border-subtle);
+            background: rgba(8, 9, 13, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
             padding: 50px 0 28px;
             font-size: 0.85rem;
             color: var(--text-muted);
@@ -1087,40 +1234,35 @@
         }
 
         .footer-col h5 {
-            color: var(--text-main);
-            font-family: var(--font-heading);
-            font-size: 0.86rem;
-            letter-spacing: 0.06em;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             margin-bottom: 12px;
         }
 
-        .footer-col ul {
-            display: grid;
-            gap: 9px;
-        }
-
-        .footer-col a:hover {
-            color: var(--accent-cyan);
-        }
+        .footer-col ul { display: grid; gap: 9px; }
+        .footer-col a:hover { color: var(--volt); }
 
         .footer-bottom {
-            border-top: 1px solid var(--border-subtle);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
             padding-top: 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            font-size: 0.78rem;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
         }
 
-        /* --- LIGHTBOX MODAL --- */
+        /* --- LIQUID GLASS LIGHTBOX MODAL --- */
         .lightbox {
             position: fixed;
             inset: 0;
-            background: rgba(3, 5, 9, 0.9);
-            backdrop-filter: blur(10px);
+            background: rgba(5, 6, 9, 0.84);
+            backdrop-filter: blur(16px);
             z-index: 2000;
             display: none;
             align-items: center;
@@ -1133,9 +1275,7 @@
             max-width: 960px;
             max-height: 90vh;
             width: 100%;
-            background: #0A0E17;
-            border: 1px solid var(--accent-cyan-border);
-            border-radius: 18px;
+            border-color: var(--volt-border);
             padding: 16px;
             display: flex;
             flex-direction: column;
@@ -1147,21 +1287,24 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            position: relative;
+            z-index: 1;
         }
 
         .lightbox-title {
-            font-family: var(--font-heading);
-            font-size: 1rem;
-            font-weight: 700;
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-transform: uppercase;
         }
 
         .lightbox-close {
             width: 34px;
             height: 34px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-main);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--text-primary);
             font-size: 1.1rem;
             cursor: pointer;
         }
@@ -1172,8 +1315,10 @@
             justify-content: center;
             max-height: 75vh;
             overflow: hidden;
-            border-radius: 12px;
-            background: #04060A;
+            border-radius: 14px;
+            background: #040508;
+            position: relative;
+            z-index: 1;
         }
 
         .lightbox-media img,
@@ -1193,6 +1338,11 @@
             .cta-banner-card {
                 grid-template-columns: 1fr;
                 gap: 28px;
+            }
+
+            .section-top {
+                flex-direction: column;
+                align-items: flex-start;
             }
 
             .tabs-shell-grid {
@@ -1220,14 +1370,12 @@
                 min-height: 260px;
             }
             .cta-visual::before {
-                background: linear-gradient(180deg, #060A13 0%, transparent 45%);
+                background: linear-gradient(180deg, rgba(13, 15, 21, 0.85) 0%, transparent 45%);
             }
         }
 
         @media (max-width: 768px) {
-            section {
-                padding: 56px 0;
-            }
+            section { padding: 56px 0; }
 
             .nav-links,
             .nav-back-desktop,
@@ -1235,13 +1383,9 @@
                 display: none;
             }
 
-            .mobile-toggle {
-                display: inline-flex;
-            }
+            .mobile-toggle { display: inline-flex; }
 
-            .hero {
-                padding-top: calc(var(--header-h) + 32px);
-            }
+            .hero { padding: 42px 0 56px; }
 
             .hero-stats,
             .tabs-shell-grid,
@@ -1274,12 +1418,14 @@
 </head>
 <body>
 
+    <div class="scroll-rail" id="scrollRail"></div>
+
     <!-- HEADER -->
     <header>
         <div class="container nav-inner">
-            <a href="index.html" class="logo-text">
-                <span class="logo-mark">⚡</span>
-                <span>24/7 ESPORTS</span>
+            <a href="index.html" class="brand-mark">
+                <span class="brand-badge">24/7</span>
+                <span>ESPORTS</span>
             </a>
 
             <nav aria-label="Sidekick Page Navigation">
@@ -1289,13 +1435,13 @@
                     <li><a href="#matchmaking">Radar &amp; Clash</a></li>
                     <li><a href="#screens">Screens</a></li>
                     <li><a href="#economy">Forge &amp; Economy</a></li>
-                    <li><a href="#architecture">Architecture</a></li>
+                    <li><a href="#architecture">Stack</a></li>
                 </ul>
             </nav>
 
             <div class="nav-actions">
-                <a href="index.html" class="nav-back nav-back-desktop">← 24/7 Esports</a>
-                <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="nav-cta nav-cta-desktop">Get APK</a>
+                <a href="index.html" class="btn-glass-frosted nav-cta-sm nav-back-desktop">← Hub</a>
+                <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="btn-glass-volt nav-cta-sm nav-cta-desktop">Get APK</a>
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-expanded="false">☰</button>
             </div>
         </div>
@@ -1312,7 +1458,32 @@
             <li><a href="#architecture">System Architecture</a></li>
             <li><a href="privacy-policy.html">Privacy Policy</a></li>
         </ul>
-        <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="btn btn-cyan" style="width: 100%;">Download Sidekick APK ↓</a>
+        <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="btn-glass-volt" style="width: 100%;">Download Sidekick APK ↓</a>
+    </div>
+
+    <!-- BROADCAST TICKER -->
+    <div class="ticker-bar" aria-label="Sidekick Companion Ticker">
+        <div class="ticker-track">
+            <span class="ticker-tag">● SIDEKICK V2 COMPANION</span>
+            <span class="ticker-sep">/</span>
+            <span>PRIVACY GEO-RADAR • 100 KM FREE / 2,000 KM PRO</span>
+            <span class="ticker-sep">/</span>
+            <span>CLASH ARENA • 1V1 TO 5V5 DUAL WIN-CLAIM</span>
+            <span class="ticker-sep">/</span>
+            <span>SEASON 01 LEADERBOARD &amp; GUILD COMMAND</span>
+            <span class="ticker-sep">/</span>
+            <span>2.5D OPERATIVE FORGE • 103 ARMORY ITEMS • 84 STICKERS</span>
+            <span class="ticker-sep">/</span>
+            <span class="ticker-tag">● SIDEKICK V2 COMPANION</span>
+            <span class="ticker-sep">/</span>
+            <span>PRIVACY GEO-RADAR • 100 KM FREE / 2,000 KM PRO</span>
+            <span class="ticker-sep">/</span>
+            <span>CLASH ARENA • 1V1 TO 5V5 DUAL WIN-CLAIM</span>
+            <span class="ticker-sep">/</span>
+            <span>SEASON 01 LEADERBOARD &amp; GUILD COMMAND</span>
+            <span class="ticker-sep">/</span>
+            <span>2.5D OPERATIVE FORGE • 103 ARMORY ITEMS • 84 STICKERS</span>
+        </div>
     </div>
 
     <!-- HERO OVERVIEW -->
@@ -1320,55 +1491,59 @@
         <div class="container hero-grid">
             <div>
                 <span class="eyebrow">● Sidekick v2 • Flutter 3.44.8 + Firebase</span>
-                <h1>THE COMPLETE <span class="cyan">SIDEKICK</span> APP SYSTEM.</h1>
+                <h1>THE COMPLETE <span class="volt-word">SIDEKICK</span> SYSTEM.</h1>
                 <p class="hero-subtitle">Built by 24/7 Esports as a full-stack companion platform: privacy-obfuscated geo-radar discovery, real-time Squad Lobbies, verified 1v1–5v5 Clash challenges, Guild Command clans, Season 01 Leaderboard, 2.5D Operative Forge, and a Sidecoin economy.</p>
 
                 <div class="hero-actions">
-                    <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">Download Sidekick APK ↓</a>
-                    <a href="#navigation-flow" class="btn btn-ghost">Explore Visual Blueprint</a>
+                    <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="btn-glass-volt">Download Sidekick APK ↓</a>
+                    <a href="#navigation-flow" class="btn-glass-frosted">Explore Blueprint ↓</a>
                 </div>
 
                 <div class="hero-stats">
-                    <div class="stat-box">
+                    <div class="liquid-glass stat-box">
                         <div class="stat-num">100+</div>
                         <div class="stat-label">Multiplayer Games</div>
                     </div>
-                    <div class="stat-box">
+                    <div class="liquid-glass stat-box">
                         <div class="stat-num">103</div>
                         <div class="stat-label">Armory Cosmetics</div>
                     </div>
-                    <div class="stat-box">
+                    <div class="liquid-glass stat-box">
                         <div class="stat-num">84</div>
-                        <div class="stat-label">Vector Manga Stickers</div>
+                        <div class="stat-label">Vector Stickers</div>
                     </div>
-                    <div class="stat-box">
-                        <div class="stat-num">2,000 km</div>
+                    <div class="liquid-glass stat-box">
+                        <div class="stat-num">2K km</div>
                         <div class="stat-label">PRO Radar Sweep</div>
                     </div>
                 </div>
             </div>
 
-            <div class="hero-stage">
-                <img src="banner-2.jpeg" alt="Sidekick v2 Tactical HUD Overview">
-                <div class="stage-bar">
-                    <span class="hud-live-dot">SIDEKICK V2 • 58 DART MODULES • 12 CLOUD FUNCTIONS</span>
-                    <span>ANDROID &amp; IOS</span>
+            <div class="liquid-glass hero-stage">
+                <div class="hero-stage-inner">
+                    <img src="banner-2.jpeg" alt="Sidekick v2 Tactical HUD Overview">
+                    <div class="stage-bar">
+                        <span class="hud-live-dot">SIDEKICK V2 • 58 DART MODULES • 12 CLOUD FUNCTIONS</span>
+                        <span>ANDROID &amp; IOS</span>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- PICTORIAL 1: BOOT SEQUENCE & 4-TAB SHELL -->
-    <section id="navigation-flow" class="flow-section section-divider">
+    <section id="navigation-flow">
         <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">Pictorial Architecture • App Navigation</span>
-                <h2>From Cold Boot to 4-Tab Tactical Command</h2>
+            <div class="section-top reveal">
+                <div>
+                    <span class="section-kicker">01 // Pictorial App Navigation</span>
+                    <h2>From Cold Boot to 4-Tab Command</h2>
+                </div>
                 <p>Sidekick routes players from an animated splash boot through verified identity setup into a persistent 4-tab shell (<code>IndexedStack</code> + <code>TickerMode</code>) with instant push routes and modals.</p>
             </div>
 
             <!-- PICTORIAL BOOT & NAVIGATION FLOWCHART -->
-            <div class="glass-card boot-diagram-card">
+            <div class="liquid-glass boot-diagram-card reveal">
                 <div class="boot-diagram-head">
                     <h3>Startup Gate &amp; Primary 4-Tab Flow</h3>
                     <span class="diagram-tag">SplashScreen → AuthGate → DashboardScreen</span>
@@ -1377,61 +1552,61 @@
                 <div class="svg-diagram-box">
                     <svg viewBox="0 0 1100 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sidekick v2 boot and 4-tab navigation flowchart">
                         <defs>
-                            <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#00F0FF"/>
+                            <marker id="arrowVolt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#D9FF00"/>
                             </marker>
-                            <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#A855F7"/>
+                            <marker id="arrowCrimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF2A4B"/>
                             </marker>
                         </defs>
                         <!-- Step 1: Splash -->
-                        <rect x="16" y="72" width="166" height="76" rx="12" fill="#0C1322" stroke="#00F0FF" stroke-width="1.6"/>
-                        <text x="99" y="102" text-anchor="middle" fill="#00F0FF" font-family="monospace" font-size="11" font-weight="bold">COLD BOOT</text>
-                        <text x="99" y="122" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="bold">SplashScreen</text>
-                        <text x="99" y="138" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="10">MP4 Splash Video</text>
+                        <rect x="16" y="72" width="166" height="76" rx="14" fill="#101219" stroke="#D9FF00" stroke-width="1.6"/>
+                        <text x="99" y="102" text-anchor="middle" fill="#D9FF00" font-family="monospace" font-size="11" font-weight="bold">COLD BOOT</text>
+                        <text x="99" y="122" text-anchor="middle" fill="#FAFAFC" font-family="sans-serif" font-size="14" font-weight="bold">SplashScreen</text>
+                        <text x="99" y="138" text-anchor="middle" fill="#9299AA" font-family="sans-serif" font-size="10">MP4 Splash Video</text>
 
-                        <line x1="182" y1="110" x2="226" y2="110" stroke="#00F0FF" stroke-width="2" marker-end="url(#arrowCyan)"/>
+                        <line x1="182" y1="110" x2="226" y2="110" stroke="#D9FF00" stroke-width="2" marker-end="url(#arrowVolt)"/>
 
                         <!-- Step 2: AuthGate -->
-                        <rect x="234" y="72" width="162" height="76" rx="12" fill="#0C1322" stroke="#A855F7" stroke-width="1.6"/>
-                        <text x="315" y="102" text-anchor="middle" fill="#E9D5FF" font-family="monospace" font-size="11" font-weight="bold">AUTH GATE</text>
-                        <text x="315" y="122" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="bold">Session Check</text>
-                        <text x="315" y="138" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="10">Firebase Auth Cache</text>
+                        <rect x="234" y="72" width="162" height="76" rx="14" fill="#12101A" stroke="#FF2A4B" stroke-width="1.6"/>
+                        <text x="315" y="102" text-anchor="middle" fill="#FF8DA1" font-family="monospace" font-size="11" font-weight="bold">AUTH GATE</text>
+                        <text x="315" y="122" text-anchor="middle" fill="#FAFAFC" font-family="sans-serif" font-size="14" font-weight="bold">Session Check</text>
+                        <text x="315" y="138" text-anchor="middle" fill="#9299AA" font-family="sans-serif" font-size="10">Firebase Auth Cache</text>
 
                         <!-- Branch to AuthScreen / Onboarding -->
-                        <path d="M 315 72 L 315 32 L 456 32" fill="none" stroke="#A855F7" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowPurple)"/>
-                        <rect x="464" y="10" width="218" height="44" rx="10" fill="#120F24" stroke="#A855F7" stroke-width="1.4"/>
-                        <text x="573" y="30" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">AuthScreen → 5-Slide Onboarding</text>
-                        <text x="573" y="45" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="10">Lowercase Handle Lock + Password Rules</text>
+                        <path d="M 315 72 L 315 32 L 456 32" fill="none" stroke="#FF2A4B" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowCrimson)"/>
+                        <rect x="464" y="10" width="218" height="44" rx="11" fill="#190E16" stroke="#FF2A4B" stroke-width="1.4"/>
+                        <text x="573" y="30" text-anchor="middle" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">AuthScreen → 5-Slide Onboarding</text>
+                        <text x="573" y="45" text-anchor="middle" fill="#9299AA" font-family="sans-serif" font-size="10">Lowercase Handle Lock + Password Rules</text>
 
-                        <line x1="396" y1="110" x2="456" y2="110" stroke="#00F0FF" stroke-width="2" marker-end="url(#arrowCyan)"/>
+                        <line x1="396" y1="110" x2="456" y2="110" stroke="#D9FF00" stroke-width="2" marker-end="url(#arrowVolt)"/>
 
                         <!-- Step 3: DashboardShell -->
-                        <rect x="464" y="72" width="194" height="76" rx="12" fill="#0B1926" stroke="#00F0FF" stroke-width="2"/>
-                        <text x="561" y="100" text-anchor="middle" fill="#00F0FF" font-family="monospace" font-size="11" font-weight="bold">INDEXED STACK SHELL</text>
-                        <text x="561" y="121" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="bold">DashboardScreen</text>
-                        <text x="561" y="138" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="10">4 Persistent Bottom Tabs</text>
+                        <rect x="464" y="72" width="194" height="76" rx="14" fill="#12141B" stroke="#D9FF00" stroke-width="2"/>
+                        <text x="561" y="100" text-anchor="middle" fill="#D9FF00" font-family="monospace" font-size="11" font-weight="bold">INDEXED STACK SHELL</text>
+                        <text x="561" y="121" text-anchor="middle" fill="#FAFAFC" font-family="sans-serif" font-size="14" font-weight="bold">DashboardScreen</text>
+                        <text x="561" y="138" text-anchor="middle" fill="#D0D5E0" font-family="sans-serif" font-size="10">4 Persistent Bottom Tabs</text>
 
                         <!-- Branch Lines to 4 Tabs -->
-                        <line x1="658" y1="110" x2="714" y2="34" stroke="#00F0FF" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
-                        <line x1="658" y1="110" x2="714" y2="85" stroke="#00F0FF" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
-                        <line x1="658" y1="110" x2="714" y2="136" stroke="#00F0FF" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
-                        <line x1="658" y1="110" x2="714" y2="187" stroke="#00F0FF" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+                        <line x1="658" y1="110" x2="714" y2="34" stroke="#D9FF00" stroke-width="1.6" marker-end="url(#arrowVolt)"/>
+                        <line x1="658" y1="110" x2="714" y2="85" stroke="#D9FF00" stroke-width="1.6" marker-end="url(#arrowVolt)"/>
+                        <line x1="658" y1="110" x2="714" y2="136" stroke="#D9FF00" stroke-width="1.6" marker-end="url(#arrowVolt)"/>
+                        <line x1="658" y1="110" x2="714" y2="187" stroke="#D9FF00" stroke-width="1.6" marker-end="url(#arrowVolt)"/>
 
                         <!-- 4 Tabs -->
-                        <rect x="722" y="14" width="360" height="40" rx="9" fill="#0A1524" stroke="#00F0FF" stroke-width="1.4"/>
-                        <text x="740" y="38" fill="#00F0FF" font-family="monospace" font-size="11" font-weight="bold">01 RADAR</text>
+                        <rect x="722" y="14" width="360" height="40" rx="10" fill="#111419" stroke="#D9FF00" stroke-width="1.4"/>
+                        <text x="740" y="38" fill="#D9FF00" font-family="monospace" font-size="11" font-weight="bold">01 RADAR</text>
                         <text x="824" y="38" fill="#E2E8F0" font-family="sans-serif" font-size="12">Geo-Radar Pins, Lobbies &amp; Clash Drops</text>
 
-                        <rect x="722" y="65" width="360" height="40" rx="9" fill="#0A1524" stroke="#10B981" stroke-width="1.4"/>
+                        <rect x="722" y="65" width="360" height="40" rx="10" fill="#0E1715" stroke="#10B981" stroke-width="1.4"/>
                         <text x="740" y="89" fill="#6EE7B7" font-family="monospace" font-size="11" font-weight="bold">02 FRIENDS</text>
                         <text x="824" y="89" fill="#E2E8F0" font-family="sans-serif" font-size="12">Squad Allies &amp; Guild Command Clans</text>
 
-                        <rect x="722" y="116" width="360" height="40" rx="9" fill="#141129" stroke="#FACC15" stroke-width="1.4"/>
-                        <text x="740" y="140" fill="#FDE047" font-family="monospace" font-size="11" font-weight="bold">03 LEADERBOARD</text>
+                        <rect x="722" y="116" width="360" height="40" rx="10" fill="#191117" stroke="#FF2A4B" stroke-width="1.4"/>
+                        <text x="740" y="140" fill="#FF8DA1" font-family="monospace" font-size="11" font-weight="bold">03 LEADERBOARD</text>
                         <text x="854" y="140" fill="#E2E8F0" font-family="sans-serif" font-size="12">Season 01 Podium, Filters &amp; Ranks</text>
 
-                        <rect x="722" y="167" width="360" height="40" rx="9" fill="#130E22" stroke="#A855F7" stroke-width="1.4"/>
+                        <rect x="722" y="167" width="360" height="40" rx="10" fill="#151022" stroke="#A855F7" stroke-width="1.4"/>
                         <text x="740" y="191" fill="#E9D5FF" font-family="monospace" font-size="11" font-weight="bold">04 CHATS</text>
                         <text x="824" y="191" fill="#E2E8F0" font-family="sans-serif" font-size="12">DMs, Match Rooms, Clan War Rooms &amp; Dot</text>
                     </svg>
@@ -1440,7 +1615,7 @@
 
             <!-- 4 TAB DEEP-DIVE CARDS -->
             <div class="tabs-shell-grid">
-                <article class="glass-card tab-node-card">
+                <article class="liquid-glass tab-node-card reveal">
                     <div class="tab-node-top">
                         <span class="tab-index">TAB 01</span>
                         <span>📡</span>
@@ -1454,7 +1629,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card tab-node-card">
+                <article class="liquid-glass tab-node-card reveal">
                     <div class="tab-node-top">
                         <span class="tab-index">TAB 02</span>
                         <span>🛡️</span>
@@ -1468,7 +1643,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card tab-node-card">
+                <article class="liquid-glass tab-node-card reveal">
                     <div class="tab-node-top">
                         <span class="tab-index">TAB 03</span>
                         <span>🏆</span>
@@ -1482,7 +1657,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card tab-node-card">
+                <article class="liquid-glass tab-node-card reveal">
                     <div class="tab-node-top">
                         <span class="tab-index">TAB 04</span>
                         <span>💬</span>
@@ -1500,7 +1675,7 @@
             <!-- DEVICE PREVIEW DUO + PUSH ROUTES -->
             <div class="preview-routes-grid">
                 <div class="media-duo">
-                    <div class="device-panel" data-lightbox-type="video" data-lightbox-src="loading-radar.mp4" data-lightbox-title="Sidekick Radar Cold Boot Animation">
+                    <div class="liquid-glass device-panel" data-lightbox-type="video" data-lightbox-src="loading-radar.mp4" data-lightbox-title="Sidekick Radar Cold Boot Animation">
                         <div class="device-panel-head">
                             <span>RADAR BOOT</span>
                             <span>MP4 • LIVE</span>
@@ -1512,7 +1687,7 @@
                         </div>
                     </div>
 
-                    <div class="device-panel" data-lightbox-type="image" data-lightbox-src="app-screenshot.png" data-lightbox-title="Sidekick Live Radar &amp; Lobby List">
+                    <div class="liquid-glass device-panel" data-lightbox-type="image" data-lightbox-src="app-screenshot.png" data-lightbox-title="Sidekick Live Radar &amp; Lobby List">
                         <div class="device-panel-head">
                             <span>LIVE RADAR UI</span>
                             <span>TAP TO ZOOM</span>
@@ -1523,8 +1698,8 @@
                     </div>
                 </div>
 
-                <div class="glass-card routes-map-card">
-                    <span class="eyebrow eyebrow-purple" style="width: fit-content;">Push Routes &amp; Modals</span>
+                <div class="liquid-glass routes-map-card reveal">
+                    <span class="eyebrow eyebrow-crimson" style="width: fit-content; position: relative; z-index: 1;">Push Routes &amp; Modals</span>
                     <h3>Full-Screen Arenas &amp; Sheet Modules</h3>
                     <p class="lead">Every tab connects straight into specialized screens and tactical modals via <code>Navigator.push</code> and bottom sheets.</p>
 
@@ -1557,48 +1732,50 @@
     </section>
 
     <!-- PICTORIAL 2: PRIVACY RADAR, DUAL-CLAIM CLASH & LFG FLOW -->
-    <section id="matchmaking" class="section-divider">
+    <section id="matchmaking">
         <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">Pictorial System Logic</span>
-                <h2>How Discovery, Clash Verification &amp; Passports Work</h2>
+            <div class="section-top reveal">
+                <div>
+                    <span class="section-kicker">02 // Pictorial System Logic</span>
+                    <h2>Discovery, Clash &amp; Passports</h2>
+                </div>
                 <p>Visual breakdowns of Sidekick's privacy-tier distance engine, anti-dispute Clash reporting, and scheduled LFG workflow.</p>
             </div>
 
             <div class="pictorial-grid-3">
                 <!-- PICTORIAL A: PRIVACY GEO-RADAR -->
-                <article class="glass-card pictorial-card">
+                <article class="liquid-glass pictorial-card reveal">
                     <div class="pictorial-svg-wrap">
                         <svg viewBox="0 0 420 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Privacy Geo-Radar distance tiers diagram">
-                            <rect width="420" height="275" fill="#060912"/>
+                            <rect width="420" height="275" fill="#07080D"/>
                             <!-- Outer perimeter ring -->
-                            <circle cx="210" cy="142" r="108" fill="rgba(168,85,247,0.06)" stroke="#A855F7" stroke-width="1.5" stroke-dasharray="6 5"/>
+                            <circle cx="210" cy="142" r="108" fill="rgba(255,42,75,0.06)" stroke="#FF2A4B" stroke-width="1.5" stroke-dasharray="6 5"/>
                             <!-- Inner nearby ring <= 15 km -->
-                            <circle cx="210" cy="142" r="56" fill="rgba(0,240,255,0.1)" stroke="#00F0FF" stroke-width="1.8"/>
+                            <circle cx="210" cy="142" r="56" fill="rgba(217,255,0,0.09)" stroke="#D9FF00" stroke-width="1.8"/>
                             <!-- Crosshairs -->
                             <line x1="92" y1="142" x2="328" y2="142" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
                             <line x1="210" y1="26" x2="210" y2="258" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
                             <!-- Radar sweep wedge -->
-                            <path d="M210,142 L210,34 A108,108 0 0,1 304,88 Z" fill="rgba(0,240,255,0.14)"/>
+                            <path d="M210,142 L210,34 A108,108 0 0,1 304,88 Z" fill="rgba(217,255,0,0.12)"/>
                             <!-- Center Operative -->
-                            <circle cx="210" cy="142" r="8" fill="#00F0FF"/>
+                            <circle cx="210" cy="142" r="8" fill="#D9FF00"/>
                             <!-- Pins -->
-                            <circle cx="242" cy="116" r="6" fill="#00F0FF" stroke="#FFFFFF" stroke-width="1.5"/>
+                            <circle cx="242" cy="116" r="6" fill="#D9FF00" stroke="#FFFFFF" stroke-width="1.5"/>
                             <circle cx="176" cy="166" r="6" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"/>
-                            <circle cx="290" cy="178" r="6" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.5"/>
+                            <circle cx="290" cy="178" r="6" fill="#FF2A4B" stroke="#FFFFFF" stroke-width="1.5"/>
                             <circle cx="132" cy="86" r="6" fill="#A855F7" stroke="#FFFFFF" stroke-width="1.5"/>
                             <!-- Tier Badges -->
-                            <rect x="14" y="14" width="144" height="34" rx="8" fill="#0A1626" stroke="#00F0FF" stroke-width="1.2"/>
-                            <text x="24" y="29" fill="#00F0FF" font-family="monospace" font-size="9" font-weight="bold">≤ 15 KM TIER</text>
+                            <rect x="14" y="14" width="144" height="34" rx="8" fill="#111419" stroke="#D9FF00" stroke-width="1.2"/>
+                            <text x="24" y="29" fill="#D9FF00" font-family="monospace" font-size="9" font-weight="bold">≤ 15 KM TIER</text>
                             <text x="24" y="42" fill="#E2E8F0" font-family="sans-serif" font-size="10">Label: "Nearby" (No Exact Pin)</text>
 
-                            <rect x="256" y="14" width="150" height="34" rx="8" fill="#140D24" stroke="#A855F7" stroke-width="1.2"/>
-                            <text x="266" y="29" fill="#E9D5FF" font-family="monospace" font-size="9" font-weight="bold">&gt; 15 KM PERIMETER</text>
+                            <rect x="256" y="14" width="150" height="34" rx="8" fill="#180E15" stroke="#FF2A4B" stroke-width="1.2"/>
+                            <text x="266" y="29" fill="#FF8DA1" font-family="monospace" font-size="9" font-weight="bold">&gt; 15 KM PERIMETER</text>
                             <text x="266" y="42" fill="#E2E8F0" font-family="sans-serif" font-size="10">100km Free / 2000km PRO</text>
 
-                            <rect x="132" y="226" width="156" height="34" rx="8" fill="#0D1320" stroke="rgba(255,255,255,0.2)"/>
+                            <rect x="132" y="226" width="156" height="34" rx="8" fill="#101219" stroke="rgba(255,255,255,0.2)"/>
                             <text x="210" y="241" text-anchor="middle" fill="#6EE7B7" font-family="monospace" font-size="9" font-weight="bold">INVISIBLE MODE SHIELD</text>
-                            <text x="210" y="253" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="9.5">Opt-out anytime • Flare 3× Boost</text>
+                            <text x="210" y="253" text-anchor="middle" fill="#9299AA" font-family="sans-serif" font-size="9.5">Opt-out anytime • Flare 3× Boost</text>
                         </svg>
                     </div>
                     <h3>Privacy-First Geo-Radar</h3>
@@ -1611,44 +1788,44 @@
                 </article>
 
                 <!-- PICTORIAL B: CLASH ARENA VERIFICATION -->
-                <article class="glass-card pictorial-card">
+                <article class="liquid-glass pictorial-card reveal">
                     <div class="pictorial-svg-wrap">
                         <svg viewBox="0 0 420 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-claim Clash Arena 1v1 to 5v5 match flow">
-                            <rect width="420" height="275" fill="#060912"/>
+                            <rect width="420" height="275" fill="#07080D"/>
                             <!-- Node 1 -->
-                            <rect x="20" y="26" width="166" height="54" rx="10" fill="#0B1626" stroke="#00F0FF" stroke-width="1.5"/>
-                            <text x="103" y="48" text-anchor="middle" fill="#00F0FF" font-family="monospace" font-size="10" font-weight="bold">1. CHALLENGE POSTED</text>
-                            <text x="103" y="65" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="11">1v1 – 5v5 Format + Game</text>
+                            <rect x="20" y="26" width="166" height="54" rx="10" fill="#111419" stroke="#D9FF00" stroke-width="1.5"/>
+                            <text x="103" y="48" text-anchor="middle" fill="#D9FF00" font-family="monospace" font-size="10" font-weight="bold">1. CHALLENGE POSTED</text>
+                            <text x="103" y="65" text-anchor="middle" fill="#FAFAFC" font-family="sans-serif" font-size="11">1v1 – 5v5 Format + Game</text>
 
-                            <line x1="186" y1="53" x2="226" y2="53" stroke="#00F0FF" stroke-width="2"/>
+                            <line x1="186" y1="53" x2="226" y2="53" stroke="#D9FF00" stroke-width="2"/>
 
                             <!-- Node 2 -->
-                            <rect x="232" y="26" width="168" height="54" rx="10" fill="#171029" stroke="#A855F7" stroke-width="1.5"/>
-                            <text x="316" y="48" text-anchor="middle" fill="#E9D5FF" font-family="monospace" font-size="10" font-weight="bold">2. ACCEPT &amp; READY</text>
-                            <text x="316" y="65" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="11">Both Teams Toggle Ready</text>
+                            <rect x="232" y="26" width="168" height="54" rx="10" fill="#180E16" stroke="#FF2A4B" stroke-width="1.5"/>
+                            <text x="316" y="48" text-anchor="middle" fill="#FF8DA1" font-family="monospace" font-size="10" font-weight="bold">2. ACCEPT &amp; READY</text>
+                            <text x="316" y="65" text-anchor="middle" fill="#FAFAFC" font-family="sans-serif" font-size="11">Both Teams Toggle Ready</text>
 
                             <!-- Arrow down to Dual Claim -->
-                            <line x1="316" y1="80" x2="316" y2="114" stroke="#A855F7" stroke-width="2"/>
+                            <line x1="316" y1="80" x2="316" y2="114" stroke="#FF2A4B" stroke-width="2"/>
 
                             <!-- Dual Claim Box -->
-                            <rect x="34" y="114" width="352" height="66" rx="12" fill="#0B1321" stroke="#FF8C00" stroke-width="1.6"/>
-                            <text x="210" y="136" text-anchor="middle" fill="#FDBA74" font-family="monospace" font-size="10" font-weight="bold">3. DUAL WIN-CLAIM CHECK</text>
-                            <rect x="52" y="145" width="144" height="24" rx="6" fill="rgba(0,240,255,0.12)" stroke="#00F0FF"/>
+                            <rect x="34" y="114" width="352" height="66" rx="12" fill="#11131B" stroke="#FACC15" stroke-width="1.6"/>
+                            <text x="210" y="136" text-anchor="middle" fill="#FDE047" font-family="monospace" font-size="10" font-weight="bold">3. DUAL WIN-CLAIM CHECK</text>
+                            <rect x="52" y="145" width="144" height="24" rx="6" fill="rgba(217,255,0,0.1)" stroke="#D9FF00"/>
                             <text x="124" y="161" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="9.5">hostClaimedWin</text>
-                            <rect x="224" y="145" width="144" height="24" rx="6" fill="rgba(168,85,247,0.14)" stroke="#A855F7"/>
+                            <rect x="224" y="145" width="144" height="24" rx="6" fill="rgba(255,42,75,0.14)" stroke="#FF2A4B"/>
                             <text x="296" y="161" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="9.5">opponentClaimedWin</text>
 
                             <!-- Bottom Result Branches -->
                             <line x1="124" y1="180" x2="108" y2="208" stroke="#10B981" stroke-width="2"/>
-                            <line x1="296" y1="180" x2="312" y2="208" stroke="#EF4444" stroke-width="2"/>
+                            <line x1="296" y1="180" x2="312" y2="208" stroke="#FF2A4B" stroke-width="2"/>
 
-                            <rect x="22" y="208" width="176" height="48" rx="9" fill="#071C16" stroke="#10B981" stroke-width="1.5"/>
+                            <rect x="22" y="208" width="176" height="48" rx="9" fill="#0B1B15" stroke="#10B981" stroke-width="1.5"/>
                             <text x="110" y="229" text-anchor="middle" fill="#6EE7B7" font-family="monospace" font-size="10" font-weight="bold">MATCH VERIFIED</text>
-                            <text x="110" y="244" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="10">Logged to Match History</text>
+                            <text x="110" y="244" text-anchor="middle" fill="#D0D5E0" font-family="sans-serif" font-size="10">Logged to Match History</text>
 
-                            <rect x="222" y="208" width="176" height="48" rx="9" fill="#1F0D14" stroke="#EF4444" stroke-width="1.5"/>
-                            <text x="310" y="229" text-anchor="middle" fill="#FCA5A5" font-family="monospace" font-size="10" font-weight="bold">CONFLICT DISPUTE</text>
-                            <text x="310" y="244" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="10">Flagged • Auto-Purge Safe</text>
+                            <rect x="222" y="208" width="176" height="48" rx="9" fill="#1D0D14" stroke="#FF2A4B" stroke-width="1.5"/>
+                            <text x="310" y="229" text-anchor="middle" fill="#FF8DA1" font-family="monospace" font-size="10" font-weight="bold">CONFLICT DISPUTE</text>
+                            <text x="310" y="244" text-anchor="middle" fill="#D0D5E0" font-family="sans-serif" font-size="10">Flagged • Auto-Purge Safe</text>
                         </svg>
                     </div>
                     <h3>Clash Arena (1v1 – 5v5)</h3>
@@ -1661,39 +1838,39 @@
                 </article>
 
                 <!-- PICTORIAL C: LFG SESSIONS & PASSPORT -->
-                <article class="glass-card pictorial-card">
+                <article class="liquid-glass pictorial-card reveal">
                     <div class="pictorial-svg-wrap">
                         <svg viewBox="0 0 420 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scheduled LFG sessions and Gaming Passport flow">
-                            <rect width="420" height="275" fill="#060912"/>
+                            <rect width="420" height="275" fill="#07080D"/>
                             <!-- Card Left: LFG Schedule -->
-                            <rect x="18" y="24" width="182" height="148" rx="12" fill="#0B1525" stroke="#00F0FF" stroke-width="1.5"/>
-                            <text x="32" y="47" fill="#00F0FF" font-family="monospace" font-size="9.5" font-weight="bold">SCHEDULED DROP</text>
+                            <rect x="18" y="24" width="182" height="148" rx="12" fill="#111419" stroke="#D9FF00" stroke-width="1.5"/>
+                            <text x="32" y="47" fill="#D9FF00" font-family="monospace" font-size="9.5" font-weight="bold">SCHEDULED DROP</text>
                             <text x="32" y="67" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="bold">100+ Game Picker</text>
-                            <rect x="32" y="80" width="70" height="22" rx="6" fill="rgba(0,240,255,0.14)"/>
-                            <text x="67" y="94" text-anchor="middle" fill="#00F0FF" font-family="sans-serif" font-size="9.5">Mic Req</text>
-                            <rect x="110" y="80" width="76" height="22" rx="6" fill="rgba(168,85,247,0.14)"/>
-                            <text x="148" y="94" text-anchor="middle" fill="#E9D5FF" font-family="sans-serif" font-size="9.5">Custom Rm</text>
-                            <text x="32" y="126" fill="#CBD5E1" font-family="sans-serif" font-size="10.5">• RSVP &amp; Slot Limits</text>
-                            <text x="32" y="144" fill="#CBD5E1" font-family="sans-serif" font-size="10.5">• Local Push Reminders</text>
+                            <rect x="32" y="80" width="70" height="22" rx="6" fill="rgba(217,255,0,0.14)"/>
+                            <text x="67" y="94" text-anchor="middle" fill="#D9FF00" font-family="sans-serif" font-size="9.5">Mic Req</text>
+                            <rect x="110" y="80" width="76" height="22" rx="6" fill="rgba(255,42,75,0.15)"/>
+                            <text x="148" y="94" text-anchor="middle" fill="#FF8DA1" font-family="sans-serif" font-size="9.5">Custom Rm</text>
+                            <text x="32" y="126" fill="#D0D5E0" font-family="sans-serif" font-size="10.5">• RSVP &amp; Slot Limits</text>
+                            <text x="32" y="144" fill="#D0D5E0" font-family="sans-serif" font-size="10.5">• Local Push Reminders</text>
                             <text x="32" y="160" fill="#6EE7B7" font-family="monospace" font-size="9">SessionsArenaScreen</text>
 
                             <!-- Arrow -->
-                            <line x1="200" y1="98" x2="222" y2="98" stroke="#00F0FF" stroke-width="2"/>
+                            <line x1="200" y1="98" x2="222" y2="98" stroke="#D9FF00" stroke-width="2"/>
 
                             <!-- Card Right: Passport + PNG Card -->
-                            <rect x="224" y="24" width="178" height="148" rx="12" fill="#131026" stroke="#A855F7" stroke-width="1.5"/>
+                            <rect x="224" y="24" width="178" height="148" rx="12" fill="#151022" stroke="#A855F7" stroke-width="1.5"/>
                             <text x="238" y="47" fill="#E9D5FF" font-family="monospace" font-size="9.5" font-weight="bold">GAMING PASSPORT</text>
                             <text x="238" y="67" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="bold">Multi-Game Ranks</text>
-                            <text x="238" y="88" fill="#CBD5E1" font-family="sans-serif" font-size="10.5">• Karma &amp; Peer Vouches</text>
-                            <text x="238" y="106" fill="#CBD5E1" font-family="sans-serif" font-size="10.5">• Discord / Twitch / Kick</text>
-                            <text x="238" y="124" fill="#CBD5E1" font-family="sans-serif" font-size="10.5">• Playstyle &amp; Role Tags</text>
-                            <rect x="238" y="138" width="150" height="22" rx="6" fill="#00F0FF"/>
-                            <text x="313" y="153" text-anchor="middle" fill="#030712" font-family="sans-serif" font-size="9.5" font-weight="bold">Share PNG Gamer Card</text>
+                            <text x="238" y="88" fill="#D0D5E0" font-family="sans-serif" font-size="10.5">• Karma &amp; Peer Vouches</text>
+                            <text x="238" y="106" fill="#D0D5E0" font-family="sans-serif" font-size="10.5">• Discord / Twitch / Kick</text>
+                            <text x="238" y="124" fill="#D0D5E0" font-family="sans-serif" font-size="10.5">• Playstyle &amp; Role Tags</text>
+                            <rect x="238" y="138" width="150" height="22" rx="6" fill="#D9FF00"/>
+                            <text x="313" y="153" text-anchor="middle" fill="#07070A" font-family="sans-serif" font-size="9.5" font-weight="bold">Share PNG Gamer Card</text>
 
                             <!-- Bottom Bar: Safety -->
-                            <rect x="18" y="192" width="384" height="60" rx="11" fill="#0C121D" stroke="rgba(255,255,255,0.14)"/>
+                            <rect x="18" y="192" width="384" height="60" rx="11" fill="#101219" stroke="rgba(255,255,255,0.14)"/>
                             <text x="210" y="216" text-anchor="middle" fill="#FDE047" font-family="monospace" font-size="10" font-weight="bold">REPUTATION &amp; SAFETY CONTROLS</text>
-                            <text x="210" y="236" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="10.5">Peer Vouching • Player Reporting • BlockedUsersScreen • Full Account Deletion</text>
+                            <text x="210" y="236" text-anchor="middle" fill="#9299AA" font-family="sans-serif" font-size="10.5">Peer Vouching • Player Reporting • BlockedUsersScreen • Full Account Deletion</text>
                         </svg>
                     </div>
                     <h3>Scheduled LFG &amp; Passports</h3>
@@ -1709,16 +1886,18 @@
     </section>
 
     <!-- SCREENSHOT GALLERY (5 SCREENS MATCHED TO SIDEKICK V2) -->
-    <section id="screens" class="screens-section section-divider">
+    <section id="screens">
         <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">Inside Sidekick v2</span>
-                <h2>Explore the Tactical Interface</h2>
+            <div class="section-top reveal">
+                <div>
+                    <span class="section-kicker">03 // Inside Sidekick v2</span>
+                    <h2>Explore the Tactical Interface</h2>
+                </div>
                 <p>Click any screen preview to inspect how Radar discovery, Lobbies, War Room chats, Karma Passports, and LFG scheduling work together.</p>
             </div>
 
             <div class="screens-row-top">
-                <article class="glass-card screen-card" data-lightbox-type="image" data-lightbox-src="screen-1.png" data-lightbox-title="01 — Tactical Radar Home Tab">
+                <article class="liquid-glass screen-card reveal" data-lightbox-type="image" data-lightbox-src="screen-1.png" data-lightbox-title="01 — Tactical Radar Home Tab">
                     <div class="screen-frame-portrait">
                         <img src="screen-1.png" alt="Sidekick Tactical Radar screen">
                     </div>
@@ -1729,7 +1908,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card screen-card" data-lightbox-type="image" data-lightbox-src="screen-2.png" data-lightbox-title="02 — Instant Squad Lobbies &amp; Pin Flare">
+                <article class="liquid-glass screen-card reveal" data-lightbox-type="image" data-lightbox-src="screen-2.png" data-lightbox-title="02 — Instant Squad Lobbies &amp; Pin Flare">
                     <div class="screen-frame-portrait">
                         <img src="screen-2.png" alt="Sidekick Drop-In Lobby overlay screen">
                     </div>
@@ -1740,7 +1919,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card screen-card" data-lightbox-type="image" data-lightbox-src="screen-3.png" data-lightbox-title="03 — War Room Chats &amp; 84 Vector Stickers">
+                <article class="liquid-glass screen-card reveal" data-lightbox-type="image" data-lightbox-src="screen-3.png" data-lightbox-title="03 — War Room Chats &amp; 84 Vector Stickers">
                     <div class="screen-frame-portrait">
                         <img src="screen-3.png" alt="Sidekick Squad War Room chat screen">
                     </div>
@@ -1753,7 +1932,7 @@
             </div>
 
             <div class="screens-row-bottom">
-                <article class="glass-card screen-card-wide" data-lightbox-type="image" data-lightbox-src="screen-4.png" data-lightbox-title="04 — Gaming Passport, Karma Score &amp; Vouches">
+                <article class="liquid-glass screen-card-wide reveal" data-lightbox-type="image" data-lightbox-src="screen-4.png" data-lightbox-title="04 — Gaming Passport, Karma Score &amp; Vouches">
                     <div class="screen-frame-wide">
                         <img src="screen-4.png" alt="Sidekick Player Profile with Karma Score 98 and endorsement badges">
                     </div>
@@ -1769,7 +1948,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card screen-card-wide" data-lightbox-type="image" data-lightbox-src="screen-5.png" data-lightbox-title="05 — Scheduled LFG Drops &amp; Season 01 Progression">
+                <article class="liquid-glass screen-card-wide reveal" data-lightbox-type="image" data-lightbox-src="screen-5.png" data-lightbox-title="05 — Scheduled LFG Drops &amp; Season 01 Progression">
                     <div class="screen-frame-wide">
                         <img src="screen-5.png" alt="Sidekick LFG Match Scheduling screen">
                     </div>
@@ -1789,16 +1968,18 @@
     </section>
 
     <!-- PICTORIAL 3: SIDECOIN ECONOMY, OPERATIVE FORGE & CLANS -->
-    <section id="economy" class="economy-section section-divider">
+    <section id="economy">
         <div class="container">
-            <div class="section-head">
-                <span class="eyebrow eyebrow-gold">Pictorial Economy &amp; Customization</span>
-                <h2>Sidecoin Economy, 2.5D Operative Forge &amp; Guilds</h2>
-                <p>A complete virtual economy pairing daily login streaks, opt-in rewarded ads, and IAP bundles with 103 Armory items, 84 stickers, and 30 Clan customization slots.</p>
+            <div class="section-top reveal">
+                <div>
+                    <span class="section-kicker">04 // Economy &amp; Operative Forge</span>
+                    <h2>Sidecoins, 2.5D Forge &amp; Guilds</h2>
+                </div>
+                <p>Daily streaks, opt-in rewarded ads, and IAP bundles powering 103 Armory cosmetics, 84 chat stickers, and 30 Clan customization slots.</p>
             </div>
 
             <!-- CIRCULAR ECONOMY FLOW SVG -->
-            <div class="glass-card economy-flow-card">
+            <div class="liquid-glass economy-flow-card reveal">
                 <div class="boot-diagram-head">
                     <h3>Sidecoin Circular Economy &amp; PRO Perks</h3>
                     <span class="diagram-tag">Server-Economy Ready • 12 Cloud Functions</span>
@@ -1807,41 +1988,41 @@
                 <div class="svg-diagram-box">
                     <svg viewBox="0 0 1100 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sidecoin earn and spend circular economy diagram">
                         <!-- EARN COLUMN -->
-                        <rect x="16" y="16" width="334" height="168" rx="14" fill="#0B1622" stroke="#10B981" stroke-width="1.6"/>
+                        <rect x="16" y="16" width="334" height="168" rx="14" fill="#0E1614" stroke="#10B981" stroke-width="1.6"/>
                         <text x="183" y="42" text-anchor="middle" fill="#6EE7B7" font-family="monospace" font-size="11" font-weight="bold">EARN &amp; TOP UP SIDECOINS</text>
-                        <text x="34" y="70" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">• 7-Day Escalating Streak: 25 → 100 Coins</text>
-                        <text x="34" y="96" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Opt-in Rewarded AdMob Video: +15 Coins</text>
-                        <text x="44" y="114" fill="#94A3B8" font-family="sans-serif" font-size="10.5">(Strictly user-triggered from Depot • 10/day cap)</text>
-                        <text x="34" y="142" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Sidecoin Bundles (Google Play / App Store)</text>
-                        <text x="44" y="160" fill="#94A3B8" font-family="monospace" font-size="10">50 ($0.49) • 175 ($0.99) • 500 ($1.99) • 1,350 ($3.99)</text>
+                        <text x="34" y="70" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">• 7-Day Escalating Streak: 25 → 100 Coins</text>
+                        <text x="34" y="96" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Opt-in Rewarded AdMob Video: +15 Coins</text>
+                        <text x="44" y="114" fill="#9299AA" font-family="sans-serif" font-size="10.5">(Strictly user-triggered from Depot • 10/day cap)</text>
+                        <text x="34" y="142" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Sidecoin Bundles (Google Play / App Store)</text>
+                        <text x="44" y="160" fill="#9299AA" font-family="monospace" font-size="10">50 ($0.49) • 175 ($0.99) • 500 ($1.99) • 1,350 ($3.99)</text>
 
                         <!-- CENTER HUB: WALLET + PRO -->
-                        <line x1="350" y1="100" x2="404" y2="100" stroke="#FACC15" stroke-width="2.4"/>
-                        <rect x="410" y="24" width="276" height="152" rx="16" fill="#151226" stroke="#FACC15" stroke-width="2"/>
-                        <text x="548" y="54" text-anchor="middle" fill="#FDE047" font-family="monospace" font-size="11" font-weight="bold">SIDECOIN WALLET &amp; PRO</text>
+                        <line x1="350" y1="100" x2="404" y2="100" stroke="#D9FF00" stroke-width="2.4"/>
+                        <rect x="410" y="24" width="276" height="152" rx="16" fill="#151412" stroke="#D9FF00" stroke-width="2"/>
+                        <text x="548" y="54" text-anchor="middle" fill="#D9FF00" font-family="monospace" font-size="11" font-weight="bold">SIDECOIN WALLET &amp; PRO</text>
                         <text x="548" y="80" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="bold">Sidekick PRO ($0.99/mo)</text>
-                        <text x="548" y="102" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="11">2,000 km Radar • Royal Sapphire Theme</text>
-                        <text x="548" y="122" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="11">Extra Pin Flares • Priority Perks</text>
-                        <rect x="448" y="138" width="200" height="24" rx="7" fill="rgba(250,204,21,0.16)" stroke="#FACC15"/>
-                        <text x="548" y="154" text-anchor="middle" fill="#FDE047" font-family="monospace" font-size="9.5" font-weight="bold">verifyAndCreditPurchase + SSV</text>
+                        <text x="548" y="102" text-anchor="middle" fill="#D0D5E0" font-family="sans-serif" font-size="11">2,000 km Radar • Royal Sapphire Theme</text>
+                        <text x="548" y="122" text-anchor="middle" fill="#D0D5E0" font-family="sans-serif" font-size="11">Extra Pin Flares • Priority Perks</text>
+                        <rect x="448" y="138" width="200" height="24" rx="7" fill="rgba(217,255,0,0.12)" stroke="#D9FF00"/>
+                        <text x="548" y="154" text-anchor="middle" fill="#D9FF00" font-family="monospace" font-size="9.5" font-weight="bold">verifyAndCreditPurchase + SSV</text>
 
                         <!-- SPEND COLUMN -->
-                        <line x1="686" y1="100" x2="740" y2="100" stroke="#00F0FF" stroke-width="2.4"/>
-                        <rect x="746" y="16" width="338" height="168" rx="14" fill="#0B1324" stroke="#00F0FF" stroke-width="1.6"/>
-                        <text x="915" y="42" text-anchor="middle" fill="#00F0FF" font-family="monospace" font-size="11" font-weight="bold">SPEND ACROSS 4 SYSTEMS</text>
-                        <text x="764" y="70" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Operative Forge: 103 Armory Items</text>
-                        <text x="764" y="96" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Chat Stickers: 4 Packs (120–380 Coins)</text>
-                        <text x="764" y="122" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Clan Upgrades (250–400) + 30 Visual Slots</text>
-                        <text x="764" y="148" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Matchmaking Boosts:</text>
-                        <text x="774" y="166" fill="#94A3B8" font-family="monospace" font-size="10">Flare 30c • Extra Drop 25c • +30m Extend 20c</text>
+                        <line x1="686" y1="100" x2="740" y2="100" stroke="#FF2A4B" stroke-width="2.4"/>
+                        <rect x="746" y="16" width="338" height="168" rx="14" fill="#180F15" stroke="#FF2A4B" stroke-width="1.6"/>
+                        <text x="915" y="42" text-anchor="middle" fill="#FF8DA1" font-family="monospace" font-size="11" font-weight="bold">SPEND ACROSS 4 SYSTEMS</text>
+                        <text x="764" y="70" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Operative Forge: 103 Armory Items</text>
+                        <text x="764" y="96" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Chat Stickers: 4 Packs (120–380 Coins)</text>
+                        <text x="764" y="122" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Clan Upgrades (250–400) + 30 Visual Slots</text>
+                        <text x="764" y="148" fill="#FAFAFC" font-family="sans-serif" font-size="12" font-weight="bold">• Matchmaking Boosts:</text>
+                        <text x="774" y="166" fill="#9299AA" font-family="monospace" font-size="10">Flare 30c • Extra Drop 25c • +30m Extend 20c</text>
                     </svg>
                 </div>
             </div>
 
             <!-- 3 BREAKDOWN CARDS -->
             <div class="economy-grid">
-                <article class="glass-card eco-card">
-                    <span class="eyebrow eyebrow-purple" style="width: fit-content;">2.5D Vector Engine</span>
+                <article class="liquid-glass eco-card reveal">
+                    <span class="eyebrow eyebrow-violet" style="width: fit-content;">2.5D Vector Engine</span>
                     <h3>Operative Forge (103 Items)</h3>
                     <p>Layered 2.5D tiltable custom-painted vector avatars built directly in Flutter with zero external bitmap bloat.</p>
                     <div class="count-grid">
@@ -1855,7 +2036,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card eco-card">
+                <article class="liquid-glass eco-card reveal">
                     <span class="eyebrow eyebrow-emerald" style="width: fit-content;">Guild Command</span>
                     <h3>Clans, Treasury &amp; Designs</h3>
                     <p>Form competitive clans with member approvals, shared War Room chat, Sidecoin Treasury donations, and 30 visual customizations.</p>
@@ -1869,7 +2050,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card eco-card">
+                <article class="liquid-glass eco-card reveal">
                     <span class="eyebrow" style="width: fit-content;">Chat &amp; Polish</span>
                     <h3>84 Stickers &amp; Tactical UX</h3>
                     <p>Custom vector chibi/shonen chat stickers alongside responsive cyberpunk audio, shimmers, and celebration bursts.</p>
@@ -1886,68 +2067,70 @@
     </section>
 
     <!-- PICTORIAL 4: REAL-TIME ARCHITECTURE & PROMO VIDEO -->
-    <section id="architecture" class="section-divider">
+    <section id="architecture">
         <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">Technical Blueprint</span>
-                <h2>3-Tier Real-Time Architecture</h2>
+            <div class="section-top reveal">
+                <div>
+                    <span class="section-kicker">05 // Technical Blueprint</span>
+                    <h2>3-Tier Real-Time Architecture</h2>
+                </div>
                 <p>Built on Flutter 3.44.8 + Dart 3.12.2, Firestore real-time streams, FCM push deep-linking, and 12 TypeScript Cloud Functions.</p>
             </div>
 
-            <div class="glass-card boot-diagram-card">
+            <div class="liquid-glass boot-diagram-card reveal">
                 <div class="svg-diagram-box">
                     <svg viewBox="0 0 1100 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three tier Flutter, Firebase Firestore, and Cloud Functions architecture">
                         <!-- Layer 1 -->
-                        <rect x="16" y="16" width="332" height="152" rx="14" fill="#0B1626" stroke="#00F0FF" stroke-width="1.6"/>
-                        <text x="182" y="42" text-anchor="middle" fill="#00F0FF" font-family="monospace" font-size="11" font-weight="bold">CLIENT APP (58 DART FILES)</text>
+                        <rect x="16" y="16" width="332" height="152" rx="14" fill="#111419" stroke="#D9FF00" stroke-width="1.6"/>
+                        <text x="182" y="42" text-anchor="middle" fill="#D9FF00" font-family="monospace" font-size="11" font-weight="bold">CLIENT APP (58 DART FILES)</text>
                         <text x="34" y="68" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="bold">• Flutter 3.44.8 / Dart 3.12.2</text>
-                        <text x="34" y="92" fill="#CBD5E1" font-family="sans-serif" font-size="11">• StreamBuilder + Singleton Services</text>
-                        <text x="34" y="114" fill="#CBD5E1" font-family="sans-serif" font-size="11">• Custom Painters (Radar, Avatars, Stickers)</text>
-                        <text x="34" y="136" fill="#CBD5E1" font-family="sans-serif" font-size="11">• Geolocator + Local Notifications + IAP</text>
+                        <text x="34" y="92" fill="#D0D5E0" font-family="sans-serif" font-size="11">• StreamBuilder + Singleton Services</text>
+                        <text x="34" y="114" fill="#D0D5E0" font-family="sans-serif" font-size="11">• Custom Painters (Radar, Avatars, Stickers)</text>
+                        <text x="34" y="136" fill="#D0D5E0" font-family="sans-serif" font-size="11">• Geolocator + Local Notifications + IAP</text>
                         <text x="34" y="156" fill="#6EE7B7" font-family="monospace" font-size="10">77 Unit/Widget Tests Passing</text>
 
-                        <line x1="348" y1="92" x2="386" y2="92" stroke="#00F0FF" stroke-width="2"/>
+                        <line x1="348" y1="92" x2="386" y2="92" stroke="#D9FF00" stroke-width="2"/>
 
                         <!-- Layer 2 -->
-                        <rect x="392" y="16" width="328" height="152" rx="14" fill="#121026" stroke="#A855F7" stroke-width="1.6"/>
-                        <text x="556" y="42" text-anchor="middle" fill="#E9D5FF" font-family="monospace" font-size="11" font-weight="bold">FIREBASE REAL-TIME DATA</text>
+                        <rect x="392" y="16" width="328" height="152" rx="14" fill="#180F16" stroke="#FF2A4B" stroke-width="1.6"/>
+                        <text x="556" y="42" text-anchor="middle" fill="#FF8DA1" font-family="monospace" font-size="11" font-weight="bold">FIREBASE REAL-TIME DATA</text>
                         <text x="410" y="68" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="bold">• Firebase Auth + Lowercase Handles</text>
-                        <text x="410" y="92" fill="#CBD5E1" font-family="sans-serif" font-size="11">• Firestore: users, lobbies, challenges</text>
-                        <text x="410" y="114" fill="#CBD5E1" font-family="sans-serif" font-size="11">• scheduled_sessions, clans, chats</text>
-                        <text x="410" y="136" fill="#CBD5E1" font-family="sans-serif" font-size="11">• gaming_passports, reports, feedback</text>
-                        <text x="410" y="156" fill="#E9D5FF" font-family="monospace" font-size="10">FCM Push Routing → Direct Chat Open</text>
+                        <text x="410" y="92" fill="#D0D5E0" font-family="sans-serif" font-size="11">• Firestore: users, lobbies, challenges</text>
+                        <text x="410" y="114" fill="#D0D5E0" font-family="sans-serif" font-size="11">• scheduled_sessions, clans, chats</text>
+                        <text x="410" y="136" fill="#D0D5E0" font-family="sans-serif" font-size="11">• gaming_passports, reports, feedback</text>
+                        <text x="410" y="156" fill="#FF8DA1" font-family="monospace" font-size="10">FCM Push Routing → Direct Chat Open</text>
 
-                        <line x1="720" y1="92" x2="758" y2="92" stroke="#A855F7" stroke-width="2"/>
+                        <line x1="720" y1="92" x2="758" y2="92" stroke="#FF2A4B" stroke-width="2"/>
 
                         <!-- Layer 3 -->
-                        <rect x="764" y="16" width="320" height="152" rx="14" fill="#17120C" stroke="#FACC15" stroke-width="1.6"/>
-                        <text x="924" y="42" text-anchor="middle" fill="#FDE047" font-family="monospace" font-size="11" font-weight="bold">CLOUD FUNCTIONS (12 HANDLERS)</text>
+                        <rect x="764" y="16" width="320" height="152" rx="14" fill="#151022" stroke="#A855F7" stroke-width="1.6"/>
+                        <text x="924" y="42" text-anchor="middle" fill="#E9D5FF" font-family="monospace" font-size="11" font-weight="bold">CLOUD FUNCTIONS (12 HANDLERS)</text>
                         <text x="782" y="68" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="bold">• Server-Authoritative Economy</text>
-                        <text x="782" y="92" fill="#CBD5E1" font-family="sans-serif" font-size="11">• claimDailyLoginReward &amp; unlockCosmetic</text>
-                        <text x="782" y="114" fill="#CBD5E1" font-family="sans-serif" font-size="11">• verifyAndCreditPurchase + admobSsv</text>
-                        <text x="782" y="136" fill="#CBD5E1" font-family="sans-serif" font-size="11">• Pin Flare, Lobby Boosts &amp; Clan Treasury</text>
-                        <text x="782" y="156" fill="#FDE047" font-family="monospace" font-size="10">Project: sidekick-v2-bepin</text>
+                        <text x="782" y="92" fill="#D0D5E0" font-family="sans-serif" font-size="11">• claimDailyLoginReward &amp; unlockCosmetic</text>
+                        <text x="782" y="114" fill="#D0D5E0" font-family="sans-serif" font-size="11">• verifyAndCreditPurchase + admobSsv</text>
+                        <text x="782" y="136" fill="#D0D5E0" font-family="sans-serif" font-size="11">• Pin Flare, Lobby Boosts &amp; Clan Treasury</text>
+                        <text x="782" y="156" fill="#D9FF00" font-family="monospace" font-size="10">Project: sidekick-v2-bepin</text>
                     </svg>
                 </div>
             </div>
 
             <div class="arch-video-grid">
                 <div class="stack-list">
-                    <div class="glass-card stack-card">
+                    <div class="liquid-glass stack-card reveal">
                         <div class="stack-badge">⚡</div>
                         <div>
                             <h4>Zero-Lag Indexed Tabs &amp; Live Presence</h4>
                             <p><code>DashboardScreen</code> keeps Radar, Friends, Leaderboard, and Chats alive via <code>IndexedStack</code>, paired with lifecycle-synced <code>isOnline</code> radar status.</p>
                         </div>
                     </div>
-                    <div class="glass-card stack-card">
+                    <div class="liquid-glass stack-card reveal">
                         <div class="stack-badge">🔔</div>
                         <div>
                             <h4>FCM + Local Notifications Deep-Linking</h4>
                             <p>Notifications listen in real time to <code>users/{uid}/notifications</code>, alerting players for scheduled drops and routing taps directly into the target chat.</p>
                         </div>
                     </div>
-                    <div class="glass-card stack-card">
+                    <div class="liquid-glass stack-card reveal">
                         <div class="stack-badge">📜</div>
                         <div>
                             <h4>In-App Legal &amp; Account Safety</h4>
@@ -1956,27 +2139,29 @@
                     </div>
                 </div>
 
-                <div class="video-stage">
-                    <video autoplay loop muted playsinline controls poster="screen-2.png">
-                        <source src="app-preview-10s.mp4" type="video/mp4">
-                        Your browser does not support video playback.
-                    </video>
+                <div class="liquid-glass video-stage reveal">
+                    <div class="video-stage-inner">
+                        <video autoplay loop muted playsinline controls poster="screen-2.png">
+                            <source src="app-preview-10s.mp4" type="video/mp4">
+                            Your browser does not support video playback.
+                        </video>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- FINAL CTA BANNER -->
-    <section class="cta-section section-divider">
+    <section class="cta-section">
         <div class="container">
-            <div class="cta-banner-card">
+            <div class="liquid-glass cta-banner-card reveal">
                 <div class="cta-content">
                     <span class="eyebrow">Download &amp; Squad Up</span>
                     <h2>Ready to Launch Sidekick?</h2>
                     <p>Download the Sidekick early-access APK or return to the 24/7 Esports hub for BGMI, COD Mobile, FC Mobile, and GTA 5 (PC).</p>
                     <div class="hero-actions" style="margin-bottom: 0;">
-                        <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">Download Sidekick APK ↓</a>
-                        <a href="index.html" class="btn btn-ghost">← Back to 24/7 Esports</a>
+                        <a href="https://drive.google.com/uc?export=download&id=1apZlV0_HVBEJ3T93-bknc2bArxtuLa5J" target="_blank" rel="noopener noreferrer" class="btn-glass-volt">Download Sidekick APK ↓</a>
+                        <a href="index.html" class="btn-glass-frosted">← Back to 24/7 Esports</a>
                     </div>
                 </div>
 
@@ -1992,9 +2177,9 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <a href="index.html" class="logo-text">
-                        <span class="logo-mark">⚡</span>
-                        <span>24/7 ESPORTS</span>
+                    <a href="index.html" class="brand-mark">
+                        <span class="brand-badge">24/7</span>
+                        <span>ESPORTS</span>
                     </a>
                     <p>Sidekick v2 — Tactical radar discovery, Clash challenges, Guild Command, and 2.5D Operative Forge for competitive gamers.</p>
                 </div>
@@ -2030,15 +2215,15 @@
             </div>
 
             <div class="footer-bottom">
-                <span>&copy; 2026 24/7 Esports &middot; Sidekick v2. All Rights Reserved.</span>
-                <span><a href="index.html">Home</a> &middot; <a href="privacy-policy.html">Privacy Policy</a></span>
+                <span>&copy; 2026 24/7 ESPORTS // SIDEKICK V2</span>
+                <span><a href="index.html">HOME</a> &middot; <a href="privacy-policy.html">PRIVACY POLICY</a></span>
             </div>
         </div>
     </footer>
 
-    <!-- LIGHTBOX MODAL -->
+    <!-- LIQUID GLASS LIGHTBOX MODAL -->
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
-        <div class="lightbox-inner">
+        <div class="liquid-glass lightbox-inner">
             <div class="lightbox-bar">
                 <span class="lightbox-title" id="lightboxTitle">Preview</span>
                 <button class="lightbox-close" id="lightboxClose" aria-label="Close preview">✕</button>
@@ -2049,6 +2234,16 @@
 
     <script>
         (function () {
+            const rail = document.getElementById('scrollRail');
+            function updateScroll() {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                if (rail && max > 0) {
+                    rail.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
+                }
+            }
+            window.addEventListener('scroll', updateScroll, { passive: true });
+            updateScroll();
+
             const toggle = document.getElementById('mobileToggle');
             const drawer = document.getElementById('mobileDrawer');
             if (toggle && drawer) {
@@ -2066,6 +2261,32 @@
                 });
             }
 
+            // Liquid Glass cursor refraction highlight across all .liquid-glass panels
+            document.querySelectorAll('.liquid-glass').forEach(function (panel) {
+                panel.addEventListener('mousemove', function (e) {
+                    const rect = panel.getBoundingClientRect();
+                    panel.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                    panel.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                });
+            });
+
+            // Scroll reveal animations
+            const revealEls = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const obs = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealEls.forEach(function (el) { obs.observe(el); });
+            } else {
+                revealEls.forEach(function (el) { el.classList.add('visible'); });
+            }
+
+            // Lightbox modal
             const lightbox = document.getElementById('lightbox');
             const lightboxTitle = document.getElementById('lightboxTitle');
             const lightboxMedia = document.getElementById('lightboxMedia');
@@ -2118,7 +2339,7 @@
                 .filter(Boolean);
 
             function updateActiveNav() {
-                const y = window.scrollY + 140;
+                const y = window.scrollY + 160;
                 let activeId = '';
                 sections.forEach(function (sec) {
                     if (sec.offsetTop <= y) activeId = sec.id;

@@ -11,27 +11,29 @@
     <style>
         :root {
             --bg-arena: #07070A;
-            --bg-panel: #0E0F14;
-            --bg-panel-alt: #13151C;
-            --bg-elevated: #171922;
             --text-primary: #FAFAFC;
-            --text-secondary: #C4C9D4;
-            --text-muted: #868D9D;
+            --text-secondary: #D0D5E0;
+            --text-muted: #9299AA;
             --volt: #D9FF00;
-            --volt-soft: rgba(217, 255, 0, 0.12);
-            --volt-border: rgba(217, 255, 0, 0.42);
+            --volt-soft: rgba(217, 255, 0, 0.14);
+            --volt-border: rgba(217, 255, 0, 0.45);
             --crimson: #FF2A4B;
-            --crimson-soft: rgba(255, 42, 75, 0.14);
-            --crimson-border: rgba(255, 42, 75, 0.42);
-            --ice: #38BDF8;
+            --crimson-soft: rgba(255, 42, 75, 0.15);
+            --crimson-border: rgba(255, 42, 75, 0.45);
             --emerald: #10B981;
             --violet: #A855F7;
-            --line-subtle: rgba(255, 255, 255, 0.09);
-            --line-strong: rgba(255, 255, 255, 0.2);
+            /* Liquid Glass Tokens */
+            --glass-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(217, 255, 0, 0.03) 100%);
+            --glass-bg-hover: linear-gradient(140deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(217, 255, 0, 0.055) 100%);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-shadow: 0 22px 54px rgba(0, 0, 0, 0.56), inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -1px 1px rgba(255, 255, 255, 0.05), inset 1px 0 0 rgba(255, 255, 255, 0.12);
+            --glass-blur: blur(22px) saturate(165%);
             --font-display: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
             --header-h: 72px;
+            --radius-glass: 22px;
+            --radius-glass-sm: 14px;
         }
 
         * {
@@ -55,20 +57,22 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Subtle broadcast diagonal carbon texture + ambient arena floodlights */
+        /* Ambient refracting floodlights behind Liquid Glass layers */
         body::before {
             content: "";
             position: fixed;
             inset: 0;
             background:
-                radial-gradient(ellipse 60% 45% at 15% 0%, rgba(217, 255, 0, 0.08) 0%, transparent 70%),
-                radial-gradient(ellipse 55% 40% at 88% 12%, rgba(255, 42, 75, 0.09) 0%, transparent 70%),
+                radial-gradient(circle 520px at 14% 12%, rgba(217, 255, 0, 0.16) 0%, transparent 65%),
+                radial-gradient(circle 560px at 88% 18%, rgba(255, 42, 75, 0.16) 0%, transparent 65%),
+                radial-gradient(circle 520px at 22% 68%, rgba(168, 85, 247, 0.11) 0%, transparent 65%),
+                radial-gradient(circle 480px at 82% 84%, rgba(217, 255, 0, 0.1) 0%, transparent 65%),
                 repeating-linear-gradient(
                     -45deg,
-                    rgba(255, 255, 255, 0.014) 0px,
-                    rgba(255, 255, 255, 0.014) 1px,
+                    rgba(255, 255, 255, 0.016) 0px,
+                    rgba(255, 255, 255, 0.016) 1px,
                     transparent 1px,
-                    transparent 18px
+                    transparent 20px
                 );
             z-index: -2;
             pointer-events: none;
@@ -77,7 +81,7 @@
         a {
             text-decoration: none;
             color: inherit;
-            transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
         }
 
         ul { list-style: none; }
@@ -91,8 +95,37 @@
         }
 
         section {
-            padding: 84px 0;
+            padding: 80px 0;
             position: relative;
+        }
+
+        /* Liquid Glass Panel Mixin Class */
+        .liquid-glass {
+            --mx: 50%;
+            --my: 50%;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-glass);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .liquid-glass::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(360px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.11), transparent 62%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .liquid-glass:hover::after {
+            opacity: 1;
         }
 
         /* Top Scroll Progress Rail */
@@ -107,17 +140,18 @@
             transition: width 0.08s linear;
         }
 
-        /* --- HEADER --- */
+        /* --- LIQUID GLASS HEADER --- */
         header {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: var(--header-h);
-            background: rgba(7, 7, 10, 0.88);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--line-subtle);
+            background: linear-gradient(180deg, rgba(16, 17, 24, 0.72) 0%, rgba(10, 11, 16, 0.56) 100%);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
             z-index: 1000;
         }
 
@@ -145,96 +179,99 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 3px 9px;
+            padding: 3px 10px;
             background: var(--volt);
             color: #07070A;
             font-size: 1.05rem;
             font-weight: 900;
-            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+            border-radius: 7px;
+            box-shadow: 0 0 18px rgba(217, 255, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 28px;
+            gap: 6px;
+            padding: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
 
         .nav-links a {
             font-family: var(--font-mono);
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.07em;
             text-transform: uppercase;
             color: var(--text-muted);
-            padding: 6px 0;
-            position: relative;
-        }
-
-        .nav-links a::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 0;
-            height: 2px;
-            background: var(--volt);
-            transition: width 0.22s ease;
+            padding: 7px 14px;
+            border-radius: 999px;
         }
 
         .nav-links a:hover,
         .nav-links a.active {
-            color: var(--text-primary);
-        }
-
-        .nav-links a:hover::after,
-        .nav-links a.active::after {
-            width: 100%;
+            color: #07070A;
+            background: var(--volt);
+            box-shadow: 0 4px 14px rgba(217, 255, 0, 0.25);
         }
 
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-shrink: 0;
         }
 
-        .btn-skew {
+        .btn-glass-volt {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
             padding: 12px 24px;
             font-family: var(--font-display);
-            font-size: 1.05rem;
+            font-size: 1.06rem;
             font-weight: 800;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
             cursor: pointer;
-            border: none;
-            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #E5FF33 0%, #C7EC00 100%);
+            color: #07070A;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 10px 28px rgba(217, 255, 0, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.85);
             white-space: nowrap;
         }
-
-        .btn-volt {
-            background: var(--volt);
-            color: #07070A;
-        }
-        .btn-volt:hover {
-            background: #FFFFFF;
+        .btn-glass-volt:hover {
+            background: linear-gradient(180deg, #FFFFFF 0%, #E8ECEF 100%);
             transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(255, 255, 255, 0.26), inset 0 1px 1px #FFFFFF;
         }
 
-        .btn-outline-sharp {
-            background: rgba(255, 255, 255, 0.05);
+        .btn-glass-frosted {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 22px;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 14px;
+            background: linear-gradient(140deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
             color: var(--text-primary);
-            border: 1px solid var(--line-strong);
-            clip-path: none;
-            border-radius: 4px;
-            padding: 11px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+            white-space: nowrap;
         }
-        .btn-outline-sharp:hover {
-            border-color: var(--volt);
+        .btn-glass-frosted:hover {
+            border-color: var(--volt-border);
             color: var(--volt);
             transform: translateY(-2px);
         }
@@ -242,14 +279,17 @@
         .nav-cta-sm {
             padding: 9px 18px;
             font-size: 0.92rem;
+            border-radius: 999px;
         }
 
         .mobile-toggle {
             display: none;
             width: 40px;
             height: 40px;
-            background: var(--bg-panel);
-            border: 1px solid var(--line-strong);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             color: var(--text-primary);
             font-size: 1.2rem;
             cursor: pointer;
@@ -263,8 +303,10 @@
             top: var(--header-h);
             left: 0;
             width: 100%;
-            background: rgba(11, 12, 17, 0.98);
-            border-bottom: 1px solid var(--line-strong);
+            background: rgba(12, 13, 19, 0.88);
+            backdrop-filter: blur(26px) saturate(180%);
+            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
             padding: 18px 24px 24px;
             z-index: 999;
         }
@@ -284,8 +326,9 @@
         /* --- BROADCAST TICKER --- */
         .ticker-bar {
             margin-top: var(--header-h);
-            background: var(--bg-panel);
-            border-bottom: 1px solid var(--line-subtle);
+            background: rgba(255, 255, 255, 0.035);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             overflow: hidden;
             height: 38px;
             display: flex;
@@ -306,17 +349,9 @@
             color: var(--text-secondary);
         }
 
-        .ticker-bar:hover .ticker-track {
-            animation-play-state: paused;
-        }
-
-        .ticker-tag {
-            color: var(--volt);
-        }
-
-        .ticker-sep {
-            color: var(--crimson);
-        }
+        .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+        .ticker-tag { color: var(--volt); }
+        .ticker-sep { color: var(--crimson); }
 
         @keyframes tickerScroll {
             from { transform: translateX(0); }
@@ -325,8 +360,7 @@
 
         /* --- HERO ARENA --- */
         .hero {
-            padding: 64px 0 78px;
-            border-bottom: 1px solid var(--line-subtle);
+            padding: 62px 0 76px;
         }
 
         .hero-layout {
@@ -340,13 +374,19 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
             font-family: var(--font-mono);
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             color: var(--volt);
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         .live-pulse {
@@ -366,7 +406,7 @@
 
         .hero h1 {
             font-family: var(--font-display);
-            font-size: clamp(3.3rem, 6.4vw, 5.5rem);
+            font-size: clamp(3.3rem, 6.2vw, 5.4rem);
             font-weight: 900;
             line-height: 0.92;
             letter-spacing: 0.01em;
@@ -377,11 +417,12 @@
         .hero h1 .volt-word {
             color: var(--volt);
             font-style: italic;
+            text-shadow: 0 0 36px rgba(217, 255, 0, 0.26);
         }
 
         .hero h1 .outline-word {
             color: transparent;
-            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.65);
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.72);
         }
 
         .hero-copy {
@@ -395,21 +436,19 @@
             display: flex;
             flex-wrap: wrap;
             gap: 14px;
-            margin-bottom: 32px;
+            margin-bottom: 30px;
         }
 
         .hero-scoreboard {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            border: 1px solid var(--line-subtle);
-            background: var(--bg-panel);
+            gap: 12px;
         }
 
         .score-cell {
             padding: 16px 18px;
-            border-right: 1px solid var(--line-subtle);
+            border-radius: 16px;
         }
-        .score-cell:last-child { border-right: none; }
 
         .score-num {
             font-family: var(--font-display);
@@ -417,6 +456,8 @@
             font-weight: 900;
             line-height: 1;
             color: var(--volt);
+            position: relative;
+            z-index: 1;
         }
 
         .score-label {
@@ -426,46 +467,38 @@
             text-transform: uppercase;
             color: var(--text-muted);
             margin-top: 5px;
+            position: relative;
+            z-index: 1;
         }
 
-        /* Interactive Broadcast Division Switcher */
+        /* Interactive Liquid Glass Division Switcher */
         .hero-switcher {
-            background: var(--bg-panel);
-            border: 1px solid var(--line-strong);
-            position: relative;
             padding: 22px;
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
             transform-style: preserve-3d;
             transition: transform 0.18s ease-out;
         }
-
-        .hero-switcher::before,
-        .hero-switcher::after {
-            content: "";
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            border-color: var(--volt);
-            border-style: solid;
-            pointer-events: none;
-        }
-        .hero-switcher::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-        .hero-switcher::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
         .switcher-tabs {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
+            padding: 5px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
         }
 
         .switcher-btn {
-            background: var(--bg-panel-alt);
-            border: 1px solid var(--line-subtle);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
             color: var(--text-muted);
-            padding: 10px 8px;
+            padding: 9px 8px;
             font-family: var(--font-display);
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 800;
             letter-spacing: 0.04em;
             text-transform: uppercase;
@@ -475,18 +508,19 @@
 
         .switcher-btn:hover {
             color: var(--text-primary);
-            border-color: var(--line-strong);
+            background: rgba(255, 255, 255, 0.06);
         }
 
         .switcher-btn.active {
-            background: var(--volt);
+            background: linear-gradient(180deg, #E5FF33 0%, #C7EC00 100%);
             color: #07070A;
-            border-color: var(--volt);
+            box-shadow: 0 4px 14px rgba(217, 255, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7);
         }
 
         .stage-viewport {
-            background: var(--bg-arena);
-            border: 1px solid var(--line-subtle);
+            background: rgba(8, 9, 14, 0.56);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
             padding: 24px;
             min-height: 290px;
             display: flex;
@@ -494,6 +528,8 @@
             justify-content: space-between;
             position: relative;
             overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            z-index: 1;
         }
 
         .stage-glow {
@@ -503,8 +539,8 @@
             width: 220px;
             height: 220px;
             border-radius: 50%;
-            filter: blur(55px);
-            opacity: 0.28;
+            filter: blur(58px);
+            opacity: 0.34;
             transition: background-color 0.35s ease;
             pointer-events: none;
         }
@@ -524,6 +560,7 @@
 
         .stage-badge {
             padding: 4px 10px;
+            border-radius: 999px;
             border: 1px solid var(--volt-border);
             color: var(--volt);
             background: var(--volt-soft);
@@ -557,7 +594,7 @@
             flex-wrap: wrap;
             gap: 10px;
             padding-top: 16px;
-            border-top: 1px solid var(--line-subtle);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
             position: relative;
             z-index: 1;
         }
@@ -571,9 +608,10 @@
         .stage-pill {
             font-family: var(--font-mono);
             font-size: 0.69rem;
-            padding: 4px 9px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--line-subtle);
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             color: var(--text-secondary);
         }
 
@@ -592,9 +630,9 @@
             align-items: flex-end;
             justify-content: space-between;
             gap: 24px;
-            margin-bottom: 42px;
-            padding-bottom: 22px;
-            border-bottom: 1px solid var(--line-subtle);
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .section-kicker {
@@ -610,7 +648,7 @@
 
         .section-top h2 {
             font-family: var(--font-display);
-            font-size: clamp(2.2rem, 4.2vw, 3.3rem);
+            font-size: clamp(2.2rem, 4.2vw, 3.25rem);
             font-weight: 900;
             line-height: 0.96;
             text-transform: uppercase;
@@ -622,7 +660,7 @@
             color: var(--text-muted);
         }
 
-        /* --- 4 CORE DIVISIONS (SPOTLIGHT ARENA GRID) --- */
+        /* --- 4 CORE DIVISIONS (LIQUID GLASS ARENA GRID) --- */
         .divisions-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -630,51 +668,23 @@
         }
 
         .arena-card {
-            --mx: 50%;
-            --my: 50%;
             --card-accent: var(--volt);
-            background: var(--bg-panel);
-            border: 1px solid var(--line-subtle);
             padding: 28px;
-            position: relative;
-            overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             gap: 20px;
-            transition: transform 0.25s ease, border-color 0.25s ease;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .arena-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(217, 255, 0, 0.1), transparent 65%);
-            opacity: 0;
-            transition: opacity 0.25s ease;
-            pointer-events: none;
-        }
-
-        .arena-card:hover::before { opacity: 1; }
         .arena-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-5px);
             border-color: var(--card-accent);
         }
 
         .arena-card[data-accent="crimson"] { --card-accent: var(--crimson); }
-        .arena-card[data-accent="crimson"]::before {
-            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255, 42, 75, 0.12), transparent 65%);
-        }
-
         .arena-card[data-accent="emerald"] { --card-accent: var(--emerald); }
-        .arena-card[data-accent="emerald"]::before {
-            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(16, 185, 129, 0.12), transparent 65%);
-        }
-
         .arena-card[data-accent="violet"] { --card-accent: var(--violet); }
-        .arena-card[data-accent="violet"]::before {
-            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(168, 85, 247, 0.12), transparent 65%);
-        }
 
         .arena-card-head {
             display: flex;
@@ -713,10 +723,12 @@
             font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
-            padding: 5px 11px;
-            border: 1px solid var(--line-strong);
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
             color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
             white-space: nowrap;
         }
 
@@ -738,8 +750,9 @@
 
         .spec-box {
             padding: 10px 12px;
-            background: var(--bg-arena);
-            border: 1px solid var(--line-subtle);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             font-size: 0.78rem;
             color: var(--text-secondary);
             display: flex;
@@ -750,35 +763,31 @@
         .spec-dot {
             width: 6px;
             height: 6px;
+            border-radius: 50%;
             background: var(--card-accent);
+            box-shadow: 0 0 8px var(--card-accent);
             flex-shrink: 0;
         }
 
-        /* --- COMPETITIONS & MATCHDAY MATRIX --- */
-        .matchday-section {
-            background: var(--bg-panel);
-            border-top: 1px solid var(--line-subtle);
-            border-bottom: 1px solid var(--line-subtle);
-        }
-
+        /* --- MATCHDAY PIPELINE --- */
         .format-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            border: 1px solid var(--line-subtle);
-            background: var(--bg-arena);
+            gap: 18px;
         }
 
         .format-cell {
-            padding: 28px 24px;
-            border-right: 1px solid var(--line-subtle);
+            padding: 26px 22px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            transition: background-color 0.25s ease;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
-        .format-cell:last-child { border-right: none; }
-        .format-cell:hover { background: var(--bg-panel-alt); }
+        .format-cell:hover {
+            transform: translateY(-4px);
+            border-color: var(--volt-border);
+        }
 
         .format-step {
             font-family: var(--font-display);
@@ -786,6 +795,8 @@
             font-weight: 900;
             line-height: 1;
             color: var(--volt);
+            position: relative;
+            z-index: 1;
         }
 
         .format-cell h3 {
@@ -793,47 +804,46 @@
             font-size: 1.45rem;
             font-weight: 800;
             text-transform: uppercase;
+            position: relative;
+            z-index: 1;
         }
 
         .format-cell p {
             font-size: 0.87rem;
             color: var(--text-muted);
             line-height: 1.5;
+            position: relative;
+            z-index: 1;
         }
 
-        /* --- CLICKABLE SIDEKICK BANNER (CHAMFERED BROADCAST PORTAL) --- */
+        /* --- CLICKABLE SIDEKICK PORTAL (LIQUID GLASS) --- */
         .sidekick-portal {
             display: grid;
             grid-template-columns: 1fr 1.15fr;
             align-items: center;
-            background: linear-gradient(125deg, #0D1017 0%, #090C14 100%);
-            border: 1px solid var(--volt-border);
-            position: relative;
-            overflow: hidden;
+            border-color: var(--volt-border);
             transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .sidekick-portal::after {
+        .sidekick-portal::before {
             content: "";
             position: absolute;
             top: 0;
             left: -120%;
-            width: 60%;
+            width: 55%;
             height: 100%;
-            background: linear-gradient(105deg, transparent 20%, rgba(217, 255, 0, 0.08) 50%, transparent 80%);
+            background: linear-gradient(105deg, transparent 20%, rgba(217, 255, 0, 0.1) 50%, transparent 80%);
             transition: left 0.7s ease;
             pointer-events: none;
             z-index: 3;
         }
 
-        .sidekick-portal:hover::after {
-            left: 140%;
-        }
+        .sidekick-portal:hover::before { left: 140%; }
 
         .sidekick-portal:hover {
             transform: translateY(-4px);
             border-color: var(--volt);
-            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(217, 255, 0, 0.12);
+            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), 0 0 42px rgba(217, 255, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.36);
         }
 
         .portal-copy {
@@ -849,7 +859,8 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            padding: 4px 10px;
+            padding: 5px 12px;
+            border-radius: 999px;
             background: var(--volt-soft);
             color: var(--volt);
             border: 1px solid var(--volt-border);
@@ -877,15 +888,16 @@
             align-items: center;
             gap: 10px;
             padding: 13px 26px;
-            background: var(--volt);
+            border-radius: 14px;
+            background: linear-gradient(180deg, #E5FF33 0%, #C7EC00 100%);
             color: #07070A;
             font-family: var(--font-display);
             font-size: 1.08rem;
             font-weight: 900;
             letter-spacing: 0.05em;
             text-transform: uppercase;
-            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-            transition: transform 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 10px 26px rgba(217, 255, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: transform 0.2s ease, background 0.2s ease;
         }
 
         .sidekick-portal:hover .portal-cta {
@@ -908,15 +920,13 @@
             transition: transform 0.4s ease;
         }
 
-        .sidekick-portal:hover .portal-visual img {
-            transform: scale(1.04);
-        }
+        .sidekick-portal:hover .portal-visual img { transform: scale(1.04); }
 
         .portal-visual::before {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, #0D1017 0%, rgba(13, 16, 23, 0.28) 26%, transparent 52%);
+            background: linear-gradient(90deg, rgba(13, 15, 21, 0.85) 0%, rgba(13, 15, 21, 0.25) 26%, transparent 52%);
             z-index: 1;
             pointer-events: none;
         }
@@ -925,7 +935,7 @@
         .manifesto-grid {
             display: grid;
             grid-template-columns: 1.05fr 0.95fr;
-            gap: 44px;
+            gap: 40px;
             align-items: stretch;
         }
 
@@ -936,8 +946,7 @@
 
         .manifesto-item {
             padding: 20px 22px;
-            background: var(--bg-panel);
-            border: 1px solid var(--line-subtle);
+            border-radius: 18px;
             border-left: 3px solid var(--volt);
             display: flex;
             align-items: flex-start;
@@ -950,17 +959,20 @@
             font-weight: 800;
             text-transform: uppercase;
             margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
         }
 
         .manifesto-item p {
             font-size: 0.89rem;
             color: var(--text-muted);
+            position: relative;
+            z-index: 1;
         }
 
         .join-box {
             padding: 36px;
-            background: linear-gradient(150deg, #12131B 0%, #0B0C11 100%);
-            border: 1px solid var(--crimson-border);
+            border-color: var(--crimson-border);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -973,16 +985,22 @@
             font-weight: 900;
             line-height: 0.98;
             text-transform: uppercase;
+            position: relative;
+            z-index: 1;
         }
 
         .join-box p {
             font-size: 0.95rem;
             color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
         }
 
         .join-checklist {
             display: grid;
             gap: 9px;
+            position: relative;
+            z-index: 1;
         }
 
         .join-checklist li {
@@ -994,7 +1012,7 @@
         }
 
         .join-checklist li::before {
-            content: "■";
+            content: "●";
             color: var(--volt);
             font-size: 0.65rem;
         }
@@ -1012,8 +1030,10 @@
 
         /* --- FOOTER --- */
         footer {
-            background: #050507;
-            border-top: 1px solid var(--line-subtle);
+            background: rgba(8, 9, 13, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
             padding: 52px 0 28px;
             font-size: 0.85rem;
             color: var(--text-muted);
@@ -1045,7 +1065,7 @@
         .footer-col a:hover { color: var(--volt); }
 
         .footer-bottom {
-            border-top: 1px solid var(--line-subtle);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
             padding-top: 20px;
             display: flex;
             align-items: center;
@@ -1074,10 +1094,6 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .format-cell {
-                border-bottom: 1px solid var(--line-subtle);
-            }
-
             .footer-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -1086,7 +1102,7 @@
                 min-height: 260px;
             }
             .portal-visual::before {
-                background: linear-gradient(180deg, #0D1017 0%, transparent 45%);
+                background: linear-gradient(180deg, rgba(13, 15, 21, 0.85) 0%, transparent 45%);
             }
         }
 
@@ -1103,21 +1119,12 @@
             .hero { padding: 42px 0 56px; }
 
             .hero-scoreboard,
-            .switcher-tabs,
             .divisions-grid,
             .arena-specs,
             .format-grid,
             .footer-grid {
                 grid-template-columns: 1fr;
             }
-
-            .score-cell,
-            .format-cell {
-                border-right: none;
-                border-bottom: 1px solid var(--line-subtle);
-            }
-            .score-cell:last-child,
-            .format-cell:last-child { border-bottom: none; }
 
             .switcher-tabs {
                 grid-template-columns: repeat(2, 1fr);
@@ -1158,7 +1165,7 @@
             </nav>
 
             <div class="nav-actions">
-                <a href="#join" class="btn-skew btn-volt nav-cta-sm nav-cta-desktop">Join Roster</a>
+                <a href="#join" class="btn-glass-volt nav-cta-sm nav-cta-desktop">Join Roster</a>
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-expanded="false">☰</button>
             </div>
         </div>
@@ -1173,7 +1180,7 @@
             <li><a href="#vision">Manifesto</a></li>
             <li><a href="privacy-policy.html">Privacy Policy</a></li>
         </ul>
-        <a href="#join" class="btn-skew btn-volt" style="width: 100%;">Join 24/7 Esports</a>
+        <a href="#join" class="btn-glass-volt" style="width: 100%;">Join 24/7 Esports</a>
     </div>
 
     <!-- LIVE BROADCAST TICKER -->
@@ -1217,28 +1224,28 @@
                 <p class="hero-copy">24/7 Esports is the high-voltage competitive home for <strong>BGMI</strong>, <strong>COD Mobile</strong>, <strong>FC Mobile</strong>, and <strong>GTA 5 (PC)</strong> — organized lobbies, serious scrims, leagues, and dedicated crews running around the clock.</p>
 
                 <div class="hero-actions">
-                    <a href="#games" class="btn-skew btn-volt">Enter Active Arenas ↓</a>
-                    <a href="sidekick.html" class="btn-skew btn-outline-sharp">Open Sidekick App →</a>
+                    <a href="#games" class="btn-glass-volt">Enter Active Arenas ↓</a>
+                    <a href="sidekick.html" class="btn-glass-frosted">Open Sidekick App →</a>
                 </div>
 
                 <div class="hero-scoreboard">
-                    <div class="score-cell">
+                    <div class="liquid-glass score-cell">
                         <div class="score-num">04</div>
                         <div class="score-label">Core Divisions</div>
                     </div>
-                    <div class="score-cell">
+                    <div class="liquid-glass score-cell">
                         <div class="score-num">24/7</div>
                         <div class="score-label">Scrims &amp; Lobbies</div>
                     </div>
-                    <div class="score-cell">
+                    <div class="liquid-glass score-cell">
                         <div class="score-num">PC+MOB</div>
                         <div class="score-label">Cross-Platform Hub</div>
                     </div>
                 </div>
             </div>
 
-            <!-- INTERACTIVE BROADCAST STAGE SWITCHER -->
-            <div class="hero-switcher" id="heroSwitcher">
+            <!-- INTERACTIVE LIQUID GLASS DIVISION SWITCHER -->
+            <div class="liquid-glass hero-switcher" id="heroSwitcher">
                 <div class="switcher-tabs" role="tablist" aria-label="Select Esports Division">
                     <button class="switcher-btn active" data-div="bgmi" role="tab" aria-selected="true">BGMI</button>
                     <button class="switcher-btn" data-div="codm" role="tab" aria-selected="false">COD Mobile</button>
@@ -1285,7 +1292,7 @@
 
             <div class="divisions-grid">
                 <!-- BGMI -->
-                <article id="division-bgmi" class="arena-card reveal" data-accent="volt">
+                <article id="division-bgmi" class="liquid-glass arena-card reveal" data-accent="volt">
                     <div>
                         <div class="arena-card-head">
                             <div>
@@ -1308,7 +1315,7 @@
                 </article>
 
                 <!-- COD MOBILE -->
-                <article id="division-codm" class="arena-card reveal" data-accent="crimson">
+                <article id="division-codm" class="liquid-glass arena-card reveal" data-accent="crimson">
                     <div>
                         <div class="arena-card-head">
                             <div>
@@ -1331,7 +1338,7 @@
                 </article>
 
                 <!-- FC MOBILE -->
-                <article id="division-fcm" class="arena-card reveal" data-accent="emerald">
+                <article id="division-fcm" class="liquid-glass arena-card reveal" data-accent="emerald">
                     <div>
                         <div class="arena-card-head">
                             <div>
@@ -1354,7 +1361,7 @@
                 </article>
 
                 <!-- GTA 5 (PC) -->
-                <article id="division-gta5" class="arena-card reveal" data-accent="violet">
+                <article id="division-gta5" class="liquid-glass arena-card reveal" data-accent="violet">
                     <div>
                         <div class="arena-card-head">
                             <div>
@@ -1380,7 +1387,7 @@
     </section>
 
     <!-- MATCHDAY PIPELINE -->
-    <section id="competitions" class="matchday-section">
+    <section id="competitions">
         <div class="container">
             <div class="section-top reveal">
                 <div>
@@ -1391,22 +1398,22 @@
             </div>
 
             <div class="format-grid reveal">
-                <div class="format-cell">
+                <div class="liquid-glass format-cell">
                     <span class="format-step">01</span>
                     <h3>Select Arena</h3>
                     <p>Lock into BGMI, COD Mobile, FC Mobile, or GTA 5 (PC) based on your platform and role.</p>
                 </div>
-                <div class="format-cell">
+                <div class="liquid-glass format-cell">
                     <span class="format-step">02</span>
                     <h3>Sync Squad</h3>
                     <p>Fill missing squad slots with consistent players who show up on time and communicate clearly.</p>
                 </div>
-                <div class="format-cell">
+                <div class="liquid-glass format-cell">
                     <span class="format-step">03</span>
                     <h3>Run Rooms</h3>
                     <p>Enter moderated custom scrim rooms, H2H ties, or private PC crew playlists cleanly.</p>
                 </div>
-                <div class="format-cell">
+                <div class="liquid-glass format-cell">
                     <span class="format-step">04</span>
                     <h3>Climb 24/7</h3>
                     <p>Track wins, refine team synergy, and build a competitive reputation that carries across seasons.</p>
@@ -1418,7 +1425,7 @@
     <!-- CLICKABLE SIDEKICK APP BANNER -->
     <section id="sidekick-banner">
         <div class="container">
-            <a href="sidekick.html" class="sidekick-portal reveal" aria-label="Open Sidekick Companion App Details Page">
+            <a href="sidekick.html" class="liquid-glass sidekick-portal reveal" aria-label="Open Sidekick Companion App Details Page">
                 <div class="portal-copy">
                     <span class="portal-tag">Companion Platform // Click to Explore</span>
                     <h2>Meet Sidekick</h2>
@@ -1445,19 +1452,19 @@
                 </div>
 
                 <div class="manifesto-list">
-                    <div class="manifesto-item reveal">
+                    <div class="liquid-glass manifesto-item reveal">
                         <div>
                             <h3>Connect Beyond Random Queues</h3>
                             <p>Stop gambling on solo-queue teammates. Build chemistry with regulars across BGMI, COD Mobile, FC Mobile, and GTA 5 PC.</p>
                         </div>
                     </div>
-                    <div class="manifesto-item reveal">
+                    <div class="liquid-glass manifesto-item reveal">
                         <div>
                             <h3>Zero Ego, Clean Competition</h3>
                             <p>Competitive intensity without toxic lobbies — active moderation keeps scrims, H2H cups, and PC crews sharp.</p>
                         </div>
                     </div>
-                    <div class="manifesto-item reveal">
+                    <div class="liquid-glass manifesto-item reveal">
                         <div>
                             <h3>Always On, 24/7</h3>
                             <p>Whether you drop late-night GTA PC playlists or weekend mobile cups, there is always an active squad waiting.</p>
@@ -1466,7 +1473,7 @@
                 </div>
             </div>
 
-            <div id="join" class="join-box reveal">
+            <div id="join" class="liquid-glass join-box reveal">
                 <div>
                     <span class="portal-tag" style="background: var(--crimson-soft); border-color: var(--crimson-border); color: #FF8DA1;">Roster Open</span>
                     <h3>Step Into 24/7 Esports</h3>
@@ -1480,9 +1487,9 @@
                     <li>GTA 5 (PC) organized heist &amp; race crews</li>
                 </ul>
 
-                <div class="hero-actions" style="margin-bottom: 0;">
-                    <a href="mailto:bekk306@gmail.com?subject=Join%2024%2F7%20Esports" class="btn-skew btn-volt">Contact Roster →</a>
-                    <a href="sidekick.html" class="btn-skew btn-outline-sharp">Sidekick Details</a>
+                <div class="hero-actions" style="margin-bottom: 0; position: relative; z-index: 1;">
+                    <a href="mailto:bekk306@gmail.com?subject=Join%2024%2F7%20Esports" class="btn-glass-volt">Contact Roster →</a>
+                    <a href="sidekick.html" class="btn-glass-frosted">Sidekick Details</a>
                 </div>
             </div>
         </div>
@@ -1539,7 +1546,6 @@
 
     <script>
         (function () {
-            // Scroll progress rail
             const rail = document.getElementById('scrollRail');
             function updateScroll() {
                 const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -1550,7 +1556,6 @@
             window.addEventListener('scroll', updateScroll, { passive: true });
             updateScroll();
 
-            // Mobile menu drawer
             const toggle = document.getElementById('mobileToggle');
             const drawer = document.getElementById('mobileDrawer');
             if (toggle && drawer) {
@@ -1568,7 +1573,6 @@
                 });
             }
 
-            // Interactive Hero Division Broadcast Switcher
             const divisions = {
                 bgmi: {
                     platform: 'MOBILE • BATTLE ROYALE',
@@ -1646,7 +1650,7 @@
                 });
             });
 
-            // Subtle 3D tilt on hero switcher (desktop pointer devices)
+            // Subtle 3D tilt on hero liquid glass switcher
             const switcher = document.getElementById('heroSwitcher');
             if (switcher && window.matchMedia('(pointer: fine)').matches) {
                 switcher.addEventListener('mousemove', function (e) {
@@ -1660,12 +1664,12 @@
                 });
             }
 
-            // Cursor spotlight effect on division cards
-            document.querySelectorAll('.arena-card').forEach(function (card) {
-                card.addEventListener('mousemove', function (e) {
-                    const rect = card.getBoundingClientRect();
-                    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-                    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+            // Liquid Glass cursor refraction highlight across all .liquid-glass panels
+            document.querySelectorAll('.liquid-glass').forEach(function (panel) {
+                panel.addEventListener('mousemove', function (e) {
+                    const rect = panel.getBoundingClientRect();
+                    panel.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                    panel.style.setProperty('--my', (e.clientY - rect.top) + 'px');
                 });
             });
 
@@ -1685,7 +1689,6 @@
                 revealEls.forEach(function (el) { el.classList.add('visible'); });
             }
 
-            // Active nav section underline
             const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
             const sections = Array.from(navAnchors)
                 .map(function (a) { return document.querySelector(a.getAttribute('href')); })
