@@ -620,6 +620,60 @@
             height: auto;
         }
 
+        .mobile-flow-stack {
+            display: none;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .m-flow-node {
+            padding: 13px 14px;
+            border-radius: 13px;
+            background: rgba(6, 7, 11, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 3px solid var(--volt);
+        }
+
+        .m-flow-node.accent-crimson { border-left-color: var(--crimson); }
+        .m-flow-node.accent-emerald { border-left-color: var(--emerald); }
+        .m-flow-node.accent-violet { border-left-color: var(--violet); }
+
+        .m-flow-tag {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--volt);
+            letter-spacing: 0.06em;
+            margin-bottom: 3px;
+        }
+        .m-flow-node.accent-crimson .m-flow-tag { color: #FF8DA1; }
+        .m-flow-node.accent-emerald .m-flow-tag { color: #6EE7B7; }
+        .m-flow-node.accent-violet .m-flow-tag { color: #E9D5FF; }
+
+        .m-flow-node h4 {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .m-flow-node p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .m-flow-arrow {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--volt);
+            line-height: 1;
+        }
+
         .tabs-shell-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -1375,7 +1429,16 @@
         }
 
         @media (max-width: 768px) {
-            section { padding: 56px 0; }
+            :root { --header-h: 62px; }
+
+            .container { padding: 0 16px; }
+            section { padding: 36px 0; }
+
+            .brand-mark { font-size: 1.38rem; gap: 8px; }
+            .brand-badge { font-size: 0.9rem; padding: 2px 8px; }
+
+            .ticker-bar { height: 32px; }
+            .ticker-track { font-size: 0.66rem; gap: 24px; }
 
             .nav-links,
             .nav-back-desktop,
@@ -1385,34 +1448,154 @@
 
             .mobile-toggle { display: inline-flex; }
 
-            .hero { padding: 42px 0 56px; }
-
-            .hero-stats,
-            .tabs-shell-grid,
-            .screens-row-top,
-            .screen-card-wide,
-            .footer-grid {
-                grid-template-columns: 1fr;
+            /* Ensure all content is immediately visible on mobile scrolling */
+            .reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
             }
 
+            .hero { padding: 24px 0 36px; }
+            .hero-grid { gap: 20px; }
+            .eyebrow { margin-bottom: 10px; font-size: 0.65rem; padding: 4px 11px; }
+            .hero h1 { font-size: clamp(2.35rem, 9.5vw, 3.2rem); margin-bottom: 12px; }
+            .hero-subtitle { font-size: 0.92rem; margin-bottom: 18px; }
+
+            .hero-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+            .btn-glass-volt,
+            .btn-glass-frosted {
+                padding: 11px 10px;
+                font-size: 0.88rem;
+                width: 100%;
+            }
+
+            .hero-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .stat-box { padding: 11px 12px; border-radius: 13px; }
+            .stat-num { font-size: 1.35rem; }
+            .stat-label { font-size: 0.62rem; }
+
+            .hero-stage { padding: 8px; border-radius: 16px; }
+            .stage-bar { font-size: 0.62rem; padding: 9px 10px; flex-wrap: wrap; gap: 6px; }
+
+            .section-top {
+                margin-bottom: 20px;
+                padding-bottom: 12px;
+                gap: 8px;
+            }
+            .section-top h2 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
+            .section-top p { font-size: 0.87rem; }
+
+            /* Switch wide horizontal SVGs to native vertical mobile flow */
+            .svg-diagram-box { display: none; }
+            .mobile-flow-stack { display: grid; }
+            .boot-diagram-card,
+            .economy-flow-card { padding: 18px 16px; border-radius: 18px; margin-bottom: 16px; }
+            .boot-diagram-head { margin-bottom: 12px; }
+            .boot-diagram-head h3 { font-size: 1.35rem; }
+
+            .tabs-shell-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+            .tab-node-card { padding: 14px 12px; gap: 7px; border-radius: 16px; }
+            .tab-node-card h4 { font-size: 1.15rem; }
+            .tab-node-card p { font-size: 0.78rem; line-height: 1.38; }
+            .mini-chip { font-size: 0.61rem; padding: 3px 6px; }
+
+            .preview-routes-grid { gap: 18px; }
             .media-duo {
                 grid-template-columns: 1fr 1fr;
                 gap: 10px;
             }
-
+            .device-panel { border-radius: 14px; }
             .device-panel-head {
                 padding: 7px 9px;
-                font-size: 0.6rem;
+                font-size: 0.58rem;
             }
 
-            .cta-content {
-                padding: 28px 22px;
+            .routes-map-card { padding: 20px 16px; border-radius: 18px; gap: 12px; }
+            .routes-map-card h3 { font-size: 1.5rem; }
+            .route-item { padding: 10px 12px; }
+
+            .pictorial-grid-3 { gap: 14px; }
+            .pictorial-card { padding: 18px 16px; gap: 12px; border-radius: 18px; }
+            .pictorial-card h3 { font-size: 1.35rem; }
+
+            /* Compact side-by-side thumbnail cards on mobile for all 5 screens */
+            .screens-row-top,
+            .screens-row-bottom {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-bottom: 12px;
             }
+            .screen-card,
+            .screen-card-wide {
+                display: grid;
+                grid-template-columns: 108px 1fr;
+                gap: 14px;
+                align-items: center;
+                padding: 12px;
+                border-radius: 16px;
+            }
+            .screen-frame-portrait,
+            .screen-frame-wide {
+                width: 108px;
+                aspect-ratio: 4 / 4.8;
+                border-radius: 10px;
+            }
+            .screen-meta h3 { font-size: 1.2rem; }
+            .screen-meta p { font-size: 0.78rem; line-height: 1.38; }
+            .screen-bullets { display: none; }
+
+            .economy-grid { gap: 14px; }
+            .eco-card { padding: 20px 16px; border-radius: 18px; gap: 10px; }
+            .eco-card h3 { font-size: 1.35rem; }
+
+            .arch-video-grid { gap: 18px; margin-top: 16px; }
+            .stack-card { padding: 14px; }
+
+            .cta-section { padding: 20px 0 42px; }
+            .cta-banner-card { border-radius: 18px; }
+            .cta-content { padding: 24px 18px; }
+            .cta-content h2 { font-size: 1.9rem; }
+            .cta-content p { font-size: 0.88rem; margin-bottom: 16px; }
+            .cta-visual {
+                min-height: 0;
+                aspect-ratio: 16 / 9;
+            }
+            .cta-visual::before {
+                background: linear-gradient(180deg, rgba(13, 15, 21, 0.7) 0%, transparent 35%);
+            }
+
+            footer { padding: 36px 0 22px; }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px 16px;
+                margin-bottom: 24px;
+            }
+            .footer-brand { grid-column: span 2; }
 
             .footer-bottom {
                 flex-direction: column;
                 align-items: flex-start;
+                gap: 6px;
+                padding-top: 14px;
             }
+        }
+
+        @media (max-width: 420px) {
+            .hero-actions { grid-template-columns: 1fr; }
+            .screen-card, .screen-card-wide { grid-template-columns: 88px 1fr; gap: 11px; }
+            .screen-frame-portrait, .screen-frame-wide { width: 88px; }
         }
     </style>
 </head>
@@ -1610,6 +1793,20 @@
                         <text x="740" y="191" fill="#E9D5FF" font-family="monospace" font-size="11" font-weight="bold">04 CHATS</text>
                         <text x="824" y="191" fill="#E2E8F0" font-family="sans-serif" font-size="12">DMs, Match Rooms, Clan War Rooms &amp; Dot</text>
                     </svg>
+                </div>
+
+                <div class="mobile-flow-stack">
+                    <div class="m-flow-node">
+                        <div class="m-flow-tag">01 // Cold Boot → AuthGate</div>
+                        <h4>SplashScreen &amp; Handle Check</h4>
+                        <p>MP4 splash cold-boot routes through Firebase session check or AuthScreen + 5-slide onboarding.</p>
+                    </div>
+                    <div class="m-flow-arrow">↓</div>
+                    <div class="m-flow-node accent-crimson">
+                        <div class="m-flow-tag">02 // Persistent Shell</div>
+                        <h4>DashboardScreen (4 Bottom Tabs)</h4>
+                        <p>Radar (pins &amp; drops), Friends (Allies &amp; Guild Command), Season 01 Leaderboard, and Chats (DMs &amp; War Rooms).</p>
+                    </div>
                 </div>
             </div>
 
@@ -2017,6 +2214,26 @@
                         <text x="774" y="166" fill="#9299AA" font-family="monospace" font-size="10">Flare 30c • Extra Drop 25c • +30m Extend 20c</text>
                     </svg>
                 </div>
+
+                <div class="mobile-flow-stack">
+                    <div class="m-flow-node accent-emerald">
+                        <div class="m-flow-tag">Earn &amp; Top Up</div>
+                        <h4>Streaks, Rewarded Ads &amp; Bundles</h4>
+                        <p>7-day streaks (25→100 coins), opt-in AdMob video (+15 coins, 10/day cap), and Store packs (50–1,350 coins).</p>
+                    </div>
+                    <div class="m-flow-arrow">↓</div>
+                    <div class="m-flow-node">
+                        <div class="m-flow-tag">Wallet + Sidekick PRO ($0.99/mo)</div>
+                        <h4>2,000 km Radar &amp; Priority Perks</h4>
+                        <p>Royal Sapphire accent theme, extra Pin Flares, and server-verified purchase &amp; SSV credits.</p>
+                    </div>
+                    <div class="m-flow-arrow">↓</div>
+                    <div class="m-flow-node accent-crimson">
+                        <div class="m-flow-tag">Spend Across 4 Systems</div>
+                        <h4>Forge, Stickers, Clans &amp; Boosts</h4>
+                        <p>103 Armory cosmetics, 4 sticker packs (120–380c), Clan treasury &amp; 30 designs, plus Pin Flare (30c) &amp; +30m extend (20c).</p>
+                    </div>
+                </div>
             </div>
 
             <!-- 3 BREAKDOWN CARDS -->
@@ -2111,6 +2328,26 @@
                         <text x="782" y="136" fill="#D0D5E0" font-family="sans-serif" font-size="11">• Pin Flare, Lobby Boosts &amp; Clan Treasury</text>
                         <text x="782" y="156" fill="#D9FF00" font-family="monospace" font-size="10">Project: sidekick-v2-bepin</text>
                     </svg>
+                </div>
+
+                <div class="mobile-flow-stack">
+                    <div class="m-flow-node">
+                        <div class="m-flow-tag">Layer 1 // Client (58 Dart Files)</div>
+                        <h4>Flutter 3.44.8 + Custom Painters</h4>
+                        <p>StreamBuilder UI, Radar/Avatar/Sticker painters, Geolocator, IAP, and 77 passing unit/widget tests.</p>
+                    </div>
+                    <div class="m-flow-arrow">↓</div>
+                    <div class="m-flow-node accent-crimson">
+                        <div class="m-flow-tag">Layer 2 // Firebase Real-Time</div>
+                        <h4>Auth, Firestore &amp; FCM Routing</h4>
+                        <p>Lowercase handle locks, live lobbies/challenges/clans/chats, and push notifications opening direct chats.</p>
+                    </div>
+                    <div class="m-flow-arrow">↓</div>
+                    <div class="m-flow-node accent-violet">
+                        <div class="m-flow-tag">Layer 3 // Serverless Backend</div>
+                        <h4>12 Cloud Functions (sidekick-v2-bepin)</h4>
+                        <p>Server-authoritative daily streaks, cosmetic unlocks, purchase &amp; AdMob SSV verification, and Clan treasury.</p>
+                    </div>
                 </div>
             </div>
 
@@ -2270,9 +2507,9 @@
                 });
             });
 
-            // Scroll reveal animations
+            // Scroll reveal animations (fail-safe: low threshold + generous rootMargin + fallback timer)
             const revealEls = document.querySelectorAll('.reveal');
-            if ('IntersectionObserver' in window) {
+            if ('IntersectionObserver' in window && window.innerWidth > 768) {
                 const obs = new IntersectionObserver(function (entries) {
                     entries.forEach(function (entry) {
                         if (entry.isIntersecting) {
@@ -2280,8 +2517,11 @@
                             obs.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.12 });
+                }, { threshold: 0.01, rootMargin: '0px 0px 120px 0px' });
                 revealEls.forEach(function (el) { obs.observe(el); });
+                setTimeout(function () {
+                    revealEls.forEach(function (el) { el.classList.add('visible'); });
+                }, 1200);
             } else {
                 revealEls.forEach(function (el) { el.classList.add('visible'); });
             }

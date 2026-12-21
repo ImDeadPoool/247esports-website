@@ -1107,7 +1107,16 @@
         }
 
         @media (max-width: 768px) {
-            section { padding: 56px 0; }
+            :root { --header-h: 62px; }
+
+            .container { padding: 0 16px; }
+            section { padding: 36px 0; }
+
+            .brand-mark { font-size: 1.38rem; gap: 8px; }
+            .brand-badge { font-size: 0.9rem; padding: 2px 8px; }
+
+            .ticker-bar { height: 32px; }
+            .ticker-track { font-size: 0.66rem; gap: 24px; }
 
             .nav-links,
             .nav-cta-desktop {
@@ -1116,29 +1125,134 @@
 
             .mobile-toggle { display: inline-flex; }
 
-            .hero { padding: 42px 0 56px; }
-
-            .hero-scoreboard,
-            .divisions-grid,
-            .arena-specs,
-            .format-grid,
-            .footer-grid {
-                grid-template-columns: 1fr;
+            /* Ensure all content is immediately visible on mobile scrolling */
+            .reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
             }
 
+            .hero { padding: 24px 0 36px; }
+            .hero-layout { gap: 20px; }
+            .broadcast-kicker { margin-bottom: 12px; font-size: 0.66rem; padding: 5px 11px; }
+            .hero h1 { font-size: clamp(2.45rem, 10vw, 3.25rem); margin-bottom: 12px; }
+            .hero-copy { font-size: 0.93rem; margin-bottom: 18px; }
+
+            .hero-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+            .btn-glass-volt,
+            .btn-glass-frosted {
+                padding: 11px 12px;
+                font-size: 0.92rem;
+                width: 100%;
+            }
+
+            .hero-scoreboard {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .score-cell {
+                padding: 11px 8px;
+                text-align: center;
+                border-radius: 13px;
+            }
+            .score-num { font-size: 1.35rem; }
+            .score-label { font-size: 0.59rem; margin-top: 3px; }
+
+            .hero-switcher { padding: 14px; border-radius: 18px; }
             .switcher-tabs {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 4px;
+                margin-bottom: 12px;
+                padding: 4px;
+            }
+            .switcher-btn {
+                font-size: 0.8rem;
+                padding: 7px 3px;
+                letter-spacing: 0.02em;
+            }
+            .stage-viewport {
+                min-height: 0;
+                padding: 18px 16px;
+            }
+            .stage-main { margin: 14px 0; }
+            .stage-main h2 { font-size: 2.05rem; margin-bottom: 6px; }
+            .stage-main p { font-size: 0.86rem; }
+
+            .section-top {
+                margin-bottom: 20px;
+                padding-bottom: 12px;
+                gap: 8px;
+            }
+            .section-top h2 { font-size: clamp(1.8rem, 7vw, 2.3rem); }
+            .section-top p { font-size: 0.88rem; }
+
+            .divisions-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .arena-card { padding: 20px 16px; gap: 14px; border-radius: 18px; }
+            .arena-card-head h3 { font-size: 1.85rem; }
+            .arena-card-body { font-size: 0.88rem; }
+            .arena-specs {
                 grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .spec-box { padding: 8px 10px; font-size: 0.72rem; border-radius: 10px; }
+
+            .format-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .format-cell { padding: 16px 14px; gap: 6px; border-radius: 16px; }
+            .format-step { font-size: 1.9rem; }
+            .format-cell h3 { font-size: 1.15rem; }
+            .format-cell p { font-size: 0.78rem; line-height: 1.4; }
+
+            .sidekick-portal { gap: 0; border-radius: 18px; }
+            .portal-copy { padding: 22px 18px; }
+            .portal-copy h2 { font-size: 2rem; margin-bottom: 10px; }
+            .portal-copy p { font-size: 0.88rem; margin-bottom: 16px; }
+            .portal-visual {
+                min-height: 0;
+                aspect-ratio: 16 / 9;
+            }
+            .portal-visual::before {
+                background: linear-gradient(180deg, rgba(13, 15, 21, 0.7) 0%, transparent 35%);
             }
 
-            .portal-copy,
-            .join-box {
-                padding: 28px 22px;
+            .manifesto-grid { gap: 20px; }
+            .manifesto-list { gap: 10px; }
+            .manifesto-item { padding: 16px; border-radius: 16px; }
+            .manifesto-item h3 { font-size: 1.15rem; }
+            .manifesto-item p { font-size: 0.83rem; }
+            .join-box { padding: 22px 18px; gap: 14px; border-radius: 18px; }
+            .join-box h3 { font-size: 1.85rem; }
+
+            footer { padding: 36px 0 22px; }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px 16px;
+                margin-bottom: 24px;
             }
+            .footer-brand { grid-column: span 2; }
 
             .footer-bottom {
                 flex-direction: column;
                 align-items: flex-start;
+                gap: 6px;
+                padding-top: 14px;
             }
+        }
+
+        @media (max-width: 420px) {
+            .switcher-btn { font-size: 0.72rem; padding: 7px 2px; }
+            .btn-glass-volt, .btn-glass-frosted { font-size: 0.84rem; padding: 10px 8px; }
+            .arena-specs { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1673,9 +1787,9 @@
                 });
             });
 
-            // Scroll reveal animations
+            // Scroll reveal animations (fail-safe: low threshold + generous rootMargin + fallback timer)
             const revealEls = document.querySelectorAll('.reveal');
-            if ('IntersectionObserver' in window) {
+            if ('IntersectionObserver' in window && window.innerWidth > 768) {
                 const obs = new IntersectionObserver(function (entries) {
                     entries.forEach(function (entry) {
                         if (entry.isIntersecting) {
@@ -1683,8 +1797,11 @@
                             obs.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.12 });
+                }, { threshold: 0.01, rootMargin: '0px 0px 120px 0px' });
                 revealEls.forEach(function (el) { obs.observe(el); });
+                setTimeout(function () {
+                    revealEls.forEach(function (el) { el.classList.add('visible'); });
+                }, 1200);
             } else {
                 revealEls.forEach(function (el) { el.classList.add('visible'); });
             }
