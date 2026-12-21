@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidekick App — 24/7 Esports</title>
+    <meta name="description" content="Sidekick companion app by 24/7 Esports — dedicated app details page.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #05070B;
+            --bg-card: rgba(13, 18, 28, 0.84);
+            --text-main: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --accent-cyan: #00F0FF;
+            --accent-cyan-soft: rgba(0, 240, 255, 0.14);
+            --accent-cyan-border: rgba(0, 240, 255, 0.35);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+            --header-h: 72px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 12%, rgba(0, 240, 255, 0.07) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 44px 44px, 44px 44px;
+            z-index: -2;
+            pointer-events: none;
+        }
+        a { text-decoration: none; color: inherit; transition: all 0.2s ease; }
+        img { display: block; max-width: 100%; }
+        .container {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        header {
+            background: rgba(5, 7, 11, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            height: var(--header-h);
+        }
+        .nav-inner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .logo-text {
+            font-family: var(--font-heading);
+            font-weight: 900;
+            font-size: 1.3rem;
+            letter-spacing: -0.03em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--accent-cyan-soft);
+            border: 1px solid var(--accent-cyan-border);
+            color: var(--accent-cyan);
+            font-size: 0.95rem;
+        }
+        .back-link {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+        }
+        .back-link:hover {
+            border-color: var(--accent-cyan-border);
+            color: var(--accent-cyan);
+        }
+        main {
+            flex: 1;
+            padding: 64px 0 80px;
+        }
+        .hero-card {
+            background: var(--bg-card);
+            border: 1px solid var(--accent-cyan-border);
+            border-radius: 22px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            align-items: center;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 40px rgba(0, 240, 255, 0.12);
+        }
+        .hero-copy {
+            padding: 44px;
+        }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            background: var(--accent-cyan-soft);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan-border);
+        }
+        h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            font-weight: 900;
+            line-height: 1.08;
+            margin-bottom: 14px;
+        }
+        p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            margin-bottom: 24px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            background: var(--accent-cyan);
+            color: #030712;
+        }
+        .btn:hover {
+            background: #FFFFFF;
+            transform: translateY(-2px);
+        }
+        .hero-visual {
+            height: 100%;
+            min-height: 320px;
+            background: #050811;
+        }
+        .hero-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        footer {
+            background: #04060A;
+            border-top: 1px solid var(--border-subtle);
+            padding: 26px 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        footer a { color: var(--accent-cyan); }
+        @media (max-width: 900px) {
+            .hero-card { grid-template-columns: 1fr; }
+            .hero-copy { padding: 30px 22px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav-inner">
+            <a href="index.html" class="logo-text">
+                <span class="logo-mark">⚡</span>
+                <span>24/7 ESPORTS</span>
+            </a>
+            <a href="index.html" class="back-link">← Back to 24/7 Esports</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="hero-card">
+                <div class="hero-copy">
+                    <span class="eyebrow">Sidekick Companion App</span>
+                    <h1>Sidekick by 24/7 Esports</h1>
+                    <p>This dedicated Sidekick page is connected from the 24/7 Esports homepage and ready to showcase full app features, screenshots, and download links.</p>
+                    <a href="index.html" class="btn">← Return to 24/7 Esports</a>
+                </div>
+                <div class="hero-visual">
+                    <img src="sidekick-banner.jpg" alt="Sidekick Companion App">
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 24/7 Esports. All Rights Reserved. &middot; <a href="index.html">Home</a> &middot; <a href="privacy-policy.html">Privacy Policy</a>
+    </footer>
+</body>
+</html>
