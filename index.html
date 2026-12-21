@@ -4,39 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24/7 Esports | BGMI, COD Mobile, FC Mobile &amp; GTA 5 (PC)</title>
-    <meta name="description" content="24/7 Esports is a competitive gaming community focused on BGMI, COD Mobile, FC Mobile, and GTA 5 (PC) — organized scrims, squads, crews, and tournaments 24/7.">
+    <meta name="description" content="24/7 Esports — High-voltage competitive arenas for BGMI, COD Mobile, FC Mobile, and GTA 5 (PC). Organized custom rooms, leagues, PC crews, and community showdowns 24/7.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-void: #05070B;
-            --bg-surface: #0A0E16;
-            --bg-card: rgba(13, 18, 28, 0.8);
-            --bg-card-hover: rgba(19, 27, 41, 0.95);
-            --text-main: #F8FAFC;
-            --text-secondary: #CBD5E1;
-            --text-muted: #94A3B8;
-            --accent-cyan: #00F0FF;
-            --accent-cyan-soft: rgba(0, 240, 255, 0.13);
-            --accent-cyan-border: rgba(0, 240, 255, 0.35);
-            --accent-purple: #A855F7;
-            --accent-purple-soft: rgba(168, 85, 247, 0.14);
-            --accent-purple-border: rgba(168, 85, 247, 0.38);
-            --accent-orange: #FF8C00;
-            --accent-orange-soft: rgba(255, 140, 0, 0.14);
-            --accent-orange-border: rgba(255, 140, 0, 0.38);
-            --accent-emerald: #10B981;
-            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
-            --accent-emerald-border: rgba(16, 185, 129, 0.38);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.16);
-            --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --bg-arena: #07070A;
+            --bg-panel: #0E0F14;
+            --bg-panel-alt: #13151C;
+            --bg-elevated: #171922;
+            --text-primary: #FAFAFC;
+            --text-secondary: #C4C9D4;
+            --text-muted: #868D9D;
+            --volt: #D9FF00;
+            --volt-soft: rgba(217, 255, 0, 0.12);
+            --volt-border: rgba(217, 255, 0, 0.42);
+            --crimson: #FF2A4B;
+            --crimson-soft: rgba(255, 42, 75, 0.14);
+            --crimson-border: rgba(255, 42, 75, 0.42);
+            --ice: #38BDF8;
+            --emerald: #10B981;
+            --violet: #A855F7;
+            --line-subtle: rgba(255, 255, 255, 0.09);
+            --line-strong: rgba(255, 255, 255, 0.2);
+            --font-display: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
             --header-h: 72px;
-            --radius-lg: 18px;
-            --radius-md: 12px;
         }
 
         * {
@@ -47,30 +42,34 @@
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: calc(var(--header-h) + 20px);
+            scroll-padding-top: calc(var(--header-h) + 46px);
             overflow-x: clip;
         }
 
         body {
-            background-color: var(--bg-void);
-            color: var(--text-main);
+            background-color: var(--bg-arena);
+            color: var(--text-primary);
             font-family: var(--font-body);
             line-height: 1.55;
-            letter-spacing: -0.01em;
             overflow-x: clip;
             -webkit-font-smoothing: antialiased;
         }
 
+        /* Subtle broadcast diagonal carbon texture + ambient arena floodlights */
         body::before {
             content: "";
             position: fixed;
             inset: 0;
-            background-image:
-                radial-gradient(circle at 16% 12%, rgba(0, 240, 255, 0.07) 0%, transparent 42%),
-                radial-gradient(circle at 86% 42%, rgba(168, 85, 247, 0.06) 0%, transparent 42%),
-                linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+            background:
+                radial-gradient(ellipse 60% 45% at 15% 0%, rgba(217, 255, 0, 0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 55% 40% at 88% 12%, rgba(255, 42, 75, 0.09) 0%, transparent 70%),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255, 255, 255, 0.014) 0px,
+                    rgba(255, 255, 255, 0.014) 1px,
+                    transparent 1px,
+                    transparent 18px
+                );
             z-index: -2;
             pointer-events: none;
         }
@@ -82,116 +81,30 @@
         }
 
         ul { list-style: none; }
-
-        img, svg {
-            display: block;
-            max-width: 100%;
-        }
+        img, svg { display: block; max-width: 100%; }
 
         .container {
             width: 100%;
-            max-width: 1220px;
+            max-width: 1240px;
             margin: 0 auto;
             padding: 0 24px;
         }
 
         section {
-            padding: 76px 0;
+            padding: 84px 0;
             position: relative;
         }
 
-        .section-divider {
-            border-top: 1px solid var(--border-subtle);
-        }
-
-        /* --- SHARED COMPONENTS --- */
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 13px;
-            border-radius: 999px;
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            margin-bottom: 14px;
-            background: var(--accent-cyan-soft);
-            color: var(--accent-cyan);
-            border: 1px solid var(--accent-cyan-border);
-        }
-
-        .eyebrow-purple {
-            background: var(--accent-purple-soft);
-            color: #E9D5FF;
-            border-color: var(--accent-purple-border);
-        }
-
-        .section-head {
-            text-align: center;
-            max-width: 720px;
-            margin: 0 auto 42px;
-        }
-
-        .section-head h2 {
-            font-family: var(--font-heading);
-            font-size: clamp(1.9rem, 3.2vw, 2.65rem);
-            font-weight: 800;
-            line-height: 1.12;
-            letter-spacing: -0.025em;
-            margin-bottom: 12px;
-        }
-
-        .section-head p {
-            color: var(--text-muted);
-            font-size: 1rem;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 22px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.92rem;
-            cursor: pointer;
-            border: 1px solid transparent;
-            white-space: nowrap;
-        }
-
-        .btn-cyan {
-            background: var(--accent-cyan);
-            color: #030712;
-            font-weight: 700;
-            box-shadow: 0 6px 24px rgba(0, 240, 255, 0.24);
-        }
-        .btn-cyan:hover {
-            background: #FFFFFF;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.38);
-        }
-
-        .btn-ghost {
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-main);
-            border-color: var(--border-strong);
-        }
-        .btn-ghost:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent-cyan-border);
-            transform: translateY(-2px);
-        }
-
-        .glass-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        /* Top Scroll Progress Rail */
+        .scroll-rail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--volt) 0%, var(--crimson) 100%);
+            z-index: 1100;
+            transition: width 0.08s linear;
         }
 
         /* --- HEADER --- */
@@ -201,11 +114,11 @@
             left: 0;
             width: 100%;
             height: var(--header-h);
-            z-index: 1000;
-            background: rgba(5, 7, 11, 0.84);
+            background: rgba(7, 7, 10, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--line-subtle);
+            z-index: 1000;
         }
 
         .nav-inner {
@@ -216,29 +129,28 @@
             gap: 20px;
         }
 
-        .logo-text {
-            font-family: var(--font-heading);
-            font-weight: 900;
-            font-size: 1.3rem;
-            letter-spacing: -0.03em;
+        .brand-mark {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            color: var(--text-main);
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 1.65rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
             flex-shrink: 0;
         }
 
-        .logo-mark {
+        .brand-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
-            color: var(--accent-cyan);
-            font-size: 0.95rem;
+            padding: 3px 9px;
+            background: var(--volt);
+            color: #07070A;
+            font-size: 1.05rem;
+            font-weight: 900;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
         }
 
         .nav-links {
@@ -248,47 +160,97 @@
         }
 
         .nav-links a {
-            font-size: 0.88rem;
-            font-weight: 500;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
             color: var(--text-muted);
-            padding: 4px 0;
+            padding: 6px 0;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: var(--volt);
+            transition: width 0.22s ease;
         }
 
         .nav-links a:hover,
         .nav-links a.active {
-            color: var(--accent-cyan);
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
         }
 
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             flex-shrink: 0;
         }
 
-        .nav-cta {
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.84rem;
-            font-weight: 700;
-            background: var(--accent-cyan-soft);
-            color: var(--accent-cyan);
-            border: 1px solid var(--accent-cyan-border);
+        .btn-skew {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            white-space: nowrap;
         }
-        .nav-cta:hover {
-            background: var(--accent-cyan);
-            color: #030712;
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+
+        .btn-volt {
+            background: var(--volt);
+            color: #07070A;
+        }
+        .btn-volt:hover {
+            background: #FFFFFF;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-sharp {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid var(--line-strong);
+            clip-path: none;
+            border-radius: 4px;
+            padding: 11px 22px;
+        }
+        .btn-outline-sharp:hover {
+            border-color: var(--volt);
+            color: var(--volt);
+            transform: translateY(-2px);
+        }
+
+        .nav-cta-sm {
+            padding: 9px 18px;
+            font-size: 0.92rem;
         }
 
         .mobile-toggle {
             display: none;
             width: 40px;
             height: 40px;
-            border-radius: 9px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-main);
+            background: var(--bg-panel);
+            border: 1px solid var(--line-strong);
+            color: var(--text-primary);
             font-size: 1.2rem;
             cursor: pointer;
             align-items: center;
@@ -301,591 +263,729 @@
             top: var(--header-h);
             left: 0;
             width: 100%;
-            background: rgba(8, 11, 18, 0.98);
-            backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(11, 12, 17, 0.98);
+            border-bottom: 1px solid var(--line-strong);
             padding: 18px 24px 24px;
             z-index: 999;
         }
         .mobile-drawer.open { display: block; }
-        .mobile-drawer ul {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
+        .mobile-drawer ul { display: grid; gap: 10px; margin-bottom: 16px; }
         .mobile-drawer a {
             display: block;
             padding: 8px 0;
-            font-size: 1rem;
-            font-weight: 600;
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--line-subtle);
+        }
+
+        /* --- BROADCAST TICKER --- */
+        .ticker-bar {
+            margin-top: var(--header-h);
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--line-subtle);
+            overflow: hidden;
+            height: 38px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ticker-track {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            white-space: nowrap;
+            animation: tickerScroll 28s linear infinite;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
             color: var(--text-secondary);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        /* --- HERO SECTION --- */
+        .ticker-bar:hover .ticker-track {
+            animation-play-state: paused;
+        }
+
+        .ticker-tag {
+            color: var(--volt);
+        }
+
+        .ticker-sep {
+            color: var(--crimson);
+        }
+
+        @keyframes tickerScroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* --- HERO ARENA --- */
         .hero {
-            padding-top: calc(var(--header-h) + 52px);
-            padding-bottom: 72px;
+            padding: 64px 0 78px;
+            border-bottom: 1px solid var(--line-subtle);
         }
 
-        .hero-grid {
+        .hero-layout {
             display: grid;
-            grid-template-columns: 1.05fr 1fr;
+            grid-template-columns: 1.04fr 0.96fr;
             gap: 44px;
             align-items: center;
         }
 
+        .broadcast-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--volt);
+            margin-bottom: 16px;
+        }
+
+        .live-pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--crimson);
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(255, 42, 75, 0.7);
+            animation: pulseRing 1.8s infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(255, 42, 75, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 42, 75, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 42, 75, 0); }
+        }
+
         .hero h1 {
-            font-family: var(--font-heading);
-            font-size: clamp(2.55rem, 4.7vw, 4.05rem);
-            line-height: 1.03;
+            font-family: var(--font-display);
+            font-size: clamp(3.3rem, 6.4vw, 5.5rem);
             font-weight: 900;
-            letter-spacing: -0.035em;
-            margin-bottom: 18px;
+            line-height: 0.92;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
         }
 
-        .hero h1 .cyan {
-            color: var(--accent-cyan);
-            text-shadow: 0 0 36px rgba(0, 240, 255, 0.32);
+        .hero h1 .volt-word {
+            color: var(--volt);
+            font-style: italic;
         }
 
-        .hero-subtitle {
-            font-size: 1.04rem;
-            color: var(--text-muted);
-            max-width: 510px;
-            margin-bottom: 26px;
+        .hero h1 .outline-word {
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.65);
+        }
+
+        .hero-copy {
+            font-size: 1.03rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin-bottom: 28px;
         }
 
         .hero-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 28px;
+            gap: 14px;
+            margin-bottom: 32px;
         }
 
-        .hero-metrics {
+        .hero-scoreboard {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            padding-top: 22px;
-            border-top: 1px solid var(--border-subtle);
+            border: 1px solid var(--line-subtle);
+            background: var(--bg-panel);
         }
 
-        .metric-box {
-            background: rgba(15, 20, 32, 0.55);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 12px 14px;
+        .score-cell {
+            padding: 16px 18px;
+            border-right: 1px solid var(--line-subtle);
+        }
+        .score-cell:last-child { border-right: none; }
+
+        .score-num {
+            font-family: var(--font-display);
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--volt);
         }
 
-        .metric-value {
-            font-family: var(--font-heading);
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--text-main);
-            line-height: 1.15;
-        }
-
-        .metric-label {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* Hero Roster / Arena Matrix Panel */
-        .arena-board {
-            background: linear-gradient(155deg, rgba(14, 20, 34, 0.94) 0%, rgba(8, 11, 19, 0.98) 100%);
-            border: 1px solid var(--accent-cyan-border);
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 42px rgba(0, 240, 255, 0.12);
-        }
-
-        .arena-board-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding-bottom: 14px;
-            margin-bottom: 16px;
-            border-bottom: 1px solid var(--border-subtle);
+        .score-label {
             font-family: var(--font-mono);
-            font-size: 0.72rem;
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             color: var(--text-muted);
+            margin-top: 5px;
         }
 
-        .hud-live-dot {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            color: var(--accent-cyan);
-            font-weight: 700;
+        /* Interactive Broadcast Division Switcher */
+        .hero-switcher {
+            background: var(--bg-panel);
+            border: 1px solid var(--line-strong);
+            position: relative;
+            padding: 22px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out;
         }
 
-        .hud-live-dot::before {
+        .hero-switcher::before,
+        .hero-switcher::after {
             content: "";
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--accent-cyan);
-            box-shadow: 0 0 10px var(--accent-cyan);
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: var(--volt);
+            border-style: solid;
+            pointer-events: none;
         }
+        .hero-switcher::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .hero-switcher::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
-        .arena-tiles {
+        .switcher-tabs {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
         }
 
-        .arena-tile {
+        .switcher-btn {
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--line-subtle);
+            color: var(--text-muted);
+            padding: 10px 8px;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .switcher-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--line-strong);
+        }
+
+        .switcher-btn.active {
+            background: var(--volt);
+            color: #07070A;
+            border-color: var(--volt);
+        }
+
+        .stage-viewport {
+            background: var(--bg-arena);
+            border: 1px solid var(--line-subtle);
+            padding: 24px;
+            min-height: 290px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 12px;
-            padding: 16px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-subtle);
-            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        .arena-tile:hover {
-            transform: translateY(-3px);
-            background: rgba(255, 255, 255, 0.06);
+        .stage-glow {
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            filter: blur(55px);
+            opacity: 0.28;
+            transition: background-color 0.35s ease;
+            pointer-events: none;
         }
 
-        .arena-tile-cyan:hover { border-color: var(--accent-cyan-border); }
-        .arena-tile-orange:hover { border-color: var(--accent-orange-border); }
-        .arena-tile-emerald:hover { border-color: var(--accent-emerald-border); }
-        .arena-tile-purple:hover { border-color: var(--accent-purple-border); }
-
-        .tile-platform {
+        .stage-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             font-family: var(--font-mono);
-            font-size: 0.66rem;
-            font-weight: 700;
-            letter-spacing: 0.07em;
+            font-size: 0.72rem;
             text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-badge {
+            padding: 4px 10px;
+            border: 1px solid var(--volt-border);
+            color: var(--volt);
+            background: var(--volt-soft);
+        }
+
+        .stage-main {
+            margin: 22px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-main h2 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 0.95;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stage-main p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            max-width: 440px;
+        }
+
+        .stage-footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line-subtle);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .stage-pill {
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            padding: 4px 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--line-subtle);
+            color: var(--text-secondary);
+        }
+
+        .stage-jump {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--volt);
+            text-transform: uppercase;
+        }
+        .stage-jump:hover { text-decoration: underline; }
+
+        /* --- SHARED SECTION HEADER --- */
+        .section-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 42px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--line-subtle);
+        }
+
+        .section-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--volt);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .section-top h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 4.2vw, 3.3rem);
+            font-weight: 900;
+            line-height: 0.96;
+            text-transform: uppercase;
+        }
+
+        .section-top p {
+            max-width: 440px;
+            font-size: 0.95rem;
             color: var(--text-muted);
         }
 
-        .arena-tile h3 {
-            font-family: var(--font-heading);
-            font-size: 1.18rem;
-            font-weight: 800;
-            margin-top: 3px;
-        }
-
-        .arena-tile p {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            line-height: 1.4;
-        }
-
-        .tile-bar {
-            height: 3px;
-            width: 38px;
-            border-radius: 99px;
-        }
-
-        .bar-cyan { background: var(--accent-cyan); }
-        .bar-orange { background: var(--accent-orange); }
-        .bar-emerald { background: var(--accent-emerald); }
-        .bar-purple { background: var(--accent-purple); }
-
-        /* --- GAMES DIVISIONS SECTION --- */
-        .games-section {
-            background: linear-gradient(180deg, rgba(11, 15, 23, 0.55) 0%, var(--bg-void) 100%);
-        }
-
+        /* --- 4 CORE DIVISIONS (SPOTLIGHT ARENA GRID) --- */
         .divisions-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 22px;
         }
 
-        .division-card {
-            padding: 26px;
+        .arena-card {
+            --mx: 50%;
+            --my: 50%;
+            --card-accent: var(--volt);
+            background: var(--bg-panel);
+            border: 1px solid var(--line-subtle);
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             gap: 20px;
-            position: relative;
-            overflow: hidden;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
-        .division-card:hover {
+        .arena-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(217, 255, 0, 0.1), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .arena-card:hover::before { opacity: 1; }
+        .arena-card:hover {
             transform: translateY(-4px);
-            background: var(--bg-card-hover);
+            border-color: var(--card-accent);
         }
 
-        .div-bgmi { border-color: rgba(0, 240, 255, 0.24); }
-        .div-bgmi:hover { border-color: var(--accent-cyan-border); box-shadow: 0 16px 40px rgba(0, 240, 255, 0.1); }
+        .arena-card[data-accent="crimson"] { --card-accent: var(--crimson); }
+        .arena-card[data-accent="crimson"]::before {
+            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255, 42, 75, 0.12), transparent 65%);
+        }
 
-        .div-codm { border-color: rgba(255, 140, 0, 0.24); }
-        .div-codm:hover { border-color: var(--accent-orange-border); box-shadow: 0 16px 40px rgba(255, 140, 0, 0.1); }
+        .arena-card[data-accent="emerald"] { --card-accent: var(--emerald); }
+        .arena-card[data-accent="emerald"]::before {
+            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(16, 185, 129, 0.12), transparent 65%);
+        }
 
-        .div-fcm { border-color: rgba(16, 185, 129, 0.24); }
-        .div-fcm:hover { border-color: var(--accent-emerald-border); box-shadow: 0 16px 40px rgba(16, 185, 129, 0.1); }
+        .arena-card[data-accent="violet"] { --card-accent: var(--violet); }
+        .arena-card[data-accent="violet"]::before {
+            background: radial-gradient(380px circle at var(--mx) var(--my), rgba(168, 85, 247, 0.12), transparent 65%);
+        }
 
-        .div-gta { border-color: rgba(168, 85, 247, 0.26); }
-        .div-gta:hover { border-color: var(--accent-purple-border); box-shadow: 0 16px 40px rgba(168, 85, 247, 0.12); }
-
-        .division-top {
+        .arena-card-head {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 16px;
+            position: relative;
+            z-index: 1;
         }
 
-        .division-identity {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .division-emblem {
-            width: 52px;
-            height: 52px;
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            border: 1px solid var(--border-subtle);
-        }
-
-        .emblem-cyan { background: var(--accent-cyan-soft); border-color: var(--accent-cyan-border); color: var(--accent-cyan); }
-        .emblem-orange { background: var(--accent-orange-soft); border-color: var(--accent-orange-border); color: #FDBA74; }
-        .emblem-emerald { background: var(--accent-emerald-soft); border-color: var(--accent-emerald-border); color: #6EE7B7; }
-        .emblem-purple { background: var(--accent-purple-soft); border-color: var(--accent-purple-border); color: #E9D5FF; }
-
-        .division-platform {
-            font-family: var(--font-mono);
-            font-size: 0.69rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
-            white-space: nowrap;
-        }
-
-        .division-identity h3 {
-            font-family: var(--font-heading);
-            font-size: 1.45rem;
-            font-weight: 800;
-            line-height: 1.15;
-        }
-
-        .division-sub {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .division-desc {
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            line-height: 1.55;
-        }
-
-        .division-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .division-tag {
-            padding: 5px 10px;
-            border-radius: 7px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .division-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-subtle);
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-
-        .division-status {
+        .arena-num {
             font-family: var(--font-mono);
             font-size: 0.72rem;
             font-weight: 700;
-            color: var(--text-main);
+            color: var(--card-accent);
+            letter-spacing: 0.08em;
         }
 
-        /* --- COMPETITIONS & WORKFLOW SECTION --- */
-        .pillars-grid {
+        .arena-card-head h3 {
+            font-family: var(--font-display);
+            font-size: 2.15rem;
+            font-weight: 900;
+            line-height: 0.96;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .arena-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .arena-platform-tag {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 5px 11px;
+            border: 1px solid var(--line-strong);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+            white-space: nowrap;
+        }
+
+        .arena-card-body {
+            font-size: 0.94rem;
+            color: var(--text-secondary);
+            line-height: 1.58;
+            position: relative;
+            z-index: 1;
+        }
+
+        .arena-specs {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
-        .pillar-card {
-            padding: 26px;
-            display: flex;
-            flex-direction: column;
+            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
+            position: relative;
+            z-index: 1;
         }
 
-        .pillar-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--accent-cyan-border);
-            background: var(--bg-card-hover);
-        }
-
-        .pillar-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
+        .spec-box {
+            padding: 10px 12px;
+            background: var(--bg-arena);
+            border: 1px solid var(--line-subtle);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            margin-bottom: 4px;
+            gap: 8px;
         }
 
-        .pillar-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.2rem;
+        .spec-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--card-accent);
+            flex-shrink: 0;
+        }
+
+        /* --- COMPETITIONS & MATCHDAY MATRIX --- */
+        .matchday-section {
+            background: var(--bg-panel);
+            border-top: 1px solid var(--line-subtle);
+            border-bottom: 1px solid var(--line-subtle);
+        }
+
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--line-subtle);
+            background: var(--bg-arena);
+        }
+
+        .format-cell {
+            padding: 28px 24px;
+            border-right: 1px solid var(--line-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: background-color 0.25s ease;
+        }
+
+        .format-cell:last-child { border-right: none; }
+        .format-cell:hover { background: var(--bg-panel-alt); }
+
+        .format-step {
+            font-family: var(--font-display);
+            font-size: 2.6rem;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--volt);
+        }
+
+        .format-cell h3 {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
             font-weight: 800;
+            text-transform: uppercase;
         }
 
-        .pillar-card p {
-            font-size: 0.89rem;
+        .format-cell p {
+            font-size: 0.87rem;
             color: var(--text-muted);
             line-height: 1.5;
         }
 
-        .flow-strip {
-            padding: 20px 24px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-        }
-
-        .flow-step {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-        }
-
-        .flow-num {
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--accent-cyan);
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .flow-step h4 {
-            font-size: 0.9rem;
-            font-weight: 700;
-            margin-bottom: 2px;
-        }
-
-        .flow-step p {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            line-height: 1.4;
-        }
-
-        /* --- CLICKABLE SIDEKICK BANNER --- */
-        .sidekick-banner-section {
-            background: radial-gradient(ellipse at center, rgba(0, 240, 255, 0.06) 0%, transparent 70%);
-        }
-
-        .sidekick-banner-link {
+        /* --- CLICKABLE SIDEKICK BANNER (CHAMFERED BROADCAST PORTAL) --- */
+        .sidekick-portal {
             display: grid;
             grid-template-columns: 1fr 1.15fr;
             align-items: center;
-            border-radius: 22px;
+            background: linear-gradient(125deg, #0D1017 0%, #090C14 100%);
+            border: 1px solid var(--volt-border);
+            position: relative;
             overflow: hidden;
-            background: #070B14;
-            border: 1px solid var(--accent-cyan-border);
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 42px rgba(0, 240, 255, 0.14);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .sidekick-banner-link:hover {
+        .sidekick-portal::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 20%, rgba(217, 255, 0, 0.08) 50%, transparent 80%);
+            transition: left 0.7s ease;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .sidekick-portal:hover::after {
+            left: 140%;
+        }
+
+        .sidekick-portal:hover {
             transform: translateY(-4px);
-            border-color: var(--accent-cyan);
-            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), 0 0 54px rgba(0, 240, 255, 0.24);
+            border-color: var(--volt);
+            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(217, 255, 0, 0.12);
         }
 
-        .sidekick-banner-copy {
-            padding: 42px;
+        .portal-copy {
+            padding: 46px;
             position: relative;
             z-index: 2;
         }
 
-        .sidekick-banner-copy h2 {
-            font-family: var(--font-heading);
-            font-size: clamp(1.85rem, 3.1vw, 2.5rem);
+        .portal-tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 4px 10px;
+            background: var(--volt-soft);
+            color: var(--volt);
+            border: 1px solid var(--volt-border);
+            margin-bottom: 14px;
+        }
+
+        .portal-copy h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 3.8vw, 3.1rem);
             font-weight: 900;
-            line-height: 1.1;
-            margin-bottom: 12px;
+            line-height: 0.96;
+            text-transform: uppercase;
+            margin-bottom: 14px;
         }
 
-        .sidekick-banner-copy p {
-            color: var(--text-secondary);
+        .portal-copy p {
             font-size: 0.96rem;
+            color: var(--text-secondary);
             margin-bottom: 24px;
-            max-width: 440px;
+            max-width: 450px;
         }
 
-        .sidekick-cta-pill {
+        .portal-cta {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 12px 22px;
-            border-radius: 10px;
-            background: var(--accent-cyan);
-            color: #030712;
-            font-weight: 800;
-            font-size: 0.92rem;
-            box-shadow: 0 6px 24px rgba(0, 240, 255, 0.25);
+            padding: 13px 26px;
+            background: var(--volt);
+            color: #07070A;
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
             transition: transform 0.2s ease, background-color 0.2s ease;
         }
 
-        .sidekick-banner-link:hover .sidekick-cta-pill {
+        .sidekick-portal:hover .portal-cta {
             background: #FFFFFF;
-            transform: translateX(3px);
+            transform: translateX(4px);
         }
 
-        .sidekick-banner-visual {
+        .portal-visual {
             height: 100%;
-            min-height: 320px;
+            min-height: 340px;
             position: relative;
             overflow: hidden;
-            background: #050811;
+            background: #060811;
         }
 
-        .sidekick-banner-visual img {
+        .portal-visual img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center;
-            transition: transform 0.35s ease;
+            transition: transform 0.4s ease;
         }
 
-        .sidekick-banner-link:hover .sidekick-banner-visual img {
-            transform: scale(1.03);
+        .sidekick-portal:hover .portal-visual img {
+            transform: scale(1.04);
         }
 
-        .sidekick-banner-visual::before {
+        .portal-visual::before {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, #070B14 0%, rgba(7, 11, 20, 0.22) 26%, transparent 52%);
+            background: linear-gradient(90deg, #0D1017 0%, rgba(13, 16, 23, 0.28) 26%, transparent 52%);
             z-index: 1;
             pointer-events: none;
         }
 
-        /* --- VISION & JOIN SECTION --- */
-        .vision-split {
+        /* --- MANIFESTO / JOIN SECTION --- */
+        .manifesto-grid {
             display: grid;
-            grid-template-columns: 1fr 1.05fr;
+            grid-template-columns: 1.05fr 0.95fr;
             gap: 44px;
-            align-items: center;
+            align-items: stretch;
         }
 
-        .vision-copy h2 {
-            font-family: var(--font-heading);
-            font-size: clamp(1.9rem, 3vw, 2.45rem);
-            font-weight: 800;
-            line-height: 1.15;
-            margin-bottom: 14px;
-        }
-
-        .vision-copy p {
-            color: var(--text-muted);
-            font-size: 0.98rem;
-            margin-bottom: 24px;
-        }
-
-        .vision-cards {
+        .manifesto-list {
             display: grid;
-            gap: 12px;
-        }
-
-        .vision-item {
-            padding: 16px 18px;
-            display: flex;
-            align-items: center;
             gap: 14px;
         }
 
-        .vision-item:hover {
-            border-color: var(--accent-cyan-border);
-            transform: translateX(4px);
-        }
-
-        .vision-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: var(--accent-cyan-soft);
-            border: 1px solid var(--accent-cyan-border);
+        .manifesto-item {
+            padding: 20px 22px;
+            background: var(--bg-panel);
+            border: 1px solid var(--line-subtle);
+            border-left: 3px solid var(--volt);
             display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+            align-items: flex-start;
+            gap: 16px;
         }
 
-        .vision-item h4 { font-size: 0.95rem; font-weight: 700; }
-        .vision-item p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0; }
-
-        .join-card {
-            padding: 36px;
-            border-color: var(--accent-purple-border);
-            background: linear-gradient(155deg, rgba(16, 18, 32, 0.92) 0%, rgba(10, 12, 22, 0.96) 100%);
-            box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5), 0 0 36px rgba(168, 85, 247, 0.12);
-        }
-
-        .join-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.75rem;
+        .manifesto-item h3 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
             font-weight: 800;
-            margin-bottom: 10px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
         }
 
-        .join-card p {
+        .manifesto-item p {
+            font-size: 0.89rem;
             color: var(--text-muted);
+        }
+
+        .join-box {
+            padding: 36px;
+            background: linear-gradient(150deg, #12131B 0%, #0B0C11 100%);
+            border: 1px solid var(--crimson-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .join-box h3 {
+            font-family: var(--font-display);
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 0.98;
+            text-transform: uppercase;
+        }
+
+        .join-box p {
             font-size: 0.95rem;
-            margin-bottom: 22px;
+            color: var(--text-secondary);
         }
 
-        .join-list {
+        .join-checklist {
             display: grid;
-            gap: 10px;
-            margin-bottom: 26px;
+            gap: 9px;
         }
 
-        .join-list li {
+        .join-checklist li {
             font-size: 0.88rem;
             color: var(--text-secondary);
             display: flex;
@@ -893,16 +993,27 @@
             gap: 10px;
         }
 
-        .join-list li::before {
-            content: "✓";
-            color: var(--accent-cyan);
-            font-weight: 800;
+        .join-checklist li::before {
+            content: "■";
+            color: var(--volt);
+            font-size: 0.65rem;
+        }
+
+        /* --- REVEAL ANIMATION --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         /* --- FOOTER --- */
         footer {
-            background: #04060A;
-            border-top: 1px solid var(--border-subtle);
+            background: #050507;
+            border-top: 1px solid var(--line-subtle);
             padding: 52px 0 28px;
             font-size: 0.85rem;
             color: var(--text-muted);
@@ -912,7 +1023,7 @@
             display: grid;
             grid-template-columns: 1.7fr 1fr 1fr 1.1fr;
             gap: 32px;
-            margin-bottom: 36px;
+            margin-bottom: 34px;
         }
 
         .footer-brand p {
@@ -922,88 +1033,98 @@
         }
 
         .footer-col h5 {
-            color: var(--text-main);
-            font-family: var(--font-heading);
-            font-size: 0.86rem;
-            letter-spacing: 0.06em;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             margin-bottom: 12px;
         }
 
-        .footer-col ul {
-            display: grid;
-            gap: 9px;
-        }
-
-        .footer-col a:hover {
-            color: var(--accent-cyan);
-        }
+        .footer-col ul { display: grid; gap: 9px; }
+        .footer-col a:hover { color: var(--volt); }
 
         .footer-bottom {
-            border-top: 1px solid var(--border-subtle);
+            border-top: 1px solid var(--line-subtle);
             padding-top: 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            font-size: 0.78rem;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
         }
 
         /* --- RESPONSIVE BREAKPOINTS --- */
-        @media (max-width: 1060px) {
-            .hero-grid,
-            .sidekick-banner-link,
-            .vision-split {
+        @media (max-width: 1080px) {
+            .hero-layout,
+            .sidekick-portal,
+            .manifesto-grid {
                 grid-template-columns: 1fr;
                 gap: 28px;
             }
 
-            .flow-strip {
+            .section-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .format-grid {
                 grid-template-columns: repeat(2, 1fr);
+            }
+
+            .format-cell {
+                border-bottom: 1px solid var(--line-subtle);
             }
 
             .footer-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .sidekick-banner-visual {
+            .portal-visual {
                 min-height: 260px;
             }
-            .sidekick-banner-visual::before {
-                background: linear-gradient(180deg, #070B14 0%, transparent 45%);
+            .portal-visual::before {
+                background: linear-gradient(180deg, #0D1017 0%, transparent 45%);
             }
         }
 
         @media (max-width: 768px) {
-            section {
-                padding: 56px 0;
-            }
+            section { padding: 56px 0; }
 
             .nav-links,
             .nav-cta-desktop {
                 display: none;
             }
 
-            .mobile-toggle {
-                display: inline-flex;
-            }
+            .mobile-toggle { display: inline-flex; }
 
-            .hero {
-                padding-top: calc(var(--header-h) + 32px);
-            }
+            .hero { padding: 42px 0 56px; }
 
-            .hero-metrics,
-            .arena-tiles,
+            .hero-scoreboard,
+            .switcher-tabs,
             .divisions-grid,
-            .pillars-grid,
-            .flow-strip,
+            .arena-specs,
+            .format-grid,
             .footer-grid {
                 grid-template-columns: 1fr;
             }
 
-            .sidekick-banner-copy,
-            .join-card {
+            .score-cell,
+            .format-cell {
+                border-right: none;
+                border-bottom: 1px solid var(--line-subtle);
+            }
+            .score-cell:last-child,
+            .format-cell:last-child { border-bottom: none; }
+
+            .switcher-tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .portal-copy,
+            .join-box {
                 padding: 28px 22px;
             }
 
@@ -1016,26 +1137,28 @@
 </head>
 <body>
 
+    <div class="scroll-rail" id="scrollRail"></div>
+
     <!-- HEADER -->
     <header>
         <div class="container nav-inner">
-            <a href="#" class="logo-text">
-                <span class="logo-mark">⚡</span>
-                <span>24/7 ESPORTS</span>
+            <a href="#" class="brand-mark">
+                <span class="brand-badge">24/7</span>
+                <span>ESPORTS</span>
             </a>
 
             <nav aria-label="Primary Navigation">
                 <ul class="nav-links">
-                    <li><a href="#games">Games</a></li>
-                    <li><a href="#competitions">Competitions</a></li>
+                    <li><a href="#games">Arenas</a></li>
+                    <li><a href="#competitions">Matchday</a></li>
                     <li><a href="#sidekick-banner">Sidekick</a></li>
-                    <li><a href="#vision">Vision</a></li>
+                    <li><a href="#vision">Manifesto</a></li>
                     <li><a href="privacy-policy.html">Privacy</a></li>
                 </ul>
             </nav>
 
             <div class="nav-actions">
-                <a href="#join" class="nav-cta nav-cta-desktop">Join Community</a>
+                <a href="#join" class="btn-skew btn-volt nav-cta-sm nav-cta-desktop">Join Roster</a>
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-expanded="false">☰</button>
             </div>
         </div>
@@ -1043,380 +1166,323 @@
 
     <div class="mobile-drawer" id="mobileDrawer">
         <ul>
-            <li><a href="#games">Games</a></li>
-            <li><a href="#competitions">Competitions</a></li>
+            <li><a href="#games">Active Arenas</a></li>
+            <li><a href="#competitions">Matchday Flow</a></li>
             <li><a href="#sidekick-banner">Sidekick Banner</a></li>
-            <li><a href="sidekick.html">Sidekick Page</a></li>
-            <li><a href="#vision">Vision</a></li>
+            <li><a href="sidekick.html">Sidekick App Page</a></li>
+            <li><a href="#vision">Manifesto</a></li>
             <li><a href="privacy-policy.html">Privacy Policy</a></li>
         </ul>
-        <a href="#join" class="btn btn-cyan" style="width: 100%;">Join 24/7 Esports</a>
+        <a href="#join" class="btn-skew btn-volt" style="width: 100%;">Join 24/7 Esports</a>
+    </div>
+
+    <!-- LIVE BROADCAST TICKER -->
+    <div class="ticker-bar" aria-label="24/7 Esports Divisions Ticker">
+        <div class="ticker-track">
+            <span class="ticker-tag">● 24/7 ESPORTS BROADCAST</span>
+            <span class="ticker-sep">/</span>
+            <span>BGMI • CUSTOM SCRIMS &amp; 4-MAN SQUADS</span>
+            <span class="ticker-sep">/</span>
+            <span>COD MOBILE • 5V5 S&amp;D &amp; RANKED MP</span>
+            <span class="ticker-sep">/</span>
+            <span>FC MOBILE • H2H LEAGUES &amp; KNOCKOUT CUPS</span>
+            <span class="ticker-sep">/</span>
+            <span>GTA 5 (PC) • CREW HEISTS &amp; CUSTOM RACES</span>
+            <span class="ticker-sep">/</span>
+            <span class="ticker-tag">SIDEKICK COMPANION LIVE</span>
+            <span class="ticker-sep">/</span>
+            <span class="ticker-tag">● 24/7 ESPORTS BROADCAST</span>
+            <span class="ticker-sep">/</span>
+            <span>BGMI • CUSTOM SCRIMS &amp; 4-MAN SQUADS</span>
+            <span class="ticker-sep">/</span>
+            <span>COD MOBILE • 5V5 S&amp;D &amp; RANKED MP</span>
+            <span class="ticker-sep">/</span>
+            <span>FC MOBILE • H2H LEAGUES &amp; KNOCKOUT CUPS</span>
+            <span class="ticker-sep">/</span>
+            <span>GTA 5 (PC) • CREW HEISTS &amp; CUSTOM RACES</span>
+            <span class="ticker-sep">/</span>
+            <span class="ticker-tag">SIDEKICK COMPANION LIVE</span>
+        </div>
     </div>
 
     <!-- HERO SECTION -->
     <section class="hero">
-        <div class="container hero-grid">
+        <div class="container hero-layout">
             <div>
-                <span class="eyebrow">● 24/7 Competitive Gaming Hub</span>
-                <h1>YOUR SQUAD.<br>YOUR ARENA.<br><span class="cyan">24/7.</span></h1>
-                <p class="hero-subtitle">24/7 Esports brings competitive mobile and PC players together across <strong>BGMI</strong>, <strong>COD Mobile</strong>, <strong>FC Mobile</strong>, and <strong>GTA 5 (PC)</strong> — organized lobbies, serious scrims, and an active gaming community.</p>
+                <div class="broadcast-kicker">
+                    <span class="live-pulse"></span>
+                    <span>Competitive Arena Network • Mobile &amp; PC</span>
+                </div>
+                <h1>NO OFF-SEASON.<br><span class="volt-word">COMPETE</span> <span class="outline-word">24/7.</span></h1>
+                <p class="hero-copy">24/7 Esports is the high-voltage competitive home for <strong>BGMI</strong>, <strong>COD Mobile</strong>, <strong>FC Mobile</strong>, and <strong>GTA 5 (PC)</strong> — organized lobbies, serious scrims, leagues, and dedicated crews running around the clock.</p>
 
                 <div class="hero-actions">
-                    <a href="#games" class="btn btn-cyan">Explore Active Games ↓</a>
-                    <a href="sidekick.html" class="btn btn-ghost">Meet Sidekick →</a>
+                    <a href="#games" class="btn-skew btn-volt">Enter Active Arenas ↓</a>
+                    <a href="sidekick.html" class="btn-skew btn-outline-sharp">Open Sidekick App →</a>
                 </div>
 
-                <div class="hero-metrics">
-                    <div class="metric-box">
-                        <div class="metric-value">4 Titles</div>
-                        <div class="metric-label">Mobile &amp; PC Rosters</div>
+                <div class="hero-scoreboard">
+                    <div class="score-cell">
+                        <div class="score-num">04</div>
+                        <div class="score-label">Core Divisions</div>
                     </div>
-                    <div class="metric-box">
-                        <div class="metric-value">24/7</div>
-                        <div class="metric-label">Scrims &amp; Crew Lobbies</div>
+                    <div class="score-cell">
+                        <div class="score-num">24/7</div>
+                        <div class="score-label">Scrims &amp; Lobbies</div>
                     </div>
-                    <div class="metric-box">
-                        <div class="metric-value">Fair Play</div>
-                        <div class="metric-label">Community Moderated</div>
+                    <div class="score-cell">
+                        <div class="score-num">PC+MOB</div>
+                        <div class="score-label">Cross-Platform Hub</div>
                     </div>
                 </div>
             </div>
 
-            <div class="arena-board" aria-label="24/7 Esports Active Divisions Overview">
-                <div class="arena-board-top">
-                    <span class="hud-live-dot">ACTIVE ESPORTS DIVISIONS</span>
-                    <span>MOBILE + PC</span>
+            <!-- INTERACTIVE BROADCAST STAGE SWITCHER -->
+            <div class="hero-switcher" id="heroSwitcher">
+                <div class="switcher-tabs" role="tablist" aria-label="Select Esports Division">
+                    <button class="switcher-btn active" data-div="bgmi" role="tab" aria-selected="true">BGMI</button>
+                    <button class="switcher-btn" data-div="codm" role="tab" aria-selected="false">COD Mobile</button>
+                    <button class="switcher-btn" data-div="fcm" role="tab" aria-selected="false">FC Mobile</button>
+                    <button class="switcher-btn" data-div="gta5" role="tab" aria-selected="false">GTA 5 PC</button>
                 </div>
 
-                <div class="arena-tiles">
-                    <a href="#division-bgmi" class="arena-tile arena-tile-cyan">
-                        <div>
-                            <div class="tile-platform">Mobile • Battle Royale</div>
-                            <h3>BGMI</h3>
-                            <p>Custom scrims, rank-push squads, and drop-zone tactics.</p>
-                        </div>
-                        <div class="tile-bar bar-cyan"></div>
-                    </a>
+                <div class="stage-viewport" id="stageViewport">
+                    <div class="stage-glow" id="stageGlow" style="background-color: #D9FF00;"></div>
 
-                    <a href="#division-codm" class="arena-tile arena-tile-orange">
-                        <div>
-                            <div class="tile-platform">Mobile • FPS &amp; BR</div>
-                            <h3>COD Mobile</h3>
-                            <p>5v5 Search &amp; Destroy, Hardpoint, and ranked MP stacks.</p>
-                        </div>
-                        <div class="tile-bar bar-orange"></div>
-                    </a>
+                    <div class="stage-meta-top">
+                        <span id="stagePlatform">MOBILE • BATTLE ROYALE</span>
+                        <span class="stage-badge" id="stageStatus">ACTIVE SCRIMS</span>
+                    </div>
 
-                    <a href="#division-fcm" class="arena-tile arena-tile-emerald">
-                        <div>
-                            <div class="tile-platform">Mobile • Sports Sim</div>
-                            <h3>FC Mobile</h3>
-                            <p>Head-to-Head leagues, knockout cups, and rival showdowns.</p>
-                        </div>
-                        <div class="tile-bar bar-emerald"></div>
-                    </a>
+                    <div class="stage-main">
+                        <h2 id="stageTitle">BGMI DIVISION</h2>
+                        <p id="stageDesc">4-man tactical squad drops, custom scrim rooms, IGL zone rotations, and Conqueror rank-push stacks across Erangel, Miramar, and Livik.</p>
+                    </div>
 
-                    <a href="#division-gta5" class="arena-tile arena-tile-purple">
-                        <div>
-                            <div class="tile-platform">PC • Crews &amp; Sessions</div>
-                            <h3>GTA 5 (PC)</h3>
-                            <p>Crew playlists, coordinated heists, and custom PC races.</p>
+                    <div class="stage-footer-row">
+                        <div class="stage-pills" id="stagePills">
+                            <span class="stage-pill">Custom Rooms</span>
+                            <span class="stage-pill">4-Man Squads</span>
+                            <span class="stage-pill">TDM Warmups</span>
                         </div>
-                        <div class="tile-bar bar-purple"></div>
-                    </a>
+                        <a href="#division-bgmi" class="stage-jump" id="stageJump">Inspect Division →</a>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- CORE ESPORTS DIVISIONS -->
-    <section id="games" class="games-section section-divider">
+    <section id="games">
         <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">Core Titles</span>
-                <h2>Four Arenas. One Competitive Standard.</h2>
-                <p>Whether you play tactical mobile shooters, football showdowns, or PC crew sessions, every division at 24/7 Esports runs around coordinated teams and clean competition.</p>
+            <div class="section-top reveal">
+                <div>
+                    <span class="section-kicker">01 // Active Rosters &amp; Divisions</span>
+                    <h2>Four Arenas. Zero Fillers.</h2>
+                </div>
+                <p>Select your arena below. Every division operates on structured squad play, fair-play moderation, and active matchmaking.</p>
             </div>
 
             <div class="divisions-grid">
                 <!-- BGMI -->
-                <article id="division-bgmi" class="glass-card division-card div-bgmi">
+                <article id="division-bgmi" class="arena-card reveal" data-accent="volt">
                     <div>
-                        <div class="division-top">
-                            <div class="division-identity">
-                                <div class="division-emblem emblem-cyan" aria-hidden="true">
-                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="9"/>
-                                        <circle cx="12" cy="12" r="3"/>
-                                        <line x1="12" y1="2" x2="12" y2="5"/>
-                                        <line x1="12" y1="19" x2="12" y2="22"/>
-                                        <line x1="2" y1="12" x2="5" y2="12"/>
-                                        <line x1="19" y1="12" x2="22" y2="12"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3>BGMI</h3>
-                                    <div class="division-sub">Battlegrounds Mobile India</div>
-                                </div>
+                        <div class="arena-card-head">
+                            <div>
+                                <span class="arena-num">DIV // 01</span>
+                                <h3>BGMI</h3>
+                                <div class="arena-sub">Battlegrounds Mobile India</div>
                             </div>
-                            <span class="division-platform">Mobile</span>
+                            <span class="arena-platform-tag">Mobile</span>
                         </div>
                     </div>
 
-                    <p class="division-desc">Structured 4-man squad play built around IGL callouts, zone rotations, custom scrim rooms, and consistent Conqueror rank-push teammates across Erangel, Miramar, and Livik.</p>
+                    <p class="arena-card-body">High-tempo 4-player Battle Royale competition built around IGL shot-calling, drop-zone discipline, custom practice scrims, and coordinated rank pushes.</p>
 
-                    <div class="division-tags">
-                        <span class="division-tag">Custom Scrim Rooms</span>
-                        <span class="division-tag">4-Player Squads</span>
-                        <span class="division-tag">TDM Warmups</span>
-                        <span class="division-tag">Rank Push</span>
-                    </div>
-
-                    <div class="division-footer">
-                        <span>Battle Royale &amp; Clan Scrims</span>
-                        <span class="division-status">ACTIVE DIVISION</span>
+                    <div class="arena-specs">
+                        <div class="spec-box"><span class="spec-dot"></span>Custom Scrim Rooms</div>
+                        <div class="spec-box"><span class="spec-dot"></span>4-Man Squad Synergy</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Erangel / Miramar / Livik</div>
+                        <div class="spec-box"><span class="spec-dot"></span>TDM Gunskill Warmups</div>
                     </div>
                 </article>
 
                 <!-- COD MOBILE -->
-                <article id="division-codm" class="glass-card division-card div-codm">
+                <article id="division-codm" class="arena-card reveal" data-accent="crimson">
                     <div>
-                        <div class="division-top">
-                            <div class="division-identity">
-                                <div class="division-emblem emblem-orange" aria-hidden="true">
-                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polygon points="12 2 19 8 19 16 12 22 5 16 5 8 12 2"/>
-                                        <line x1="12" y1="7" x2="12" y2="17"/>
-                                        <line x1="7" y1="12" x2="17" y2="12"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3>COD Mobile</h3>
-                                    <div class="division-sub">Call of Duty: Mobile</div>
-                                </div>
+                        <div class="arena-card-head">
+                            <div>
+                                <span class="arena-num">DIV // 02</span>
+                                <h3>COD Mobile</h3>
+                                <div class="arena-sub">Call of Duty: Mobile</div>
                             </div>
-                            <span class="division-platform">Mobile</span>
+                            <span class="arena-platform-tag">Mobile</span>
                         </div>
                     </div>
 
-                    <p class="division-desc">Fast-tempo multiplayer and Battle Royale coordination. Stack up for Legendary ranked grinds, 5v5 Search &amp; Destroy strats, Hardpoint anchoring, and private tournament lobbies.</p>
+                    <p class="arena-card-body">Precision multiplayer and Battle Royale squads. Lock down 5v5 Search &amp; Destroy strats, Hardpoint rotations, Legendary MP stacks, and BR rooms.</p>
 
-                    <div class="division-tags">
-                        <span class="division-tag">5v5 Search &amp; Destroy</span>
-                        <span class="division-tag">Hardpoint &amp; Dom</span>
-                        <span class="division-tag">Ranked Stacks</span>
-                        <span class="division-tag">BR Squads</span>
-                    </div>
-
-                    <div class="division-footer">
-                        <span>Competitive MP &amp; BR</span>
-                        <span class="division-status">ACTIVE DIVISION</span>
+                    <div class="arena-specs">
+                        <div class="spec-box"><span class="spec-dot"></span>5v5 Search &amp; Destroy</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Hardpoint &amp; Domination</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Legendary Ranked Stacks</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Private BR Lobbies</div>
                     </div>
                 </article>
 
                 <!-- FC MOBILE -->
-                <article id="division-fcm" class="glass-card division-card div-fcm">
+                <article id="division-fcm" class="arena-card reveal" data-accent="emerald">
                     <div>
-                        <div class="division-top">
-                            <div class="division-identity">
-                                <div class="division-emblem emblem-emerald" aria-hidden="true">
-                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="9"/>
-                                        <polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3>FC Mobile</h3>
-                                    <div class="division-sub">EA SPORTS FC Mobile</div>
-                                </div>
+                        <div class="arena-card-head">
+                            <div>
+                                <span class="arena-num">DIV // 03</span>
+                                <h3>FC Mobile</h3>
+                                <div class="arena-sub">EA SPORTS FC Mobile</div>
                             </div>
-                            <span class="division-platform">Mobile</span>
+                            <span class="arena-platform-tag">Mobile</span>
                         </div>
                     </div>
 
-                    <p class="division-desc">Clean 1v1 Head-to-Head competition, league rivalries, and weekend knockout brackets. Test tactical formations, climb community rankings, and sharpen match control against live opponents.</p>
+                    <p class="arena-card-body">Skill-first 1v1 Head-to-Head competition, bracketed weekend cups, and community league tables where formation reads and match IQ settle the score.</p>
 
-                    <div class="division-tags">
-                        <span class="division-tag">Head-to-Head (H2H)</span>
-                        <span class="division-tag">Knockout Cups</span>
-                        <span class="division-tag">League Tables</span>
-                        <span class="division-tag">1v1 Rivalries</span>
-                    </div>
-
-                    <div class="division-footer">
-                        <span>Leagues &amp; Knockout Cups</span>
-                        <span class="division-status">ACTIVE DIVISION</span>
+                    <div class="arena-specs">
+                        <div class="spec-box"><span class="spec-dot"></span>Head-to-Head (H2H)</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Knockout Cup Brackets</div>
+                        <div class="spec-box"><span class="spec-dot"></span>League Table Runs</div>
+                        <div class="spec-box"><span class="spec-dot"></span>1v1 Club Rivalries</div>
                     </div>
                 </article>
 
                 <!-- GTA 5 (PC) -->
-                <article id="division-gta5" class="glass-card division-card div-gta">
+                <article id="division-gta5" class="arena-card reveal" data-accent="violet">
                     <div>
-                        <div class="division-top">
-                            <div class="division-identity">
-                                <div class="division-emblem emblem-purple" aria-hidden="true">
-                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="4" width="18" height="12" rx="2"/>
-                                        <line x1="8" y1="20" x2="16" y2="20"/>
-                                        <line x1="12" y1="16" x2="12" y2="20"/>
-                                        <polygon points="10 8 15 10 10 12 10 8"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3>GTA 5 (PC)</h3>
-                                    <div class="division-sub">Grand Theft Auto V — PC Crew</div>
-                                </div>
+                        <div class="arena-card-head">
+                            <div>
+                                <span class="arena-num">DIV // 04</span>
+                                <h3>GTA 5 (PC)</h3>
+                                <div class="arena-sub">Grand Theft Auto V — PC Crew</div>
                             </div>
-                            <span class="division-platform">PC</span>
+                            <span class="arena-platform-tag">PC</span>
                         </div>
                     </div>
 
-                    <p class="division-desc">Dedicated PC crew lobbies free from random session chaos. Organize 4-player heist runs, custom stunt &amp; street racing playlists, car meets, and co-op crew nights.</p>
+                    <p class="arena-card-body">Invite-only PC crew sessions without public lobby griefing. Run coordinated 4-man heists, custom stunt and street racing playlists, and organized crew nights.</p>
 
-                    <div class="division-tags">
-                        <span class="division-tag">Heist Teams</span>
-                        <span class="division-tag">Custom Racing</span>
-                        <span class="division-tag">Private PC Lobbies</span>
-                        <span class="division-tag">Crew Events</span>
-                    </div>
-
-                    <div class="division-footer">
-                        <span>PC Crews, Races &amp; Co-Op</span>
-                        <span class="division-status">ACTIVE DIVISION</span>
+                    <div class="arena-specs">
+                        <div class="spec-box"><span class="spec-dot"></span>Coordinated Heist Crews</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Custom Racing Playlists</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Private PC Sessions</div>
+                        <div class="spec-box"><span class="spec-dot"></span>Car Meets &amp; Crew Events</div>
                     </div>
                 </article>
             </div>
         </div>
     </section>
 
-    <!-- COMPETITIONS & COMMUNITY FORMAT -->
-    <section id="competitions" class="section-divider">
+    <!-- MATCHDAY PIPELINE -->
+    <section id="competitions" class="matchday-section">
         <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">How We Compete</span>
-                <h2>Built for Real Matches, Not Empty Promises</h2>
-                <p>Everything at 24/7 Esports is designed to get you into reliable lobbies quickly, play competitive sets, and grow alongside dedicated teammates.</p>
+            <div class="section-top reveal">
+                <div>
+                    <span class="section-kicker">02 // Matchday Structure</span>
+                    <h2>From Lobby Drop to League Glory</h2>
+                </div>
+                <p>No disorganized group spam. Every match night follows a repeatable 4-step competitive flow.</p>
             </div>
 
-            <div class="pillars-grid">
-                <article class="glass-card pillar-card">
-                    <div class="pillar-icon">⚔️</div>
-                    <h3>Organized Scrims &amp; Lobbies</h3>
-                    <p>Drop into structured BGMI and COD Mobile custom rooms, scheduled FC Mobile matchups, and organized GTA 5 PC crew sessions.</p>
-                </article>
-
-                <article class="glass-card pillar-card">
-                    <div class="pillar-icon">🛡️</div>
-                    <h3>Moderated Fair Play</h3>
-                    <p>Zero tolerance for cheaters, toxicity, or flaky teammates. Play in lobbies backed by community accountability.</p>
-                </article>
-
-                <article class="glass-card pillar-card">
-                    <div class="pillar-icon">🏆</div>
-                    <h3>Community Cups &amp; Growth</h3>
-                    <p>Compete in recurring community matchups, sharpen team chemistry, and build a reputation across every title you play.</p>
-                </article>
-            </div>
-
-            <div class="glass-card flow-strip">
-                <div class="flow-step">
-                    <span class="flow-num">01</span>
-                    <div>
-                        <h4>Pick Your Division</h4>
-                        <p>Choose BGMI, COD Mobile, FC Mobile, or GTA 5 (PC).</p>
-                    </div>
+            <div class="format-grid reveal">
+                <div class="format-cell">
+                    <span class="format-step">01</span>
+                    <h3>Select Arena</h3>
+                    <p>Lock into BGMI, COD Mobile, FC Mobile, or GTA 5 (PC) based on your platform and role.</p>
                 </div>
-                <div class="flow-step">
-                    <span class="flow-num">02</span>
-                    <div>
-                        <h4>Lock Your Squad</h4>
-                        <p>Team up with players matching your role and schedule.</p>
-                    </div>
+                <div class="format-cell">
+                    <span class="format-step">02</span>
+                    <h3>Sync Squad</h3>
+                    <p>Fill missing squad slots with consistent players who show up on time and communicate clearly.</p>
                 </div>
-                <div class="flow-step">
-                    <span class="flow-num">03</span>
-                    <div>
-                        <h4>Enter Live Lobbies</h4>
-                        <p>Join coordinated scrims, H2H ties, or PC crew runs.</p>
-                    </div>
+                <div class="format-cell">
+                    <span class="format-step">03</span>
+                    <h3>Run Rooms</h3>
+                    <p>Enter moderated custom scrim rooms, H2H ties, or private PC crew playlists cleanly.</p>
                 </div>
-                <div class="flow-step">
-                    <span class="flow-num">04</span>
-                    <div>
-                        <h4>Climb &amp; Repeat</h4>
-                        <p>Review matches, build chemistry, and stay sharp 24/7.</p>
-                    </div>
+                <div class="format-cell">
+                    <span class="format-step">04</span>
+                    <h3>Climb 24/7</h3>
+                    <p>Track wins, refine team synergy, and build a competitive reputation that carries across seasons.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- CLICKABLE SIDEKICK APP BANNER -->
-    <section id="sidekick-banner" class="sidekick-banner-section section-divider">
+    <section id="sidekick-banner">
         <div class="container">
-            <a href="sidekick.html" class="sidekick-banner-link" aria-label="Open Sidekick App details page">
-                <div class="sidekick-banner-copy">
-                    <span class="eyebrow">★ Companion App</span>
-                    <h2>Discover Sidekick</h2>
-                    <p>Our companion platform built to connect competitive players and squads faster. Click anywhere on this banner to view full details about the Sidekick app.</p>
-                    <span class="sidekick-cta-pill">Open Sidekick App Details →</span>
+            <a href="sidekick.html" class="sidekick-portal reveal" aria-label="Open Sidekick Companion App Details Page">
+                <div class="portal-copy">
+                    <span class="portal-tag">Companion Platform // Click to Explore</span>
+                    <h2>Meet Sidekick</h2>
+                    <p>Our dedicated gaming radar, Clash Arena, LFG scheduler, and Guild Command companion app built for 24/7 Esports players. Click anywhere on this banner to view the complete interactive Sidekick breakdown.</p>
+                    <span class="portal-cta">Explore Sidekick App →</span>
                 </div>
 
-                <div class="sidekick-banner-visual">
-                    <img src="sidekick-banner.jpg" alt="Sidekick Companion App Banner — Click for full app details">
+                <div class="portal-visual">
+                    <img src="sidekick-banner.jpg" alt="Sidekick Companion App Banner — Click for full details">
                 </div>
             </a>
         </div>
     </section>
 
-    <!-- VISION & JOIN COMMUNITY -->
-    <section id="vision" class="section-divider">
-        <div class="container vision-split">
-            <div class="vision-copy">
-                <span class="eyebrow">Our Vision</span>
-                <h2>A community that pushes every player further.</h2>
-                <p>24/7 Esports exists for players who care about teamwork, clean competition, and consistent sessions — across mobile esports and PC crews alike.</p>
+    <!-- MANIFESTO & JOIN -->
+    <section id="vision" style="padding-top: 20px;">
+        <div class="container manifesto-grid">
+            <div>
+                <div class="section-top reveal" style="margin-bottom: 24px;">
+                    <div>
+                        <span class="section-kicker">03 // Community Manifesto</span>
+                        <h2>Built For Players Who Take Pride In The Grind</h2>
+                    </div>
+                </div>
 
-                <div class="vision-cards">
-                    <div class="glass-card vision-item">
-                        <div class="vision-icon">👥</div>
+                <div class="manifesto-list">
+                    <div class="manifesto-item reveal">
                         <div>
-                            <h4>Connect</h4>
-                            <p>Build reliable squads and long-term crews across every division.</p>
+                            <h3>Connect Beyond Random Queues</h3>
+                            <p>Stop gambling on solo-queue teammates. Build chemistry with regulars across BGMI, COD Mobile, FC Mobile, and GTA 5 PC.</p>
                         </div>
                     </div>
-                    <div class="glass-card vision-item">
-                        <div class="vision-icon">📈</div>
+                    <div class="manifesto-item reveal">
                         <div>
-                            <h4>Grow</h4>
-                            <p>Level up communication, game sense, and competitive consistency.</p>
+                            <h3>Zero Ego, Clean Competition</h3>
+                            <p>Competitive intensity without toxic lobbies — active moderation keeps scrims, H2H cups, and PC crews sharp.</p>
                         </div>
                     </div>
-                    <div class="glass-card vision-item">
-                        <div class="vision-icon">🏆</div>
+                    <div class="manifesto-item reveal">
                         <div>
-                            <h4>Compete</h4>
-                            <p>Step into community scrims, brackets, and crew events 24/7.</p>
+                            <h3>Always On, 24/7</h3>
+                            <p>Whether you drop late-night GTA PC playlists or weekend mobile cups, there is always an active squad waiting.</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div id="join" class="glass-card join-card">
-                <span class="eyebrow eyebrow-purple">Early Access</span>
-                <h3>Join 24/7 Esports</h3>
-                <p>Ready to squad up in BGMI, COD Mobile, FC Mobile, or GTA 5 (PC)? Reach out to get plugged into upcoming community rooms and crew sessions.</p>
+            <div id="join" class="join-box reveal">
+                <div>
+                    <span class="portal-tag" style="background: var(--crimson-soft); border-color: var(--crimson-border); color: #FF8DA1;">Roster Open</span>
+                    <h3>Step Into 24/7 Esports</h3>
+                    <p style="margin-top: 10px;">Ready to squad up for upcoming rooms, cups, or PC crew sessions? Reach out or explore Sidekick to link up.</p>
+                </div>
 
-                <ul class="join-list">
-                    <li>Mobile &amp; PC division matchmaking &amp; custom rooms</li>
-                    <li>Dedicated squad &amp; crew coordination</li>
-                    <li>Early invites to community cups and events</li>
-                    <li>Direct access to our Sidekick companion ecosystem</li>
+                <ul class="join-checklist">
+                    <li>BGMI custom rooms &amp; 4-man squad openings</li>
+                    <li>COD Mobile 5v5 MP &amp; Battle Royale lobbies</li>
+                    <li>FC Mobile H2H leagues &amp; knockout cups</li>
+                    <li>GTA 5 (PC) organized heist &amp; race crews</li>
                 </ul>
 
                 <div class="hero-actions" style="margin-bottom: 0;">
-                    <a href="mailto:bekk306@gmail.com?subject=Join%2024%2F7%20Esports" class="btn btn-cyan">Connect With Us →</a>
-                    <a href="sidekick.html" class="btn btn-ghost">View Sidekick Page</a>
+                    <a href="mailto:bekk306@gmail.com?subject=Join%2024%2F7%20Esports" class="btn-skew btn-volt">Contact Roster →</a>
+                    <a href="sidekick.html" class="btn-skew btn-outline-sharp">Sidekick Details</a>
                 </div>
             </div>
         </div>
@@ -1427,15 +1493,15 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <a href="#" class="logo-text">
-                        <span class="logo-mark">⚡</span>
-                        <span>24/7 ESPORTS</span>
+                    <a href="#" class="brand-mark">
+                        <span class="brand-badge">24/7</span>
+                        <span>ESPORTS</span>
                     </a>
-                    <p>Competitive gaming community uniting BGMI, COD Mobile, FC Mobile, and GTA 5 (PC) squads — 24/7.</p>
+                    <p>Broadcast-grade community gaming across BGMI, COD Mobile, FC Mobile, and GTA 5 (PC) — active 24/7.</p>
                 </div>
 
                 <div class="footer-col">
-                    <h5>Divisions</h5>
+                    <h5>Arenas</h5>
                     <ul>
                         <li><a href="#division-bgmi">BGMI</a></li>
                         <li><a href="#division-codm">COD Mobile</a></li>
@@ -1445,17 +1511,17 @@
                 </div>
 
                 <div class="footer-col">
-                    <h5>Platform</h5>
+                    <h5>Ecosystem</h5>
                     <ul>
-                        <li><a href="#competitions">Competitions</a></li>
-                        <li><a href="#vision">Our Vision</a></li>
+                        <li><a href="#competitions">Matchday Flow</a></li>
+                        <li><a href="#vision">Manifesto</a></li>
                         <li><a href="sidekick.html">Sidekick App</a></li>
-                        <li><a href="#join">Join Community</a></li>
+                        <li><a href="#join">Join Roster</a></li>
                     </ul>
                 </div>
 
                 <div class="footer-col">
-                    <h5>Support &amp; Legal</h5>
+                    <h5>Legal &amp; Support</h5>
                     <ul>
                         <li><a href="mailto:bekk306@gmail.com">bekk306@gmail.com</a></li>
                         <li><a href="privacy-policy.html">Privacy Policy</a></li>
@@ -1465,14 +1531,26 @@
             </div>
 
             <div class="footer-bottom">
-                <span>&copy; 2026 24/7 Esports. All Rights Reserved.</span>
-                <span><a href="sidekick.html">Sidekick App</a> &middot; <a href="privacy-policy.html">Privacy Policy</a></span>
+                <span>&copy; 2026 24/7 ESPORTS // ALL RIGHTS RESERVED</span>
+                <span><a href="sidekick.html">SIDEKICK APP</a> &middot; <a href="privacy-policy.html">PRIVACY POLICY</a></span>
             </div>
         </div>
     </footer>
 
     <script>
         (function () {
+            // Scroll progress rail
+            const rail = document.getElementById('scrollRail');
+            function updateScroll() {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                if (rail && max > 0) {
+                    rail.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
+                }
+            }
+            window.addEventListener('scroll', updateScroll, { passive: true });
+            updateScroll();
+
+            // Mobile menu drawer
             const toggle = document.getElementById('mobileToggle');
             const drawer = document.getElementById('mobileDrawer');
             if (toggle && drawer) {
@@ -1490,13 +1568,131 @@
                 });
             }
 
+            // Interactive Hero Division Broadcast Switcher
+            const divisions = {
+                bgmi: {
+                    platform: 'MOBILE • BATTLE ROYALE',
+                    status: 'ACTIVE SCRIMS',
+                    title: 'BGMI DIVISION',
+                    desc: '4-man tactical squad drops, custom scrim rooms, IGL zone rotations, and Conqueror rank-push stacks across Erangel, Miramar, and Livik.',
+                    pills: ['Custom Rooms', '4-Man Squads', 'TDM Warmups'],
+                    href: '#division-bgmi',
+                    color: '#D9FF00'
+                },
+                codm: {
+                    platform: 'MOBILE • FPS & BR',
+                    status: '5V5 & RANKED',
+                    title: 'COD MOBILE',
+                    desc: 'Fast-tempo 5v5 Search & Destroy clutches, Hardpoint anchoring, Legendary ranked multiplayer stacks, and private BR lobbies.',
+                    pills: ['5v5 S&D', 'Hardpoint', 'BR Squads'],
+                    href: '#division-codm',
+                    color: '#FF2A4B'
+                },
+                fcm: {
+                    platform: 'MOBILE • SPORTS SIM',
+                    status: 'CUPS & H2H',
+                    title: 'FC MOBILE',
+                    desc: 'Competitive 1v1 Head-to-Head rivalries, weekend knockout cups, and community league tables built around tactical play.',
+                    pills: ['H2H Showdowns', 'Weekend Cups', 'Leagues'],
+                    href: '#division-fcm',
+                    color: '#10B981'
+                },
+                gta5: {
+                    platform: 'PC • CREWS & SESSIONS',
+                    status: 'PRIVATE LOBBIES',
+                    title: 'GTA 5 (PC)',
+                    desc: 'Clean invite-only PC crew nights: coordinated 4-player heists, custom stunt and street racing playlists, and organized meets.',
+                    pills: ['Heist Crews', 'Custom Races', 'PC Hosts'],
+                    href: '#division-gta5',
+                    color: '#A855F7'
+                }
+            };
+
+            const buttons = document.querySelectorAll('.switcher-btn');
+            const stagePlatform = document.getElementById('stagePlatform');
+            const stageStatus = document.getElementById('stageStatus');
+            const stageTitle = document.getElementById('stageTitle');
+            const stageDesc = document.getElementById('stageDesc');
+            const stagePills = document.getElementById('stagePills');
+            const stageJump = document.getElementById('stageJump');
+            const stageGlow = document.getElementById('stageGlow');
+
+            function setDivision(key) {
+                const d = divisions[key];
+                if (!d) return;
+                buttons.forEach(function (b) {
+                    const active = b.getAttribute('data-div') === key;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-selected', String(active));
+                });
+                stagePlatform.textContent = d.platform;
+                stageStatus.textContent = d.status;
+                stageTitle.textContent = d.title;
+                stageDesc.textContent = d.desc;
+                stageJump.setAttribute('href', d.href);
+                stageGlow.style.backgroundColor = d.color;
+                stagePills.innerHTML = '';
+                d.pills.forEach(function (txt) {
+                    const sp = document.createElement('span');
+                    sp.className = 'stage-pill';
+                    sp.textContent = txt;
+                    stagePills.appendChild(sp);
+                });
+            }
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    setDivision(btn.getAttribute('data-div'));
+                });
+            });
+
+            // Subtle 3D tilt on hero switcher (desktop pointer devices)
+            const switcher = document.getElementById('heroSwitcher');
+            if (switcher && window.matchMedia('(pointer: fine)').matches) {
+                switcher.addEventListener('mousemove', function (e) {
+                    const r = switcher.getBoundingClientRect();
+                    const x = (e.clientX - r.left) / r.width - 0.5;
+                    const y = (e.clientY - r.top) / r.height - 0.5;
+                    switcher.style.transform = 'perspective(1100px) rotateX(' + (-y * 4) + 'deg) rotateY(' + (x * 4) + 'deg)';
+                });
+                switcher.addEventListener('mouseleave', function () {
+                    switcher.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+                });
+            }
+
+            // Cursor spotlight effect on division cards
+            document.querySelectorAll('.arena-card').forEach(function (card) {
+                card.addEventListener('mousemove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                });
+            });
+
+            // Scroll reveal animations
+            const revealEls = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const obs = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealEls.forEach(function (el) { obs.observe(el); });
+            } else {
+                revealEls.forEach(function (el) { el.classList.add('visible'); });
+            }
+
+            // Active nav section underline
             const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
             const sections = Array.from(navAnchors)
                 .map(function (a) { return document.querySelector(a.getAttribute('href')); })
                 .filter(Boolean);
 
             function updateActiveNav() {
-                const y = window.scrollY + 140;
+                const y = window.scrollY + 160;
                 let activeId = '';
                 sections.forEach(function (sec) {
                     if (sec.offsetTop <= y) activeId = sec.id;
