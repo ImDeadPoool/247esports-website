@@ -1671,10 +1671,10 @@
             <div class="liquid-glass arcade-console" id="arcadeConsole">
                 <div class="arcade-topbar">
                     <div class="arcade-mode-tabs" role="tablist" aria-label="Mini-game Mode Selector">
-                        <button class="arcade-mode-btn active" data-game="bgmi">BGMI • Scope Flick</button>
-                        <button class="arcade-mode-btn" data-game="codm">CODM • S&amp;D Breach</button>
-                        <button class="arcade-mode-btn" data-game="fcm">FC Mobile • Top-Bins</button>
-                        <button class="arcade-mode-btn" data-game="gta5">GTA 5 • Nitro Lane</button>
+                        <button class="arcade-mode-btn active" data-game="bgmi">BGMI • Hot Drop</button>
+                        <button class="arcade-mode-btn" data-game="codm">CODM • Killhouse</button>
+                        <button class="arcade-mode-btn" data-game="fcm">FC Mobile • Shootout</button>
+                        <button class="arcade-mode-btn" data-game="gta5">GTA 5 • Highway</button>
                     </div>
 
                     <div class="hud-readout">
@@ -2285,24 +2285,24 @@
 
             const TRIAL_META = {
                 bgmi: {
-                    kicker: 'BGMI // SCOPE FLICK TRIAL',
-                    title: 'Hot-Ring Headshots & Drops',
-                    desc: 'Snap targets before rings collapse. Hit dead-center or inside the gold hot-ring for 2× Headshot Crits, and catch Gold Airdrops for +1.0s bonus time.'
+                    kicker: 'BGMI // ERANGEL HOT-DROP ZONE',
+                    title: 'Catch Airdrops & Squad Blips',
+                    desc: 'Track the shrinking Blue Zone with your 4× scope. Tap parachuting Airdrop crates right on touchdown for 2× Hot Drop (+1.0s), and intercept moving squad blips.'
                 },
                 codm: {
-                    kicker: 'COD MOBILE // S&D BREACH TRIAL',
-                    title: 'Double-Tap Armor, Skip Flash',
-                    desc: 'Snap breach targets at rising speed. Armored heavies need 2 rapid taps; avoid red Flashbang decoys (-35 pts & combo reset).'
+                    kicker: 'COD MOBILE // KILLHOUSE BREACH',
+                    title: 'Aim For Headshots Behind Cover',
+                    desc: 'Pop-up tactical silhouettes peek from steel cover with your red laser sight. Tap upper heads for 2× Crits, break cyan Riot Shields twice, and skip Flash decoys.'
                 },
                 fcm: {
-                    kicker: 'FC MOBILE // TOP-BINS STRIKE',
-                    title: 'Curve Shots Past The Keeper',
-                    desc: 'Wait for the sliding keeper to open a lane and tap glowing gold Top-Bins corners for 2× stunner goals. Chain hits for Overdrive!'
+                    kicker: 'FC MOBILE // PENALTY SHOOTOUT',
+                    title: 'Curve Strikes Past The Keeper',
+                    desc: 'Tap anywhere in the goalmouth to fire a live curving ball! Time the sweeping Power Gauge in the gold zone and curl shots into the Top-Bins corner (+1.5s).'
                 },
                 gta5: {
-                    kicker: 'GTA 5 // LOS SANTOS NITRO LANE',
-                    title: 'Drift Near Cones, Chain Nitro',
-                    desc: 'Swipe, tap lanes, use A/D or arrows, or tap pads below. Grab 3 Nitro cells for 2× Surge, and skim beside red barriers for Near-Miss bonuses.'
+                    kicker: 'GTA 5 // LOS SANTOS MIDNIGHT RUN',
+                    title: 'Dodging LSPD, Chaining Nitro',
+                    desc: 'Steer across Los Santos freeway (A/D, Arrows, swipe, or pads). Grab 3 Gold $ Nitro packs for 2× Surge and skim past flashing LSPD cruisers for Near-Miss bonuses.'
                 }
             };
 
@@ -2538,9 +2538,15 @@
                 reticleFlare: 0,
                 targets: [],
                 spawnCd: 0,
+                /* BGMI */
+                zoneShrink: 0,
                 /* FC Mobile */
                 keeperX: 0.5,
                 keeperDir: 1,
+                topBinsSide: 'right',
+                powerPhase: 0,
+                netRipple: 0,
+                ball: { active: false, sx: 0, sy: 0, tx: 0, ty: 0, prog: 0, speed: 5.5, isSweet: false, curve: 0 },
                 /* GTA 5 */
                 carLane: 1,
                 carVisualLane: 1,
@@ -2598,57 +2604,45 @@
             }
 
             function spawnTarget() {
-                const pad = 44;
-                const pace = Math.max(0.62, 1 - (ROUND_DURATION - gameState.timeLeft) * 0.016 - (gameState.combo - 1) * 0.035);
-                const x = pad + Math.random() * (cw - pad * 2);
-                const y = pad + Math.random() * (ch - pad * 2);
+                const pad = 48;
+                const pace = Math.max(0.62, 1 - (ROUND_DURATION - gameState.timeLeft) * 0.015 - (gameState.combo - 1) * 0.03);
 
                 if (gameState.mode === 'bgmi') {
-                    const isAirdrop = gameState.hits > 2 && Math.random() < 0.16;
-                    gameState.targets.push({
-                        x: x, y: y,
-                        r: isAirdrop ? 23 : 27,
-                        life: (isAirdrop ? 1.2 : 1.5) * pace,
-                        maxLife: (isAirdrop ? 1.2 : 1.5) * pace,
-                        kind: isAirdrop ? 'airdrop' : 'std',
-                        hp: 1,
-                        decoy: false
-                    });
+                    const isCrate = gameState.targets.filter(function (t) { return t.kind === 'crate'; }).length === 0 && (gameState.targets.length === 0 || Math.random() < 0.48);
+                    const x = pad + Math.random() * (cw - pad * 2);
+                    const y = pad + 12 + Math.random() * (ch - pad * 2 - 12);
+                    if (isCrate) {
+                        gameState.targets.push({
+                            x: x, y: y, r: 24,
+                            life: 1.65 * pace, maxLife: 1.65 * pace,
+                            kind: 'crate', hp: 1, decoy: false,
+                            vx: 0, vy: 0, alt: 1.0
+                        });
+                    } else {
+                        const ang = Math.random() * Math.PI * 2;
+                        const spd = 55 + Math.random() * 65;
+                        gameState.targets.push({
+                            x: x, y: y, r: 20,
+                            life: 1.75 * pace, maxLife: 1.75 * pace,
+                            kind: 'squad', hp: 1, decoy: false,
+                            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, alt: 0
+                        });
+                    }
                 } else if (gameState.mode === 'codm') {
+                    const rowY = Math.random() < 0.5 ? ch * 0.43 : ch * 0.69;
+                    const x = 60 + Math.random() * (cw - 120);
                     const roll = Math.random();
-                    const isDecoy = roll < 0.23 && gameState.targets.length > 0;
-                    const isArmor = !isDecoy && roll > 0.76;
+                    const isDecoy = roll < 0.22 && gameState.targets.length > 0;
+                    const isShield = !isDecoy && roll > 0.74;
                     gameState.targets.push({
-                        x: x, y: y,
-                        r: isArmor ? 28 : 24,
-                        life: (isArmor ? 1.55 : 1.18) * pace,
-                        maxLife: (isArmor ? 1.55 : 1.18) * pace,
-                        kind: isArmor ? 'armor' : 'std',
-                        hp: isArmor ? 2 : 1,
-                        decoy: isDecoy
-                    });
-                } else if (gameState.mode === 'fcm') {
-                    const goalW = Math.min(cw * 0.8, 540);
-                    const goalL = (cw - goalW) / 2;
-                    const goalT = ch * 0.15;
-                    const goalH = ch * 0.6;
-                    const corners = [
-                        { rx: 0.1, ry: 0.2, topBins: true },
-                        { rx: 0.9, ry: 0.2, topBins: true },
-                        { rx: 0.24, ry: 0.52, topBins: false },
-                        { rx: 0.76, ry: 0.52, topBins: false },
-                        { rx: 0.5, ry: 0.24, topBins: false }
-                    ];
-                    const pick = corners[Math.floor(Math.random() * corners.length)];
-                    gameState.targets.push({
-                        x: goalL + pick.rx * goalW,
-                        y: goalT + pick.ry * goalH,
-                        r: pick.topBins ? 23 : 26,
-                        life: 1.4 * pace,
-                        maxLife: 1.4 * pace,
-                        kind: pick.topBins ? 'topbins' : 'std',
-                        hp: 1,
-                        decoy: false
+                        x: x, y: rowY, r: 28,
+                        life: (isShield ? 1.7 : 1.25) * pace,
+                        maxLife: (isShield ? 1.7 : 1.25) * pace,
+                        kind: isShield ? 'shield' : 'pop',
+                        hp: isShield ? 2 : 1,
+                        decoy: isDecoy,
+                        vx: (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 34),
+                        rise: 0
                     });
                 }
             }
@@ -2713,6 +2707,10 @@
                 gameState.flashAlpha = 0;
                 gameState.targets = [];
                 gameState.laneItems = [];
+                gameState.zoneShrink = 0;
+                gameState.ball.active = false;
+                gameState.netRipple = 0;
+                gameState.topBinsSide = Math.random() < 0.5 ? 'left' : 'right';
                 gameState.carLane = 1;
                 gameState.carVisualLane = 1;
                 gameState.carTilt = 0;
@@ -2789,17 +2787,121 @@
                 });
             }
 
+            function drawFootball(cx, cy, r) {
+                ctx.save();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#111827';
+                ctx.lineWidth = Math.max(1, r * 0.12);
+                ctx.stroke();
+                ctx.fillStyle = '#111827';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 0.34, 0, Math.PI * 2);
+                ctx.fill();
+                for (let a = 0; a < 5; a++) {
+                    const ang = (a * Math.PI * 2) / 5 - Math.PI / 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + Math.cos(ang) * r * 0.34, cy + Math.sin(ang) * r * 0.34);
+                    ctx.lineTo(cx + Math.cos(ang) * r * 0.92, cy + Math.sin(ang) * r * 0.92);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawGameBackdrop(mode) {
+                if (mode === 'bgmi') {
+                    ctx.fillStyle = '#070E09';
+                    ctx.fillRect(0, 0, cw, ch);
+                    ctx.strokeStyle = 'rgba(217, 255, 0, 0.08)';
+                    ctx.lineWidth = 1;
+                    for (let x = 0; x < cw; x += 46) {
+                        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
+                    }
+                    for (let y = 0; y < ch; y += 46) {
+                        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+                    }
+                    ctx.strokeStyle = 'rgba(132, 204, 22, 0.14)';
+                    ctx.beginPath();
+                    ctx.ellipse(cw * 0.3, ch * 0.4, cw * 0.22, ch * 0.26, 0.4, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(cw * 0.72, ch * 0.62, cw * 0.25, ch * 0.22, -0.3, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    const safeR = Math.max(78, Math.min(cw, ch) * (0.48 - gameState.zoneShrink * 0.16));
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(cw * 0.5, ch * 0.5, safeR + 18, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.setLineDash([8, 6]);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(cw * 0.5, ch * 0.5, safeR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else if (mode === 'codm') {
+                    ctx.fillStyle = '#09070B';
+                    ctx.fillRect(0, 0, cw, ch);
+                    const vx = cw * 0.5, vy = ch * 0.24;
+                    ctx.strokeStyle = 'rgba(255, 42, 75, 0.16)';
+                    ctx.lineWidth = 1.2;
+                    [[0, 0], [cw, 0], [0, ch], [cw, ch], [cw * 0.25, ch], [cw * 0.75, ch]].forEach(function (pt) {
+                        ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(pt[0], pt[1]); ctx.stroke();
+                    });
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                    ctx.strokeRect(cw * 0.16, ch * 0.12, cw * 0.68, ch * 0.34);
+
+                    [ch * 0.5, ch * 0.76].forEach(function (by) {
+                        const bw = Math.min(cw * 0.84, 620);
+                        const bl = (cw - bw) / 2;
+                        ctx.fillStyle = '#181A22';
+                        ctx.fillRect(bl, by, bw, 16);
+                        ctx.strokeStyle = 'rgba(255, 42, 75, 0.45)';
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeRect(bl, by, bw, 16);
+                    });
+                } else if (mode === 'fcm') {
+                    const stripeH = ch / 8;
+                    for (let i = 0; i < 8; i++) {
+                        ctx.fillStyle = i % 2 === 0 ? '#072216' : '#0A2C1D';
+                        ctx.fillRect(0, i * stripeH, cw, stripeH + 1);
+                    }
+                    const boxW = Math.min(cw * 0.88, 660);
+                    const boxL = (cw - boxW) / 2;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(boxL, ch * 0.48, boxW, ch * 0.54);
+                    ctx.beginPath();
+                    ctx.arc(cw * 0.5, ch - 34, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                } else {
+                    const skyH = ch * 0.28;
+                    const grad = ctx.createLinearGradient(0, 0, 0, skyH);
+                    grad.addColorStop(0, '#120822');
+                    grad.addColorStop(1, '#311038');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, cw, skyH);
+
+                    ctx.fillStyle = '#0A0614';
+                    const blds = [0.06, 0.14, 0.22, 0.34, 0.45, 0.58, 0.71, 0.82, 0.91];
+                    blds.forEach(function (rx, idx) {
+                        const bh = 22 + ((idx * 17) % 34);
+                        ctx.fillRect(rx * cw - 14, skyH - bh, 28, bh);
+                    });
+
+                    ctx.fillStyle = '#08070D';
+                    ctx.fillRect(0, skyH, cw, ch - skyH);
+                }
+            }
+
             function drawGameIdle() {
-                const g = GAMES[gameState.mode];
-                ctx.clearRect(0, 0, cw, ch);
-                ctx.strokeStyle = 'rgba(' + g.rgb + ', 0.12)';
-                ctx.lineWidth = 1;
-                for (let x = 0; x < cw; x += 48) {
-                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
-                }
-                for (let y = 0; y < ch; y += 48) {
-                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
-                }
+                drawGameBackdrop(gameState.mode);
             }
 
             function updatePools(dt) {
@@ -2931,34 +3033,36 @@
                 }
 
                 ctx.clearRect(-20, -20, cw + 40, ch + 40);
-
-                /* Subtle grid */
-                ctx.strokeStyle = 'rgba(' + g.rgb + ', ' + (gameState.overdrive ? '0.13' : '0.075') + ')';
-                ctx.lineWidth = 1;
-                for (let x = 0; x < cw; x += 48) {
-                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
-                }
+                drawGameBackdrop(gameState.mode);
 
                 if (gameState.mode === 'gta5') {
+                    const skyH = ch * 0.28;
                     const roadW = Math.min(cw * 0.78, 420);
                     const roadL = (cw - roadW) / 2;
                     const laneW = roadW / 3;
                     if (gameState.nitroSurge > 0) gameState.nitroSurge = Math.max(0, gameState.nitroSurge - simDt);
 
                     const speedMult = (1 + (ROUND_DURATION - gameState.timeLeft) * 0.025) * (gameState.nitroSurge > 0 ? 1.35 : 1);
-                    ctx.fillStyle = 'rgba(255,255,255,0.03)';
-                    ctx.fillRect(roadL, 0, roadW, ch);
-                    ctx.strokeStyle = gameState.nitroSurge > 0 ? '#D9FF00' : 'rgba(168,85,247,0.55)';
+                    ctx.fillStyle = 'rgba(18, 16, 28, 0.92)';
+                    ctx.fillRect(roadL, skyH, roadW, ch - skyH);
+                    ctx.strokeStyle = gameState.nitroSurge > 0 ? '#D9FF00' : '#A855F7';
                     ctx.lineWidth = 2.5;
-                    ctx.strokeRect(roadL, -2, roadW, ch + 4);
+                    ctx.strokeRect(roadL, skyH, roadW, ch - skyH + 2);
 
-                    gameState.roadOffset = (gameState.roadOffset + simDt * 300 * speedMult) % 44;
+                    gameState.roadOffset = (gameState.roadOffset + simDt * 310 * speedMult) % 64;
+                    ctx.fillStyle = '#1E1132';
+                    for (let py = skyH + gameState.roadOffset; py < ch; py += 64) {
+                        ctx.fillRect(roadL - 20, py, 6, 18);
+                        ctx.fillRect(roadL + roadW + 14, py, 6, 18);
+                    }
+
                     ctx.setLineDash([22, 22]);
                     ctx.lineDashOffset = -gameState.roadOffset;
-                    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+                    ctx.lineWidth = 2;
                     for (let i = 1; i <= 2; i++) {
                         ctx.beginPath();
-                        ctx.moveTo(roadL + laneW * i, 0);
+                        ctx.moveTo(roadL + laneW * i, skyH);
                         ctx.lineTo(roadL + laneW * i, ch);
                         ctx.stroke();
                     }
@@ -2967,48 +3071,51 @@
                     gameState.spawnCd -= simDt;
                     if (gameState.spawnCd <= 0) {
                         spawnLaneItem();
-                        gameState.spawnCd = (gameState.overdrive ? 0.31 : 0.4) / (gameState.nitroSurge > 0 ? 1.15 : 1);
+                        gameState.spawnCd = (gameState.overdrive ? 0.31 : 0.41) / (gameState.nitroSurge > 0 ? 1.15 : 1);
                     }
 
-                    /* Smooth spring car movement & lean */
                     const prevVis = gameState.carVisualLane;
                     gameState.carVisualLane += (gameState.carLane - gameState.carVisualLane) * Math.min(1, simDt * 18);
                     gameState.carTilt = (gameState.carLane - prevVis) * 0.35;
 
-                    const carY = ch - 52;
+                    const carY = ch - 48;
                     const carX = roadL + laneW * (gameState.carVisualLane + 0.5);
 
-                    /* Exhaust nitro flame particles when moving / surging */
-                    if (Math.random() < (gameState.nitroSurge > 0 ? 0.85 : 0.35)) {
-                        emitParticles(carX, carY + 24, gameState.nitroSurge > 0 ? '#D9FF00' : '#A855F7', 1, 70);
+                    if (Math.random() < (gameState.nitroSurge > 0 ? 0.9 : 0.4)) {
+                        emitParticles(carX - 7, carY + 23, gameState.nitroSurge > 0 ? '#D9FF00' : '#A855F7', 1, 75);
+                        emitParticles(carX + 7, carY + 23, gameState.nitroSurge > 0 ? '#D9FF00' : '#FF2A4B', 1, 75);
                     }
 
+                    const sirenPhase = Math.floor(ts / 120) % 2;
                     for (let i = gameState.laneItems.length - 1; i >= 0; i--) {
                         const it = gameState.laneItems[i];
-                        it.y += simDt * 320 * speedMult;
+                        if (it.y < skyH) it.y = skyH;
+                        it.y += simDt * 300 * speedMult;
                         const ix = roadL + laneW * (it.lane + 0.5);
 
                         if (it.isCone) {
-                            ctx.fillStyle = '#FF2A4B';
-                            ctx.beginPath();
-                            ctx.moveTo(ix, it.y - 14);
-                            ctx.lineTo(ix + 14, it.y + 12);
-                            ctx.lineTo(ix - 14, it.y + 12);
-                            ctx.closePath();
+                            ctx.fillStyle = '#111827';
+                            drawRoundedRect(ctx, ix - 22, it.y - 12, 44, 24, 5);
                             ctx.fill();
+                            ctx.fillStyle = '#F8FAFC';
+                            ctx.fillRect(ix - 10, it.y - 11, 20, 22);
+                            ctx.fillStyle = sirenPhase === 0 ? '#FF2A4B' : '#38BDF8';
+                            ctx.fillRect(ix - 9, it.y - 4, 8, 8);
+                            ctx.fillStyle = sirenPhase === 0 ? '#38BDF8' : '#FF2A4B';
+                            ctx.fillRect(ix + 1, it.y - 4, 8, 8);
                         } else {
                             ctx.fillStyle = '#D9FF00';
                             ctx.beginPath();
                             ctx.arc(ix, it.y, 13, 0, Math.PI * 2);
                             ctx.fill();
                             ctx.fillStyle = '#07070A';
-                            ctx.font = 'bold 11px monospace';
+                            ctx.font = 'bold 12px monospace';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
-                            ctx.fillText('N', ix, it.y + 0.5);
+                            ctx.fillText('$', ix, it.y + 0.5);
                         }
 
-                        if (it.lane === gameState.carLane && Math.abs(it.y - carY) < 27) {
+                        if (it.lane === gameState.carLane && Math.abs(it.y - carY) < 26) {
                             if (it.isCone) {
                                 resetCombo();
                                 gameState.nitroCharge = 0;
@@ -3017,7 +3124,7 @@
                                 addTrauma(0.65, 0.032);
                                 emitParticles(ix, carY, '#FF2A4B', 16, 260);
                                 emitRing(ix, carY, '#FF2A4B', 64);
-                                spawnSpark(ix, carY - 22, '-30 CRASH', '#FF2A4B', true);
+                                spawnSpark(ix, carY - 22, '-30 BUSTED!', '#FF2A4B', true);
                                 SoundFX.playMiss();
                             } else {
                                 const mult = gameState.combo * (gameState.overdrive ? 2 : 1) * (gameState.nitroSurge > 0 ? 2 : 1);
@@ -3028,12 +3135,12 @@
                                 bumpCombo(1);
                                 emitParticles(ix, carY - 8, '#D9FF00', 12, 200);
                                 emitRing(ix, carY - 8, '#D9FF00', 48);
-                                spawnSpark(ix, carY - 22, '+' + pts, '#D9FF00');
+                                spawnSpark(ix, carY - 22, '+$' + pts, '#D9FF00');
                                 if (gameState.nitroCharge >= 3) {
                                     gameState.nitroCharge = 0;
                                     gameState.nitroSurge = 3.5;
                                     SoundFX.playOverdrive();
-                                    spawnSpark(cw * 0.5, ch * 0.34, 'NITRO SURGE 2×!', '#D9FF00', true);
+                                    spawnSpark(cw * 0.5, ch * 0.4, 'NITRO SURGE 2×!', '#D9FF00', true);
                                 } else {
                                     SoundFX.playHit(gameState.combo, false);
                                 }
@@ -3043,7 +3150,6 @@
                             continue;
                         }
 
-                        /* Near-Miss Drift Bonus */
                         if (it.isCone && !it.nearMissed && Math.abs(it.lane - gameState.carLane) === 1 && Math.abs(it.y - carY) < 16) {
                             it.nearMissed = true;
                             gameState.nearMisses++;
@@ -3058,122 +3164,267 @@
                         if (it.y > ch + 30) gameState.laneItems.splice(i, 1);
                     }
 
-                    /* Draw Player Street Car with tilt */
                     ctx.save();
                     ctx.translate(carX, carY);
                     ctx.rotate(gameState.carTilt);
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.beginPath();
+                    ctx.moveTo(-12, -22); ctx.lineTo(-28, -72); ctx.lineTo(28, -72); ctx.lineTo(12, -22);
+                    ctx.closePath(); ctx.fill();
+
                     ctx.fillStyle = gameState.nitroSurge > 0 ? '#D9FF00' : g.accent;
                     drawRoundedRect(ctx, -16, -22, 32, 44, 8);
                     ctx.fill();
                     ctx.fillStyle = '#07070A';
-                    ctx.fillRect(-10, -12, 20, 12);
+                    ctx.fillRect(-11, -11, 22, 13);
+                    ctx.fillStyle = '#FF2A4B';
+                    ctx.fillRect(-13, 18, 8, 3);
+                    ctx.fillRect(5, 18, 8, 3);
                     ctx.restore();
 
-                    /* Nitro Charge pips on canvas top-left */
                     for (let c = 0; c < 3; c++) {
-                        ctx.fillStyle = c < gameState.nitroCharge || gameState.nitroSurge > 0 ? '#D9FF00' : 'rgba(255,255,255,0.16)';
+                        ctx.fillStyle = c < gameState.nitroCharge || gameState.nitroSurge > 0 ? '#D9FF00' : 'rgba(255,255,255,0.18)';
                         drawRoundedRect(ctx, 14 + c * 22, 14, 18, 6, 3);
                         ctx.fill();
                     }
-                } else {
-                    if (gameState.mode === 'fcm') {
-                        const goalW = Math.min(cw * 0.8, 540);
-                        const goalL = (cw - goalW) / 2;
-                        const goalT = ch * 0.15;
-                        const goalH = ch * 0.6;
-                        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-                        ctx.lineWidth = 4;
-                        ctx.strokeRect(goalL, goalT, goalW, goalH);
+                } else if (gameState.mode === 'fcm') {
+                    const goalW = Math.min(cw * 0.78, 500);
+                    const goalL = (cw - goalW) / 2;
+                    const goalT = ch * 0.12;
+                    const goalH = ch * 0.48;
 
-                        /* Subtle goal net lines */
-                        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-                        ctx.lineWidth = 1;
-                        for (let gx = goalL + 36; gx < goalL + goalW; gx += 36) {
-                            ctx.beginPath(); ctx.moveTo(gx, goalT); ctx.lineTo(gx, goalT + goalH); ctx.stroke();
-                        }
+                    if (gameState.netRipple > 0) gameState.netRipple = Math.max(0, gameState.netRipple - rawDt * 4);
+                    const rip = Math.sin(ts * 0.04) * gameState.netRipple * 5;
 
-                        /* Agile Goalkeeper */
-                        const gkSpeed = 0.62 + (gameState.combo - 1) * 0.08 + (gameState.overdrive ? 0.25 : 0);
-                        gameState.keeperX += gameState.keeperDir * simDt * gkSpeed;
-                        if (gameState.keeperX > 0.86) { gameState.keeperX = 0.86; gameState.keeperDir = -1; }
-                        if (gameState.keeperX < 0.14) { gameState.keeperX = 0.14; gameState.keeperDir = 1; }
-                        const kx = goalL + gameState.keeperX * goalW;
-                        const ky = goalT + goalH * 0.64;
-                        ctx.fillStyle = 'rgba(255, 42, 75, 0.88)';
-                        drawRoundedRect(ctx, kx - 25, ky - 28, 50, 56, 10);
-                        ctx.fill();
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.font = 'bold 10px monospace';
-                        ctx.textAlign = 'center';
-                        ctx.fillText('GK', kx, ky + 3);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+                    ctx.fillRect(goalL, goalT, goalW, goalH);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.lineWidth = 1;
+                    for (let gx = goalL + 28; gx < goalL + goalW; gx += 28) {
+                        ctx.beginPath(); ctx.moveTo(gx, goalT); ctx.lineTo(gx + rip, goalT + goalH); ctx.stroke();
+                    }
+                    for (let gy = goalT + 26; gy < goalT + goalH; gy += 26) {
+                        ctx.beginPath(); ctx.moveTo(goalL, gy); ctx.lineTo(goalL + goalW, gy + rip * 0.4); ctx.stroke();
                     }
 
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(goalL, goalT + goalH);
+                    ctx.lineTo(goalL, goalT);
+                    ctx.lineTo(goalL + goalW, goalT);
+                    ctx.lineTo(goalL + goalW, goalT + goalH);
+                    ctx.stroke();
+
+                    const tbX = gameState.topBinsSide === 'left' ? goalL + 38 : goalL + goalW - 38;
+                    const tbY = goalT + 32;
+                    ctx.strokeStyle = '#FACC15';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(tbX, tbY, 24, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+                    ctx.beginPath(); ctx.arc(tbX, tbY, 22, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#FACC15';
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('TOP BINS', tbX, tbY + 3);
+
+                    const gkSpeed = 0.65 + (gameState.combo - 1) * 0.08 + (gameState.overdrive ? 0.25 : 0);
+                    gameState.keeperX += gameState.keeperDir * simDt * gkSpeed;
+                    if (gameState.keeperX > 0.85) { gameState.keeperX = 0.85; gameState.keeperDir = -1; }
+                    if (gameState.keeperX < 0.15) { gameState.keeperX = 0.15; gameState.keeperDir = 1; }
+                    const kx = goalL + gameState.keeperX * goalW;
+                    const ky = goalT + goalH * 0.68;
+
+                    ctx.strokeStyle = '#FF2A4B';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(kx - 28, ky - 8);
+                    ctx.lineTo(kx, ky - 4);
+                    ctx.lineTo(kx + 28, ky - 8);
+                    ctx.stroke();
+                    ctx.fillStyle = '#FF2A4B';
+                    drawRoundedRect(ctx, kx - 14, ky - 14, 28, 36, 7);
+                    ctx.fill();
+                    ctx.fillStyle = '#FDE68A';
+                    ctx.beginPath(); ctx.arc(kx, ky - 22, 8, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath(); ctx.arc(kx - 30, ky - 8, 6, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(kx + 30, ky - 8, 6, 0, Math.PI * 2); ctx.fill();
+
+                    gameState.powerPhase = (gameState.powerPhase + simDt * 1.45) % 2;
+                    const pVal = gameState.powerPhase <= 1 ? gameState.powerPhase : 2 - gameState.powerPhase;
+                    const barW = 140;
+                    const barL = cw * 0.5 - barW / 2;
+                    const barY = ch - 14;
+                    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+                    drawRoundedRect(ctx, barL, barY, barW, 7, 3);
+                    ctx.fill();
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+                    ctx.fillRect(barL + barW * 0.34, barY, barW * 0.32, 7);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(barL + pVal * barW - 2, barY - 2, 4, 11);
+
+                    if (gameState.ball.active) {
+                        const b = gameState.ball;
+                        b.prog = Math.min(1, b.prog + rawDt * b.speed);
+                        const t = b.prog;
+                        const curX = (1 - t) * (1 - t) * b.sx + 2 * (1 - t) * t * (b.sx + b.curve) + t * t * b.tx;
+                        const curY = (1 - t) * (1 - t) * b.sy + 2 * (1 - t) * t * Math.min(b.sy, b.ty) - Math.sin(t * Math.PI) * 24 + t * t * b.ty;
+                        drawFootball(curX, curY, 15 * (1 - t * 0.52));
+
+                        if (b.prog >= 1) {
+                            b.active = false;
+                            const blocked = Math.abs(b.tx - kx) < 34 && Math.abs(b.ty - ky) < 34;
+                            const inGoal = b.tx >= goalL && b.tx <= goalL + goalW && b.ty >= goalT && b.ty <= goalT + goalH;
+
+                            if (blocked) {
+                                resetCombo();
+                                addTrauma(0.4, 0.025);
+                                emitParticles(b.tx, b.ty, '#FF2A4B', 14, 220);
+                                emitRing(b.tx, b.ty, '#FF2A4B', 54);
+                                spawnSpark(b.tx, b.ty - 14, 'SAVED!', '#FF2A4B', true);
+                                SoundFX.playMiss();
+                            } else if (inGoal) {
+                                const isTopBins = Math.hypot(b.tx - tbX, b.ty - tbY) <= 32;
+                                const isCrit = isTopBins || b.isSweet;
+                                const base = isTopBins ? 70 : b.isSweet ? 40 : 25;
+                                const pts = base * gameState.combo * (gameState.overdrive ? 2 : 1);
+                                gameState.score += pts;
+                                gameState.hits++;
+                                if (isTopBins) {
+                                    gameState.crits++;
+                                    gameState.timeLeft = Math.min(ROUND_DURATION, gameState.timeLeft + 1.5);
+                                    gameState.topBinsSide = gameState.topBinsSide === 'left' ? 'right' : 'left';
+                                } else if (b.isSweet) {
+                                    gameState.crits++;
+                                }
+                                gameState.netRipple = 1;
+                                bumpCombo(1);
+                                const fxCol = isTopBins ? '#FACC15' : '#10B981';
+                                addTrauma(isTopBins ? 0.42 : 0.2, isTopBins ? 0.028 : 0);
+                                emitParticles(b.tx, b.ty, fxCol, isTopBins ? 20 : 12, 240);
+                                emitRing(b.tx, b.ty, fxCol, isTopBins ? 66 : 48);
+                                spawnSpark(b.tx, b.ty - 10, (isTopBins ? '+1.5S TOP BINS +' : 'GOAL +') + pts, fxCol, isTopBins);
+                                SoundFX.playHit(gameState.combo, isCrit);
+                            } else {
+                                resetCombo();
+                                spawnSpark(b.tx, b.ty, 'WIDE!', '#9299AA');
+                                SoundFX.playMiss();
+                            }
+                            hudScore.textContent = gameState.score;
+                        }
+                    } else {
+                        drawFootball(cw * 0.5, ch - 34, 15);
+                    }
+                } else {
                     gameState.spawnCd -= simDt;
                     const maxSimultaneous = gameState.overdrive ? 4 : 3;
                     if (gameState.spawnCd <= 0 && gameState.targets.length < maxSimultaneous) {
                         spawnTarget();
-                        gameState.spawnCd = gameState.mode === 'codm' ? (gameState.overdrive ? 0.28 : 0.39) : (gameState.overdrive ? 0.36 : 0.48);
+                        gameState.spawnCd = gameState.mode === 'codm' ? (gameState.overdrive ? 0.3 : 0.42) : (gameState.overdrive ? 0.38 : 0.5);
                     }
 
                     for (let i = gameState.targets.length - 1; i >= 0; i--) {
                         const t = gameState.targets[i];
                         t.life -= simDt;
                         if (t.life <= 0) {
-                            if (!t.decoy) resetCombo();
+                            if (!t.decoy) {
+                                resetCombo();
+                                if (gameState.mode === 'bgmi') gameState.zoneShrink = Math.min(1, gameState.zoneShrink + 0.12);
+                            }
                             gameState.targets.splice(i, 1);
                             continue;
                         }
-                        const ratio = t.life / t.maxLife;
-                        const isHotWindow = gameState.mode === 'bgmi' && t.kind === 'std' && ratio >= 0.18 && ratio <= 0.38;
-                        const ringColor = t.decoy ? '#FF2A4B' : (t.kind === 'airdrop' || t.kind === 'topbins' || isHotWindow) ? '#FACC15' : (t.kind === 'armor' && t.hp === 2) ? '#38BDF8' : g.accent;
 
-                        /* Outer shrinking timing ring */
-                        ctx.strokeStyle = ringColor;
-                        ctx.lineWidth = isHotWindow ? 3.5 : 2.2;
-                        ctx.beginPath();
-                        ctx.arc(t.x, t.y, t.r + ratio * 17, 0, Math.PI * 2);
-                        ctx.stroke();
+                        if (gameState.mode === 'bgmi') {
+                            if (t.kind === 'crate') {
+                                t.alt = Math.max(0, t.life / t.maxLife);
+                                const lift = t.alt * 28;
+                                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                                ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, 18 - t.alt * 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+                                if (t.alt <= 0.35) {
+                                    ctx.strokeStyle = '#FACC15';
+                                    ctx.lineWidth = 2.5;
+                                    ctx.beginPath(); ctx.arc(t.x, t.y, 26, 0, Math.PI * 2); ctx.stroke();
+                                }
+                                if (t.alt > 0.08) {
+                                    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath();
+                                    ctx.moveTo(t.x - 16, t.y - lift - 22); ctx.lineTo(t.x - 8, t.y - lift - 6);
+                                    ctx.moveTo(t.x + 16, t.y - lift - 22); ctx.lineTo(t.x + 8, t.y - lift - 6);
+                                    ctx.stroke();
+                                    ctx.fillStyle = '#FFFFFF';
+                                    ctx.beginPath(); ctx.arc(t.x, t.y - lift - 22, 16, Math.PI, 0); ctx.fill();
+                                }
+                                ctx.fillStyle = '#DC2626';
+                                drawRoundedRect(ctx, t.x - 11, t.y - lift - 8, 22, 18, 3);
+                                ctx.fill();
+                                ctx.fillStyle = '#2563EB';
+                                ctx.fillRect(t.x - 11, t.y - lift - 2, 22, 6);
+                            } else {
+                                t.x += t.vx * simDt;
+                                t.y += t.vy * simDt;
+                                if (t.x < 36 || t.x > cw - 36) t.vx *= -1;
+                                if (t.y < 36 || t.y > ch - 36) t.vy *= -1;
+                                ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
+                                ctx.beginPath(); ctx.arc(t.x, t.y, 20, 0, Math.PI * 2); ctx.fill();
+                                ctx.fillStyle = '#F97316';
+                                ctx.beginPath();
+                                ctx.moveTo(t.x, t.y - 13); ctx.lineTo(t.x + 12, t.y);
+                                ctx.lineTo(t.x, t.y + 13); ctx.lineTo(t.x - 12, t.y);
+                                ctx.closePath(); ctx.fill();
+                                ctx.fillStyle = '#FFFFFF';
+                                ctx.beginPath(); ctx.arc(t.x, t.y, 3.5, 0, Math.PI * 2); ctx.fill();
+                            }
+                        } else {
+                            t.rise = Math.min(1, t.rise + simDt * 8);
+                            t.x += t.vx * simDt;
+                            if (t.x < 48 || t.x > cw - 48) t.vx *= -1;
+                            const oy = t.y + (1 - t.rise) * 28;
+                            const col = t.decoy ? '#F8FAFC' : '#FF2A4B';
 
-                        /* Target body */
-                        ctx.fillStyle = t.decoy ? 'rgba(255, 42, 75, 0.32)' : 'rgba(' + g.rgb + ', 0.22)';
-                        ctx.beginPath();
-                        ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-                        ctx.fill();
+                            ctx.fillStyle = t.decoy ? 'rgba(248, 250, 252, 0.26)' : 'rgba(255, 42, 75, 0.28)';
+                            ctx.strokeStyle = col;
+                            ctx.lineWidth = 2;
+                            drawRoundedRect(ctx, t.x - 15, oy - 6, 30, 32, 6);
+                            ctx.fill(); ctx.stroke();
 
-                        if (t.kind === 'armor') {
-                            ctx.strokeStyle = t.hp === 2 ? '#38BDF8' : '#D9FF00';
-                            ctx.lineWidth = 3;
-                            ctx.beginPath();
-                            ctx.arc(t.x, t.y, t.r - 4, 0, Math.PI * 2);
-                            ctx.stroke();
-                        }
+                            ctx.fillStyle = t.decoy ? '#F8FAFC' : '#D9FF00';
+                            ctx.beginPath(); ctx.arc(t.x, oy - 16, 10, 0, Math.PI * 2); ctx.fill();
 
-                        ctx.fillStyle = ringColor;
-                        ctx.beginPath();
-                        ctx.arc(t.x, t.y, t.kind === 'airdrop' ? 9 : 7, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        if (t.decoy) {
-                            ctx.fillStyle = '#FFFFFF';
-                            ctx.font = 'bold 11px monospace';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('X', t.x, t.y + 4);
-                        } else if (t.kind === 'airdrop') {
-                            ctx.fillStyle = '#07070A';
-                            ctx.font = 'bold 9px monospace';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('+1S', t.x, t.y + 3);
+                            if (t.kind === 'shield' && t.hp === 2) {
+                                ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+                                ctx.strokeStyle = '#38BDF8';
+                                ctx.lineWidth = 2.5;
+                                drawRoundedRect(ctx, t.x - 18, oy - 22, 36, 46, 5);
+                                ctx.fill(); ctx.stroke();
+                            } else if (t.decoy) {
+                                ctx.fillStyle = '#FF2A4B';
+                                ctx.font = 'bold 11px monospace';
+                                ctx.textAlign = 'center';
+                                ctx.fillText('FLASH!', t.x, oy + 14);
+                            }
                         }
                     }
 
-                    /* Reactive tactical crosshair reticle */
                     if (gameState.aimX > 0 && gameState.aimY > 0) {
-                        const rad = 11 + gameState.reticleFlare * 10;
-                        ctx.strokeStyle = 'rgba(' + g.rgb + ', 0.65)';
-                        ctx.lineWidth = 1.4;
-                        ctx.beginPath();
-                        ctx.arc(gameState.aimX, gameState.aimY, rad, 0, Math.PI * 2);
-                        ctx.stroke();
+                        if (gameState.mode === 'bgmi') {
+                            const sr = 22 + gameState.reticleFlare * 10;
+                            ctx.strokeStyle = 'rgba(217, 255, 0, 0.72)';
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath(); ctx.arc(gameState.aimX, gameState.aimY, sr, 0, Math.PI * 2); ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(gameState.aimX - sr - 6, gameState.aimY); ctx.lineTo(gameState.aimX + sr + 6, gameState.aimY);
+                            ctx.moveTo(gameState.aimX, gameState.aimY - sr - 6); ctx.lineTo(gameState.aimX, gameState.aimY + sr + 6);
+                            ctx.stroke();
+                        } else {
+                            ctx.strokeStyle = 'rgba(255, 42, 75, 0.42)';
+                            ctx.lineWidth = 1.8;
+                            ctx.beginPath(); ctx.moveTo(cw * 0.5, ch); ctx.lineTo(gameState.aimX, gameState.aimY); ctx.stroke();
+                            ctx.fillStyle = '#FF2A4B';
+                            ctx.beginPath(); ctx.arc(gameState.aimX, gameState.aimY, 4 + gameState.reticleFlare * 4, 0, Math.PI * 2); ctx.fill();
+                        }
                     }
                 }
 
@@ -3212,30 +3463,49 @@
                     return;
                 }
 
-                gameState.shots++;
-
                 if (gameState.mode === 'fcm') {
-                    emitTracer(cw * 0.5, ch - 12, x, y, GAMES.fcm.accent);
-                    const goalW = Math.min(cw * 0.8, 540);
-                    const goalL = (cw - goalW) / 2;
-                    const kx = goalL + gameState.keeperX * goalW;
-                    const ky = ch * 0.15 + ch * 0.6 * 0.64;
-                    if (Math.abs(x - kx) < 28 && Math.abs(y - ky) < 32) {
-                        resetCombo();
-                        addTrauma(0.35, 0.02);
-                        emitParticles(x, y, '#FF2A4B', 10, 180);
-                        spawnSpark(x, y, 'SAVED!', '#FF2A4B');
-                        SoundFX.playMiss();
-                        return;
-                    }
+                    if (gameState.ball.active) return;
+                    gameState.shots++;
+                    const pVal = gameState.powerPhase <= 1 ? gameState.powerPhase : 2 - gameState.powerPhase;
+                    const isSweet = pVal >= 0.34 && pVal <= 0.66;
+                    gameState.ball = {
+                        active: true,
+                        sx: cw * 0.5,
+                        sy: ch - 34,
+                        tx: x,
+                        ty: y,
+                        prog: 0,
+                        speed: isSweet ? 6.4 : 4.2,
+                        isSweet: isSweet,
+                        curve: (x - cw * 0.5) * 0.25
+                    };
+                    emitTracer(cw * 0.5, ch - 34, x, y, isSweet ? '#FACC15' : '#10B981');
+                    SoundFX.playShift();
+                    return;
                 }
 
+                gameState.shots++;
                 let hitIndex = -1;
+                let hitHead = false;
                 for (let i = gameState.targets.length - 1; i >= 0; i--) {
                     const t = gameState.targets[i];
-                    if (Math.hypot(x - t.x, y - t.y) <= t.r + 12) {
-                        hitIndex = i;
-                        break;
+                    if (gameState.mode === 'codm') {
+                        const oy = t.y + (1 - t.rise) * 28;
+                        if (Math.hypot(x - t.x, y - (oy - 16)) <= 16) {
+                            hitIndex = i;
+                            hitHead = true;
+                            break;
+                        }
+                        if (Math.abs(x - t.x) <= 24 && y >= oy - 12 && y <= oy + 32) {
+                            hitIndex = i;
+                            break;
+                        }
+                    } else {
+                        const lift = t.kind === 'crate' ? t.alt * 28 : 0;
+                        if (Math.hypot(x - t.x, y - (t.y - lift)) <= t.r + 14) {
+                            hitIndex = i;
+                            break;
+                        }
                     }
                 }
 
@@ -3246,36 +3516,35 @@
                         resetCombo();
                         gameState.score = Math.max(0, gameState.score - 35);
                         gameState.flashColor = '#FFFFFF';
-                        gameState.flashAlpha = 0.24;
+                        gameState.flashAlpha = 0.26;
                         addTrauma(0.6, 0.032);
                         emitParticles(t.x, t.y, '#FF2A4B', 14, 240);
                         spawnSpark(t.x, t.y, '-35 FLASH!', '#FF2A4B', true);
                         SoundFX.playMiss();
-                    } else if (t.kind === 'armor' && t.hp > 1) {
+                    } else if (t.kind === 'shield' && t.hp > 1) {
                         t.hp--;
-                        t.life = Math.min(t.maxLife, t.life + 0.45);
+                        t.life = Math.min(t.maxLife, t.life + 0.5);
                         const crackPts = 15 * gameState.combo;
                         gameState.score += crackPts;
                         gameState.hits++;
-                        addTrauma(0.25, 0.018);
-                        emitParticles(t.x, t.y, '#38BDF8', 10, 200);
-                        emitRing(t.x, t.y, '#38BDF8', 46);
-                        spawnSpark(t.x, t.y, 'ARMOR +' + crackPts, '#38BDF8');
+                        addTrauma(0.28, 0.02);
+                        emitParticles(t.x, t.y, '#38BDF8', 12, 220);
+                        emitRing(t.x, t.y, '#38BDF8', 50);
+                        spawnSpark(t.x, t.y - 20, 'SHIELD CRACK +' + crackPts, '#38BDF8');
                         SoundFX.playCrack();
                     } else {
                         gameState.targets.splice(hitIndex, 1);
-                        const dist = Math.hypot(x - t.x, y - t.y);
-                        const ratio = t.life / t.maxLife;
-                        const isCrit = (dist <= 11) || (gameState.mode === 'bgmi' && ratio >= 0.18 && ratio <= 0.38) || t.kind === 'topbins' || t.kind === 'airdrop';
-                        const base = t.kind === 'airdrop' ? 70 : t.kind === 'armor' ? 50 : isCrit ? 35 : 18;
-                        const odMult = gameState.overdrive ? 2 : 1;
-                        const pts = base * gameState.combo * odMult;
+                        const isHotDrop = t.kind === 'crate' && t.alt <= 0.35;
+                        const isCrit = hitHead || isHotDrop;
+                        const base = t.kind === 'crate' ? (isHotDrop ? 65 : 35) : t.kind === 'shield' ? 50 : hitHead ? 40 : 20;
+                        const pts = base * gameState.combo * (gameState.overdrive ? 2 : 1);
 
                         gameState.score += pts;
                         gameState.hits++;
                         if (isCrit) gameState.crits++;
-                        if (t.kind === 'airdrop') {
+                        if (t.kind === 'crate') {
                             gameState.timeLeft = Math.min(ROUND_DURATION, gameState.timeLeft + 1.0);
+                            gameState.zoneShrink = Math.max(0, gameState.zoneShrink - 0.15);
                         }
                         bumpCombo(1);
 
@@ -3283,8 +3552,8 @@
                         addTrauma(isCrit ? 0.38 : 0.16, isCrit ? 0.026 : 0);
                         emitParticles(t.x, t.y, fxColor, isCrit ? 18 : 10, isCrit ? 260 : 180);
                         emitRing(t.x, t.y, fxColor, isCrit ? 64 : 46);
-                        const tag = t.kind === 'airdrop' ? '+1.0S DROP +' + pts : t.kind === 'topbins' ? 'TOP BINS +' + pts : isCrit ? 'CRIT +' + pts : '+' + pts;
-                        spawnSpark(t.x, t.y, tag, fxColor, isCrit);
+                        const tag = t.kind === 'crate' ? (isHotDrop ? '+1.0S HOT DROP +' : '+1.0S CRATE +') + pts : hitHead ? 'HEADSHOT +' + pts : '+' + pts;
+                        spawnSpark(t.x, t.y - 12, tag, fxColor, isCrit);
                         SoundFX.playHit(gameState.combo, isCrit);
                     }
                 } else {
