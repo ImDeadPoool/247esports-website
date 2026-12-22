@@ -976,7 +976,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             text-align: center;
             padding: 16px 22px;
             gap: 7px;
@@ -990,12 +990,17 @@
         }
 
         .overlay-kicker {
+            margin-top: auto;
             font-family: var(--font-mono);
             font-size: 0.72rem;
             font-weight: 700;
             color: var(--active);
             text-transform: uppercase;
             letter-spacing: 0.08em;
+        }
+
+        #startTrialBtn {
+            margin-bottom: auto;
         }
 
         .canvas-overlay h3 {
@@ -1603,14 +1608,55 @@
             .deck-highlights { grid-template-columns: 1fr; gap: 8px; }
             .highlight-pill { padding: 11px 12px; }
 
-            .arcade-console { padding: 16px; border-radius: 18px; }
-            .canvas-stage-wrap { height: 320px; }
-            .canvas-overlay { padding: 14px 16px; gap: 8px; overflow-y: auto; }
-            .lb-alias-input { width: 150px; padding: 8px 10px; font-size: 0.74rem; }
+            .arcade-console { padding: 14px; border-radius: 18px; }
+            .arcade-topbar { gap: 8px; margin-bottom: 8px; }
+            .arcade-mode-tabs {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+                width: 100%;
+            }
+            .arcade-mode-btn {
+                padding: 7px 6px;
+                font-size: 0.64rem;
+                text-align: center;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .hud-readout {
+                width: 100%;
+                gap: 5px;
+                justify-content: space-between;
+            }
+            .hud-metric,
+            .sfx-toggle {
+                flex: 1 1 calc(31% - 4px);
+                text-align: center;
+                justify-content: center;
+                padding: 5px 6px;
+                font-size: 0.62rem;
+            }
+            .canvas-stage-wrap { height: 355px; }
+            .canvas-overlay { padding: 12px 14px; gap: 5px; }
+            .canvas-overlay h3 { font-size: 1.55rem; }
+            .canvas-overlay p { font-size: 0.76rem; line-height: 1.32; max-width: 100%; }
+            .overlay-stats-row { gap: 5px; margin: 1px 0 2px; }
+            .ov-stat-pill { padding: 3px 7px; font-size: 0.6rem; }
+            .lb-submit-row.visible {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                width: 100%;
+                max-width: 310px;
+                gap: 6px;
+            }
+            .lb-alias-input { width: 100%; min-width: 0; padding: 7px 10px; font-size: 0.74rem; }
+            .arcade-console .lb-submit-btn { width: auto; padding: 7px 12px; font-size: 0.76rem; white-space: nowrap; }
+            .lb-submit-msg { font-size: 0.66rem; line-height: 1.25; max-width: 310px; }
+            #startTrialBtn { width: auto; min-width: 185px; padding: 9px 18px; font-size: 0.88rem; }
+            .lb-title { font-size: 0.66rem; }
             .lb-list { grid-template-columns: 1fr; gap: 6px; }
             .lb-row { padding: 7px 11px; }
-            .hud-readout { gap: 6px; }
-            .hud-metric { padding: 5px 9px; font-size: 0.66rem; }
 
             .portal-copy { padding: 22px 18px; }
             .portal-copy h2 { font-size: 1.95rem; }
@@ -1636,7 +1682,7 @@
         @media (max-width: 420px) {
             .hero-actions { grid-template-columns: 1fr; }
             .freq-btn { font-size: 0.72rem; }
-            .canvas-stage-wrap { height: 290px; }
+            .canvas-stage-wrap { height: 335px; }
         }
     </style>
 </head>
@@ -2232,9 +2278,17 @@
                 updateCallout();
             }
 
+            const GAME_SCORE_CAPS = { bgmi: 20000, codm: 20000, fcm: 25000, gta5: 25000 };
+
             function getBestScore(key) {
                 try {
-                    return Number(localStorage.getItem('247_best_' + key) || 0);
+                    const val = Number(localStorage.getItem('247_best_' + key) || 0);
+                    const cap = GAME_SCORE_CAPS[key] || 20000;
+                    if (val > cap) {
+                        localStorage.removeItem('247_best_' + key);
+                        return 0;
+                    }
+                    return val;
                 } catch (e) {
                     return 0;
                 }
@@ -2493,22 +2547,22 @@
                 bgmi: {
                     kicker: 'BGMI // ERANGEL HOT-DROP ZONE',
                     title: 'Catch Airdrops & Squad Blips',
-                    desc: 'Track the shrinking Blue Zone with your 4× scope. Tap parachuting Airdrop crates right on touchdown for 2× Hot Drop (+1.0s), and intercept moving squad blips.'
+                    desc: 'Intercept fast-juking targets and timed Airdrops (+0.5s, max 3×) while speed and spawn pressure ramp exponentially—avoid Stun decoys.'
                 },
                 codm: {
                     kicker: 'COD MOBILE // KILLHOUSE BREACH',
-                    title: 'Aim For Headshots Behind Cover',
-                    desc: 'Pop-up tactical silhouettes peek from steel cover with your red laser sight. Tap upper heads for 2× Crits, break cyan Riot Shields twice, and skip Flash decoys.'
+                    title: 'Snap Headshots Under Pressure',
+                    desc: 'Targets peek faster every second with tighter headshots, fast Riot Shields, and increasing Flash decoys. Keep combos alive under fire.'
                 },
                 fcm: {
                     kicker: 'FC MOBILE // PENALTY SHOOTOUT',
-                    title: 'Curve Strikes Past The Keeper',
-                    desc: 'Tap anywhere in the goalmouth to fire a live curving ball! Time the sweeping Power Gauge in the gold zone and curl shots into the Top-Bins corner (+1.5s).'
+                    title: 'Beat The Diving Keeper',
+                    desc: 'Fire timed shots into corners past a tall keeper roaming unpredictably across the goalmouth. Sweet-spot timing and Top-Bins (+0.5s, max 3×) count.'
                 },
                 gta5: {
                     kicker: 'GTA 5 // LOS SANTOS MIDNIGHT RUN',
-                    title: 'Dodging LSPD, Chaining Nitro',
-                    desc: 'Steer across Los Santos freeway (A/D, Arrows, swipe, or pads). Grab 3 Gold $ Nitro packs for 2× Surge and skim past flashing LSPD cruisers for Near-Miss bonuses.'
+                    title: 'High-Speed Highway Pursuit',
+                    desc: 'Swerve through exponentially faster highway traffic, 2-lane LSPD roadblocks, and swerving interceptors while grabbing Nitro $ packs.'
                 }
             };
 
@@ -2716,7 +2770,9 @@
             resizeGameCanvas();
 
             const ROUND_DURATION = 20.0;
-            const COMBO_DECAY_WINDOW = 2.6;
+            const COMBO_DECAY_WINDOW = 2.35;
+            const MAX_COMBO = 5;
+            const MAX_TIME_BONUSES = 3;
 
             const gameState = {
                 running: false,
@@ -2733,6 +2789,8 @@
                 shots: 0,
                 nearMisses: 0,
                 timeLeft: ROUND_DURATION,
+                totalElapsed: 0,
+                bonusUsed: 0,
                 lastTs: 0,
                 overdrive: false,
                 hitstop: 0,
@@ -2748,6 +2806,10 @@
                 zoneShrink: 0,
                 /* FC Mobile */
                 keeperX: 0.5,
+                keeperY: 0.48,
+                keeperTx: 0.5,
+                keeperTy: 0.45,
+                keeperSwitchCd: 0.25,
                 keeperDir: 1,
                 topBinsSide: 'right',
                 powerPhase: 0,
@@ -2763,6 +2825,11 @@
                 laneItems: [],
                 swipeStartX: null
             };
+
+            function getExpDifficulty() {
+                const prog = Math.min(1.4, gameState.totalElapsed / ROUND_DURATION);
+                return Math.pow(1.0 + prog * 1.15, 1.9);
+            }
 
             function drawRoundedRect(c, x, y, w, h, r) {
                 const rad = Math.min(r, w / 2, h / 2);
@@ -2786,14 +2853,15 @@
 
             function bumpCombo(step) {
                 const prevOd = gameState.overdrive;
-                gameState.combo = Math.min(8, gameState.combo + (step || 1));
+                const expScale = getExpDifficulty();
+                gameState.combo = Math.min(MAX_COMBO, gameState.combo + (step || 1));
                 gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
-                gameState.comboTimer = COMBO_DECAY_WINDOW;
-                if (gameState.combo >= 5 && !prevOd) {
+                gameState.comboTimer = Math.max(1.15, COMBO_DECAY_WINDOW - (expScale - 1) * 0.25);
+                if (gameState.combo >= 4 && !prevOd) {
                     gameState.overdrive = true;
                     arcadeConsole.classList.add('overdrive');
                     SoundFX.playOverdrive();
-                    spawnSpark(cw * 0.5, ch * 0.24, 'OVERDRIVE 2×!', GAMES[gameState.mode].accent, true);
+                    spawnSpark(cw * 0.5, ch * 0.24, 'OVERDRIVE 1.5×!', GAMES[gameState.mode].accent, true);
                 }
                 hudCombo.textContent = 'x' + gameState.combo;
             }
@@ -2810,53 +2878,83 @@
             }
 
             function spawnTarget() {
-                const pad = 48;
-                const pace = Math.max(0.62, 1 - (ROUND_DURATION - gameState.timeLeft) * 0.015 - (gameState.combo - 1) * 0.03);
+                const pad = 44;
+                const expScale = getExpDifficulty();
+                const pace = Math.max(0.30, 1.0 / (0.85 + 0.35 * expScale));
 
                 if (gameState.mode === 'bgmi') {
-                    const isCrate = gameState.targets.filter(function (t) { return t.kind === 'crate'; }).length === 0 && (gameState.targets.length === 0 || Math.random() < 0.48);
+                    const isStun = expScale > 1.35 && Math.random() < Math.min(0.26, (expScale - 1.2) * 0.11);
+                    const isCrate = !isStun && gameState.targets.filter(function (t) { return t.kind === 'crate'; }).length === 0 && (gameState.targets.length === 0 || Math.random() < 0.42);
                     const x = pad + Math.random() * (cw - pad * 2);
                     const y = pad + 12 + Math.random() * (ch - pad * 2 - 12);
-                    if (isCrate) {
+                    if (isStun) {
                         gameState.targets.push({
-                            x: x, y: y, r: 24,
-                            life: 1.65 * pace, maxLife: 1.65 * pace,
+                            x: x, y: y, r: 17,
+                            life: 1.45 * pace, maxLife: 1.45 * pace,
+                            kind: 'stun', hp: 1, decoy: true,
+                            vx: (Math.random() - 0.5) * 90 * expScale,
+                            vy: (Math.random() - 0.5) * 90 * expScale,
+                            alt: 0, seed: Math.random() * 10
+                        });
+                    } else if (isCrate) {
+                        gameState.targets.push({
+                            x: x, y: y, r: 18,
+                            life: 1.24 * pace, maxLife: 1.24 * pace,
                             kind: 'crate', hp: 1, decoy: false,
-                            vx: 0, vy: 0, alt: 1.0
+                            vx: 0, vy: 0, alt: 1.0, seed: 0
                         });
                     } else {
                         const ang = Math.random() * Math.PI * 2;
-                        const spd = 55 + Math.random() * 65;
+                        const spd = (76 + Math.random() * 68) * (0.82 + 0.45 * expScale);
                         gameState.targets.push({
-                            x: x, y: y, r: 20,
-                            life: 1.75 * pace, maxLife: 1.75 * pace,
+                            x: x, y: y, r: 16,
+                            life: 1.34 * pace, maxLife: 1.34 * pace,
                             kind: 'squad', hp: 1, decoy: false,
-                            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, alt: 0
+                            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, alt: 0,
+                            seed: Math.random() * 12
                         });
                     }
                 } else if (gameState.mode === 'codm') {
                     const rowY = Math.random() < 0.5 ? ch * 0.43 : ch * 0.69;
-                    const x = 60 + Math.random() * (cw - 120);
+                    const x = 56 + Math.random() * (cw - 112);
                     const roll = Math.random();
-                    const isDecoy = roll < 0.22 && gameState.targets.length > 0;
-                    const isShield = !isDecoy && roll > 0.74;
+                    const decoyProb = Math.min(0.34, 0.16 + (expScale - 1) * 0.06);
+                    const isDecoy = roll < decoyProb && gameState.targets.length > 0;
+                    const isShield = !isDecoy && roll > 0.72;
+                    const spd = (44 + Math.random() * 48) * (0.85 + 0.48 * expScale) * (isShield ? 1.2 : 1);
                     gameState.targets.push({
-                        x: x, y: rowY, r: 28,
-                        life: (isShield ? 1.7 : 1.25) * pace,
-                        maxLife: (isShield ? 1.7 : 1.25) * pace,
+                        x: x, y: rowY, r: 24,
+                        life: (isShield ? 1.45 : 1.08) * pace,
+                        maxLife: (isShield ? 1.45 : 1.08) * pace,
                         kind: isShield ? 'shield' : 'pop',
                         hp: isShield ? 2 : 1,
                         decoy: isDecoy,
-                        vx: (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 34),
+                        vx: (Math.random() < 0.5 ? -1 : 1) * spd,
                         rise: 0
                     });
                 }
             }
 
             function spawnLaneItem() {
+                const expScale = getExpDifficulty();
                 const lane = Math.floor(Math.random() * 3);
-                const isCone = Math.random() < 0.58;
-                gameState.laneItems.push({ lane: lane, y: -24, isCone: isCone, nearMissed: false });
+                const copProb = Math.min(0.74, 0.58 + (expScale - 1) * 0.05);
+                const isCone = Math.random() < copProb;
+                const swerveDir = (isCone && expScale > 2.0 && Math.random() < 0.35)
+                    ? (lane === 0 ? 1 : lane === 2 ? -1 : (Math.random() < 0.5 ? -1 : 1))
+                    : 0;
+                gameState.laneItems.push({ lane: lane, y: -24, isCone: isCone, nearMissed: false, swerveDir: swerveDir, swerved: false });
+
+                /* Escalating double-lane LSPD roadblocks (always leaves at least 1 clear lane) */
+                if (isCone && expScale > 1.45 && Math.random() < Math.min(0.48, (expScale - 1.35) * 0.22)) {
+                    const others = [0, 1, 2].filter(function (l) { return l !== lane; });
+                    const secondLane = others[Math.floor(Math.random() * others.length)];
+                    gameState.laneItems.push({ lane: secondLane, y: -24, isCone: true, nearMissed: false, swerveDir: 0, swerved: false });
+                } else if (!isCone && Math.random() < 0.45) {
+                    const others = [0, 1, 2].filter(function (l) { return l !== lane; });
+                    const copLane = others[Math.floor(Math.random() * others.length)];
+                    gameState.laneItems.push({ lane: copLane, y: -28, isCone: true, nearMissed: false, swerveDir: 0, swerved: false });
+                }
             }
 
             function syncMiniGameMode(key, stopRunning) {
@@ -2909,6 +3007,8 @@
                 gameState.shots = 0;
                 gameState.nearMisses = 0;
                 gameState.timeLeft = ROUND_DURATION;
+                gameState.totalElapsed = 0;
+                gameState.bonusUsed = 0;
                 gameState.overdrive = false;
                 gameState.hitstop = 0;
                 gameState.shakeTrauma = 0;
@@ -2918,6 +3018,11 @@
                 gameState.zoneShrink = 0;
                 gameState.ball.active = false;
                 gameState.netRipple = 0;
+                gameState.keeperX = 0.5;
+                gameState.keeperY = 0.48;
+                gameState.keeperTx = 0.5;
+                gameState.keeperTy = 0.45;
+                gameState.keeperSwitchCd = 0.2;
                 gameState.topBinsSide = Math.random() < 0.5 ? 'left' : 'right';
                 gameState.carLane = 1;
                 gameState.carVisualLane = 1;
@@ -3206,7 +3311,9 @@
                 if (gameState.hitstop > 0) gameState.hitstop = Math.max(0, gameState.hitstop - rawDt);
 
                 gameState.timeLeft = Math.max(0, gameState.timeLeft - simDt);
+                gameState.totalElapsed += simDt;
                 hudTime.textContent = gameState.timeLeft.toFixed(1) + 's';
+                const expScale = getExpDifficulty();
 
                 if (gameState.timeLeft <= 0) {
                     finishTrial();
@@ -3218,16 +3325,17 @@
                     gameState.overdrive = true;
                     arcadeConsole.classList.add('overdrive');
                     SoundFX.playOverdrive();
-                    spawnSpark(cw * 0.5, ch * 0.24, 'FINAL SURGE 2×!', GAMES[gameState.mode].accent, true);
+                    spawnSpark(cw * 0.5, ch * 0.24, 'FINAL SURGE 1.5×!', GAMES[gameState.mode].accent, true);
                 }
 
                 /* Combo decay meter */
+                const decayWindow = Math.max(1.15, COMBO_DECAY_WINDOW - (expScale - 1) * 0.25);
                 if (gameState.combo > 1) {
                     gameState.comboTimer -= simDt;
                     if (gameState.comboTimer <= 0) {
                         resetCombo();
                     } else {
-                        comboMeterFill.style.width = ((gameState.comboTimer / COMBO_DECAY_WINDOW) * 100) + '%';
+                        comboMeterFill.style.width = Math.min(100, (gameState.comboTimer / decayWindow) * 100) + '%';
                     }
                 } else {
                     comboMeterFill.style.width = '0%';
@@ -3256,7 +3364,7 @@
                     const laneW = roadW / 3;
                     if (gameState.nitroSurge > 0) gameState.nitroSurge = Math.max(0, gameState.nitroSurge - simDt);
 
-                    const speedMult = (1 + (ROUND_DURATION - gameState.timeLeft) * 0.025) * (gameState.nitroSurge > 0 ? 1.35 : 1);
+                    const speedMult = (0.9 + 0.38 * expScale) * (gameState.nitroSurge > 0 ? 1.25 : 1);
                     ctx.fillStyle = 'rgba(18, 16, 28, 0.92)';
                     ctx.fillRect(roadL, skyH, roadW, ch - skyH);
                     ctx.strokeStyle = gameState.nitroSurge > 0 ? '#D9FF00' : '#A855F7';
@@ -3285,7 +3393,7 @@
                     gameState.spawnCd -= simDt;
                     if (gameState.spawnCd <= 0) {
                         spawnLaneItem();
-                        gameState.spawnCd = (gameState.overdrive ? 0.31 : 0.41) / (gameState.nitroSurge > 0 ? 1.15 : 1);
+                        gameState.spawnCd = Math.max(0.14, 0.42 / (0.75 + 0.35 * expScale));
                     }
 
                     const prevVis = gameState.carVisualLane;
@@ -3305,6 +3413,14 @@
                         const it = gameState.laneItems[i];
                         if (it.y < skyH) it.y = skyH;
                         it.y += simDt * 300 * speedMult;
+                        if (it.isCone && it.swerveDir && !it.swerved && it.y > skyH + (ch - skyH) * 0.34) {
+                            it.swerved = true;
+                            const nextLane = Math.max(0, Math.min(2, it.lane + it.swerveDir));
+                            const occupied = gameState.laneItems.some(function (other) {
+                                return other !== it && other.lane === nextLane && Math.abs(other.y - it.y) < 50;
+                            });
+                            if (!occupied) it.lane = nextLane;
+                        }
                         const ix = roadL + laneW * (it.lane + 0.5);
 
                         if (it.isCone) {
@@ -3317,6 +3433,12 @@
                             ctx.fillRect(ix - 9, it.y - 4, 8, 8);
                             ctx.fillStyle = sirenPhase === 0 ? '#38BDF8' : '#FF2A4B';
                             ctx.fillRect(ix + 1, it.y - 4, 8, 8);
+                            if (it.swerveDir && !it.swerved) {
+                                ctx.fillStyle = '#FACC15';
+                                ctx.font = 'bold 10px monospace';
+                                ctx.textAlign = 'center';
+                                ctx.fillText(it.swerveDir > 0 ? '▶' : '◀', ix + it.swerveDir * 28, it.y + 3);
+                            }
                         } else {
                             ctx.fillStyle = '#D9FF00';
                             ctx.beginPath();
@@ -3334,15 +3456,15 @@
                                 resetCombo();
                                 gameState.nitroCharge = 0;
                                 gameState.nitroSurge = 0;
-                                gameState.score = Math.max(0, gameState.score - 30);
+                                gameState.score = Math.max(0, gameState.score - 45);
                                 addTrauma(0.65, 0.032);
                                 emitParticles(ix, carY, '#FF2A4B', 16, 260);
                                 emitRing(ix, carY, '#FF2A4B', 64);
-                                spawnSpark(ix, carY - 22, '-30 BUSTED!', '#FF2A4B', true);
+                                spawnSpark(ix, carY - 22, '-45 BUSTED!', '#FF2A4B', true);
                                 SoundFX.playMiss();
                             } else {
-                                const mult = gameState.combo * (gameState.overdrive ? 2 : 1) * (gameState.nitroSurge > 0 ? 2 : 1);
-                                const pts = 20 * mult;
+                                const mult = gameState.combo * (gameState.overdrive ? 1.5 : 1) * (gameState.nitroSurge > 0 ? 1.5 : 1);
+                                const pts = Math.round(18 * mult);
                                 gameState.score += pts;
                                 gameState.hits++;
                                 gameState.nitroCharge++;
@@ -3352,9 +3474,9 @@
                                 spawnSpark(ix, carY - 22, '+$' + pts, '#D9FF00');
                                 if (gameState.nitroCharge >= 3) {
                                     gameState.nitroCharge = 0;
-                                    gameState.nitroSurge = 3.5;
+                                    gameState.nitroSurge = 3.0;
                                     SoundFX.playOverdrive();
-                                    spawnSpark(cw * 0.5, ch * 0.4, 'NITRO SURGE 2×!', '#D9FF00', true);
+                                    spawnSpark(cw * 0.5, ch * 0.4, 'NITRO SURGE!', '#D9FF00', true);
                                 } else {
                                     SoundFX.playHit(gameState.combo, false);
                                 }
@@ -3367,9 +3489,9 @@
                         if (it.isCone && !it.nearMissed && Math.abs(it.lane - gameState.carLane) === 1 && Math.abs(it.y - carY) < 16) {
                             it.nearMissed = true;
                             gameState.nearMisses++;
-                            const nmPts = 15 * gameState.combo;
+                            const nmPts = 14 * gameState.combo;
                             gameState.score += nmPts;
-                            gameState.comboTimer = Math.min(COMBO_DECAY_WINDOW, gameState.comboTimer + 0.6);
+                            gameState.comboTimer = Math.min(decayWindow, gameState.comboTimer + 0.45);
                             hudScore.textContent = gameState.score;
                             SoundFX.playNearMiss();
                             spawnSpark(carX, carY - 30, 'NEAR MISS +' + nmPts, '#38BDF8');
@@ -3402,10 +3524,10 @@
                         ctx.fill();
                     }
                 } else if (gameState.mode === 'fcm') {
-                    const goalW = Math.min(cw * 0.78, 500);
+                    const goalW = Math.min(cw * 0.72, 460);
                     const goalL = (cw - goalW) / 2;
-                    const goalT = ch * 0.12;
-                    const goalH = ch * 0.48;
+                    const goalT = ch * 0.10;
+                    const goalH = ch * 0.52;
 
                     if (gameState.netRipple > 0) gameState.netRipple = Math.max(0, gameState.netRipple - rawDt * 4);
                     const rip = Math.sin(ts * 0.04) * gameState.netRipple * 5;
@@ -3430,42 +3552,85 @@
                     ctx.lineTo(goalL + goalW, goalT + goalH);
                     ctx.stroke();
 
-                    const tbX = gameState.topBinsSide === 'left' ? goalL + 38 : goalL + goalW - 38;
-                    const tbY = goalT + 32;
+                    const tbX = gameState.topBinsSide === 'left'
+                        ? goalL + 32
+                        : gameState.topBinsSide === 'mid'
+                        ? goalL + goalW * 0.5
+                        : goalL + goalW - 32;
+                    const tbY = goalT + 26;
                     ctx.strokeStyle = '#FACC15';
-                    ctx.lineWidth = 2.5;
-                    ctx.beginPath(); ctx.arc(tbX, tbY, 24, 0, Math.PI * 2); ctx.stroke();
-                    ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
-                    ctx.beginPath(); ctx.arc(tbX, tbY, 22, 0, Math.PI * 2); ctx.fill();
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath(); ctx.arc(tbX, tbY, 17, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.2)';
+                    ctx.beginPath(); ctx.arc(tbX, tbY, 16, 0, Math.PI * 2); ctx.fill();
                     ctx.fillStyle = '#FACC15';
-                    ctx.font = 'bold 9px monospace';
+                    ctx.font = 'bold 8px monospace';
                     ctx.textAlign = 'center';
-                    ctx.fillText('TOP BINS', tbX, tbY + 3);
+                    ctx.fillText('BINS', tbX, tbY + 3);
 
-                    const gkSpeed = 0.65 + (gameState.combo - 1) * 0.08 + (gameState.overdrive ? 0.25 : 0);
-                    gameState.keeperX += gameState.keeperDir * simDt * gkSpeed;
-                    if (gameState.keeperX > 0.85) { gameState.keeperX = 0.85; gameState.keeperDir = -1; }
-                    if (gameState.keeperX < 0.15) { gameState.keeperX = 0.15; gameState.keeperDir = 1; }
+                    /* Unpredictable full-goal random AI goalkeeper + active shot-diving */
+                    if (gameState.ball.active) {
+                        const relX = Math.max(0.12, Math.min(0.88, (gameState.ball.tx - goalL) / goalW));
+                        const relY = Math.max(0.18, Math.min(0.76, (gameState.ball.ty - goalT) / goalH));
+                        const diveSpeed = 1.45 + 0.72 * expScale;
+                        gameState.keeperX += (relX - gameState.keeperX) * Math.min(1, simDt * diveSpeed * 3.2);
+                        gameState.keeperY += (relY - gameState.keeperY) * Math.min(1, simDt * diveSpeed * 3.2);
+                    } else {
+                        gameState.keeperSwitchCd -= simDt;
+                        if (gameState.keeperSwitchCd <= 0) {
+                            gameState.keeperSwitchCd = Math.max(0.14, (0.48 / (0.75 + 0.3 * expScale)) + Math.random() * 0.18);
+                            if (Math.random() < 0.44) {
+                                /* Guard random corners / upper 90s / active top-bins zone */
+                                gameState.keeperTx = Math.random() < 0.35
+                                    ? (gameState.topBinsSide === 'left' ? 0.16 : gameState.topBinsSide === 'mid' ? 0.5 : 0.84)
+                                    : (Math.random() < 0.5 ? 0.14 + Math.random() * 0.16 : 0.70 + Math.random() * 0.16);
+                                gameState.keeperTy = 0.20 + Math.random() * 0.24;
+                            } else {
+                                gameState.keeperTx = 0.12 + Math.random() * 0.76;
+                                gameState.keeperTy = 0.20 + Math.random() * 0.56;
+                            }
+                        }
+                        const roamSpeed = 1.85 + 0.95 * expScale;
+                        const dxk = gameState.keeperTx - gameState.keeperX;
+                        const dyk = gameState.keeperTy - gameState.keeperY;
+                        const distk = Math.hypot(dxk, dyk);
+                        if (distk > 0.01) {
+                            const step = Math.min(distk, simDt * roamSpeed);
+                            gameState.keeperX += (dxk / distk) * step;
+                            gameState.keeperY += (dyk / distk) * step;
+                        }
+                    }
+
                     const kx = goalL + gameState.keeperX * goalW;
-                    const ky = goalT + goalH * 0.68;
+                    const ky = goalT + gameState.keeperY * goalH;
+                    const diveTilt = Math.max(-0.42, Math.min(0.42, (gameState.keeperTx - gameState.keeperX) * 1.4));
 
+                    /* Tall athletic full-reach goalkeeper sprite */
+                    ctx.save();
+                    ctx.translate(kx, ky);
+                    ctx.rotate(diveTilt);
                     ctx.strokeStyle = '#FF2A4B';
                     ctx.lineWidth = 6;
                     ctx.beginPath();
-                    ctx.moveTo(kx - 28, ky - 8);
-                    ctx.lineTo(kx, ky - 4);
-                    ctx.lineTo(kx + 28, ky - 8);
+                    ctx.moveTo(-34, -22);
+                    ctx.lineTo(0, -10);
+                    ctx.lineTo(34, -22);
                     ctx.stroke();
+                    ctx.fillStyle = '#0F172A';
+                    ctx.fillRect(-11, 14, 9, 14);
+                    ctx.fillRect(2, 14, 9, 14);
                     ctx.fillStyle = '#FF2A4B';
-                    drawRoundedRect(ctx, kx - 14, ky - 14, 28, 36, 7);
+                    drawRoundedRect(ctx, -14, -18, 28, 36, 7);
                     ctx.fill();
                     ctx.fillStyle = '#FDE68A';
-                    ctx.beginPath(); ctx.arc(kx, ky - 22, 8, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(0, -27, 8, 0, Math.PI * 2); ctx.fill();
                     ctx.fillStyle = '#FFFFFF';
-                    ctx.beginPath(); ctx.arc(kx - 30, ky - 8, 6, 0, Math.PI * 2); ctx.fill();
-                    ctx.beginPath(); ctx.arc(kx + 30, ky - 8, 6, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(-35, -22, 6.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(35, -22, 6.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
 
-                    gameState.powerPhase = (gameState.powerPhase + simDt * 1.45) % 2;
+                    const barSpeed = 1.38 + 0.34 * expScale;
+                    gameState.powerPhase = (gameState.powerPhase + simDt * barSpeed) % 2;
                     const pVal = gameState.powerPhase <= 1 ? gameState.powerPhase : 2 - gameState.powerPhase;
                     const barW = 140;
                     const barL = cw * 0.5 - barW / 2;
@@ -3474,7 +3639,7 @@
                     drawRoundedRect(ctx, barL, barY, barW, 7, 3);
                     ctx.fill();
                     ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
-                    ctx.fillRect(barL + barW * 0.34, barY, barW * 0.32, 7);
+                    ctx.fillRect(barL + barW * 0.40, barY, barW * 0.20, 7);
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fillRect(barL + pVal * barW - 2, barY - 2, 4, 11);
 
@@ -3488,27 +3653,35 @@
 
                         if (b.prog >= 1) {
                             b.active = false;
-                            const blocked = Math.abs(b.tx - kx) < 34 && Math.abs(b.ty - ky) < 34;
+                            const blocked = Math.abs(b.tx - kx) <= 38 && Math.abs(b.ty - ky) <= 36;
                             const inGoal = b.tx >= goalL && b.tx <= goalL + goalW && b.ty >= goalT && b.ty <= goalT + goalH;
 
                             if (blocked) {
                                 resetCombo();
-                                addTrauma(0.4, 0.025);
+                                addTrauma(0.45, 0.025);
                                 emitParticles(b.tx, b.ty, '#FF2A4B', 14, 220);
                                 emitRing(b.tx, b.ty, '#FF2A4B', 54);
                                 spawnSpark(b.tx, b.ty - 14, 'SAVED!', '#FF2A4B', true);
                                 SoundFX.playMiss();
                             } else if (inGoal) {
-                                const isTopBins = Math.hypot(b.tx - tbX, b.ty - tbY) <= 32;
+                                const isTopBins = Math.hypot(b.tx - tbX, b.ty - tbY) <= 21;
                                 const isCrit = isTopBins || b.isSweet;
-                                const base = isTopBins ? 70 : b.isSweet ? 40 : 25;
-                                const pts = base * gameState.combo * (gameState.overdrive ? 2 : 1);
+                                const base = isTopBins ? 50 : b.isSweet ? 32 : 20;
+                                const pts = Math.round(base * gameState.combo * (gameState.overdrive ? 1.5 : 1));
                                 gameState.score += pts;
                                 gameState.hits++;
+                                let bonusText = 'GOAL +';
                                 if (isTopBins) {
                                     gameState.crits++;
-                                    gameState.timeLeft = Math.min(ROUND_DURATION, gameState.timeLeft + 1.5);
-                                    gameState.topBinsSide = gameState.topBinsSide === 'left' ? 'right' : 'left';
+                                    const sides = ['left', 'mid', 'right'].filter(function (s) { return s !== gameState.topBinsSide; });
+                                    gameState.topBinsSide = sides[Math.floor(Math.random() * sides.length)];
+                                    if (gameState.bonusUsed < MAX_TIME_BONUSES) {
+                                        gameState.bonusUsed++;
+                                        gameState.timeLeft = Math.min(ROUND_DURATION, gameState.timeLeft + 0.5);
+                                        bonusText = '+0.5S TOP BINS +';
+                                    } else {
+                                        bonusText = 'TOP BINS +';
+                                    }
                                 } else if (b.isSweet) {
                                     gameState.crits++;
                                 }
@@ -3518,7 +3691,7 @@
                                 addTrauma(isTopBins ? 0.42 : 0.2, isTopBins ? 0.028 : 0);
                                 emitParticles(b.tx, b.ty, fxCol, isTopBins ? 20 : 12, 240);
                                 emitRing(b.tx, b.ty, fxCol, isTopBins ? 66 : 48);
-                                spawnSpark(b.tx, b.ty - 10, (isTopBins ? '+1.5S TOP BINS +' : 'GOAL +') + pts, fxCol, isTopBins);
+                                spawnSpark(b.tx, b.ty - 10, bonusText + pts, fxCol, isTopBins);
                                 SoundFX.playHit(gameState.combo, isCrit);
                             } else {
                                 resetCombo();
@@ -3532,10 +3705,12 @@
                     }
                 } else {
                     gameState.spawnCd -= simDt;
-                    const maxSimultaneous = gameState.overdrive ? 4 : 3;
+                    const maxSimultaneous = expScale > 2.2 ? 5 : (gameState.overdrive ? 4 : 3);
                     if (gameState.spawnCd <= 0 && gameState.targets.length < maxSimultaneous) {
                         spawnTarget();
-                        gameState.spawnCd = gameState.mode === 'codm' ? (gameState.overdrive ? 0.3 : 0.42) : (gameState.overdrive ? 0.38 : 0.5);
+                        gameState.spawnCd = gameState.mode === 'codm'
+                            ? Math.max(0.15, 0.46 / (0.75 + 0.38 * expScale))
+                            : Math.max(0.16, 0.50 / (0.75 + 0.35 * expScale));
                     }
 
                     for (let i = gameState.targets.length - 1; i >= 0; i--) {
@@ -3544,87 +3719,104 @@
                         if (t.life <= 0) {
                             if (!t.decoy) {
                                 resetCombo();
-                                if (gameState.mode === 'bgmi') gameState.zoneShrink = Math.min(1, gameState.zoneShrink + 0.12);
+                                if (gameState.mode === 'bgmi') gameState.zoneShrink = Math.min(1, gameState.zoneShrink + 0.14);
                             }
                             gameState.targets.splice(i, 1);
                             continue;
                         }
 
                         if (gameState.mode === 'bgmi') {
-                            if (t.kind === 'crate') {
+                            if (t.kind === 'stun') {
+                                t.x += t.vx * simDt;
+                                t.y += t.vy * simDt;
+                                if (t.x < 34 || t.x > cw - 34) t.vx *= -1;
+                                if (t.y < 34 || t.y > ch - 34) t.vy *= -1;
+                                ctx.fillStyle = 'rgba(248, 250, 252, 0.25)';
+                                ctx.beginPath(); ctx.arc(t.x, t.y, 17, 0, Math.PI * 2); ctx.fill();
+                                ctx.strokeStyle = '#38BDF8';
+                                ctx.lineWidth = 2;
+                                ctx.stroke();
+                                ctx.fillStyle = '#FF2A4B';
+                                ctx.font = 'bold 9px monospace';
+                                ctx.textAlign = 'center';
+                                ctx.fillText('STUN!', t.x, t.y + 3);
+                            } else if (t.kind === 'crate') {
                                 t.alt = Math.max(0, t.life / t.maxLife);
                                 const lift = t.alt * 28;
                                 ctx.fillStyle = 'rgba(0,0,0,0.45)';
-                                ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, 18 - t.alt * 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+                                ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, 16 - t.alt * 5, 7, 0, 0, Math.PI * 2); ctx.fill();
                                 if (t.alt <= 0.35) {
                                     ctx.strokeStyle = '#FACC15';
                                     ctx.lineWidth = 2.5;
-                                    ctx.beginPath(); ctx.arc(t.x, t.y, 26, 0, Math.PI * 2); ctx.stroke();
+                                    ctx.beginPath(); ctx.arc(t.x, t.y, 22, 0, Math.PI * 2); ctx.stroke();
                                 }
                                 if (t.alt > 0.08) {
                                     ctx.strokeStyle = 'rgba(255,255,255,0.4)';
                                     ctx.lineWidth = 1;
                                     ctx.beginPath();
-                                    ctx.moveTo(t.x - 16, t.y - lift - 22); ctx.lineTo(t.x - 8, t.y - lift - 6);
-                                    ctx.moveTo(t.x + 16, t.y - lift - 22); ctx.lineTo(t.x + 8, t.y - lift - 6);
+                                    ctx.moveTo(t.x - 14, t.y - lift - 20); ctx.lineTo(t.x - 7, t.y - lift - 5);
+                                    ctx.moveTo(t.x + 14, t.y - lift - 20); ctx.lineTo(t.x + 7, t.y - lift - 5);
                                     ctx.stroke();
                                     ctx.fillStyle = '#FFFFFF';
-                                    ctx.beginPath(); ctx.arc(t.x, t.y - lift - 22, 16, Math.PI, 0); ctx.fill();
+                                    ctx.beginPath(); ctx.arc(t.x, t.y - lift - 20, 14, Math.PI, 0); ctx.fill();
                                 }
                                 ctx.fillStyle = '#DC2626';
-                                drawRoundedRect(ctx, t.x - 11, t.y - lift - 8, 22, 18, 3);
+                                drawRoundedRect(ctx, t.x - 10, t.y - lift - 7, 20, 16, 3);
                                 ctx.fill();
                                 ctx.fillStyle = '#2563EB';
-                                ctx.fillRect(t.x - 11, t.y - lift - 2, 22, 6);
+                                ctx.fillRect(t.x - 10, t.y - lift - 2, 20, 5);
                             } else {
-                                t.x += t.vx * simDt;
-                                t.y += t.vy * simDt;
-                                if (t.x < 36 || t.x > cw - 36) t.vx *= -1;
-                                if (t.y < 36 || t.y > ch - 36) t.vy *= -1;
+                                const juke = Math.sin(ts * 0.008 + (t.seed || 0)) * (24 * expScale);
+                                t.x += (t.vx + juke) * simDt;
+                                t.y += (t.vy - juke * 0.5) * simDt;
+                                if (t.x < 34 || t.x > cw - 34) t.vx *= -1;
+                                if (t.y < 34 || t.y > ch - 34) t.vy *= -1;
+                                t.x = Math.max(24, Math.min(cw - 24, t.x));
+                                t.y = Math.max(24, Math.min(ch - 24, t.y));
                                 ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
-                                ctx.beginPath(); ctx.arc(t.x, t.y, 20, 0, Math.PI * 2); ctx.fill();
+                                ctx.beginPath(); ctx.arc(t.x, t.y, 17, 0, Math.PI * 2); ctx.fill();
                                 ctx.fillStyle = '#F97316';
                                 ctx.beginPath();
-                                ctx.moveTo(t.x, t.y - 13); ctx.lineTo(t.x + 12, t.y);
-                                ctx.lineTo(t.x, t.y + 13); ctx.lineTo(t.x - 12, t.y);
+                                ctx.moveTo(t.x, t.y - 11); ctx.lineTo(t.x + 10, t.y);
+                                ctx.lineTo(t.x, t.y + 11); ctx.lineTo(t.x - 10, t.y);
                                 ctx.closePath(); ctx.fill();
                                 ctx.fillStyle = '#FFFFFF';
-                                ctx.beginPath(); ctx.arc(t.x, t.y, 3.5, 0, Math.PI * 2); ctx.fill();
+                                ctx.beginPath(); ctx.arc(t.x, t.y, 3, 0, Math.PI * 2); ctx.fill();
                             }
                         } else {
-                            t.rise = Math.min(1, t.rise + simDt * 8);
+                            t.rise = Math.min(1, t.rise + simDt * (9 + expScale * 2));
                             t.x += t.vx * simDt;
-                            if (t.x < 48 || t.x > cw - 48) t.vx *= -1;
+                            if (t.x < 44 || t.x > cw - 44) t.vx *= -1;
                             const oy = t.y + (1 - t.rise) * 28;
                             const col = t.decoy ? '#F8FAFC' : '#FF2A4B';
 
                             ctx.fillStyle = t.decoy ? 'rgba(248, 250, 252, 0.26)' : 'rgba(255, 42, 75, 0.28)';
                             ctx.strokeStyle = col;
                             ctx.lineWidth = 2;
-                            drawRoundedRect(ctx, t.x - 15, oy - 6, 30, 32, 6);
+                            drawRoundedRect(ctx, t.x - 13, oy - 6, 26, 28, 6);
                             ctx.fill(); ctx.stroke();
 
                             ctx.fillStyle = t.decoy ? '#F8FAFC' : '#D9FF00';
-                            ctx.beginPath(); ctx.arc(t.x, oy - 16, 10, 0, Math.PI * 2); ctx.fill();
+                            ctx.beginPath(); ctx.arc(t.x, oy - 15, 8.5, 0, Math.PI * 2); ctx.fill();
 
                             if (t.kind === 'shield' && t.hp === 2) {
                                 ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
                                 ctx.strokeStyle = '#38BDF8';
                                 ctx.lineWidth = 2.5;
-                                drawRoundedRect(ctx, t.x - 18, oy - 22, 36, 46, 5);
+                                drawRoundedRect(ctx, t.x - 16, oy - 21, 32, 42, 5);
                                 ctx.fill(); ctx.stroke();
                             } else if (t.decoy) {
                                 ctx.fillStyle = '#FF2A4B';
-                                ctx.font = 'bold 11px monospace';
+                                ctx.font = 'bold 10px monospace';
                                 ctx.textAlign = 'center';
-                                ctx.fillText('FLASH!', t.x, oy + 14);
+                                ctx.fillText('FLASH!', t.x, oy + 12);
                             }
                         }
                     }
 
                     if (gameState.aimX > 0 && gameState.aimY > 0) {
                         if (gameState.mode === 'bgmi') {
-                            const sr = 22 + gameState.reticleFlare * 10;
+                            const sr = 20 + gameState.reticleFlare * 9;
                             ctx.strokeStyle = 'rgba(217, 255, 0, 0.72)';
                             ctx.lineWidth = 1.5;
                             ctx.beginPath(); ctx.arc(gameState.aimX, gameState.aimY, sr, 0, Math.PI * 2); ctx.stroke();
@@ -3680,20 +3872,22 @@
                 if (gameState.mode === 'fcm') {
                     if (gameState.ball.active) return;
                     gameState.shots++;
+                    const expScale = getExpDifficulty();
                     const pVal = gameState.powerPhase <= 1 ? gameState.powerPhase : 2 - gameState.powerPhase;
-                    const isSweet = pVal >= 0.34 && pVal <= 0.66;
+                    const isSweet = pVal >= 0.40 && pVal <= 0.60;
+                    const drift = isSweet ? 0 : (Math.random() - 0.5) * (28 + expScale * 6);
                     gameState.ball = {
                         active: true,
                         sx: cw * 0.5,
                         sy: ch - 34,
-                        tx: x,
-                        ty: y,
+                        tx: x + drift,
+                        ty: y + Math.abs(drift) * 0.25,
                         prog: 0,
-                        speed: isSweet ? 6.4 : 4.2,
+                        speed: isSweet ? 5.6 : 3.7,
                         isSweet: isSweet,
                         curve: (x - cw * 0.5) * 0.25
                     };
-                    emitTracer(cw * 0.5, ch - 34, x, y, isSweet ? '#FACC15' : '#10B981');
+                    emitTracer(cw * 0.5, ch - 34, gameState.ball.tx, gameState.ball.ty, isSweet ? '#FACC15' : '#10B981');
                     SoundFX.playShift();
                     return;
                 }
@@ -3705,18 +3899,18 @@
                     const t = gameState.targets[i];
                     if (gameState.mode === 'codm') {
                         const oy = t.y + (1 - t.rise) * 28;
-                        if (Math.hypot(x - t.x, y - (oy - 16)) <= 16) {
+                        if (Math.hypot(x - t.x, y - (oy - 15)) <= 13) {
                             hitIndex = i;
                             hitHead = true;
                             break;
                         }
-                        if (Math.abs(x - t.x) <= 24 && y >= oy - 12 && y <= oy + 32) {
+                        if (Math.abs(x - t.x) <= 17 && y >= oy - 10 && y <= oy + 26) {
                             hitIndex = i;
                             break;
                         }
                     } else {
                         const lift = t.kind === 'crate' ? t.alt * 28 : 0;
-                        if (Math.hypot(x - t.x, y - (t.y - lift)) <= t.r + 14) {
+                        if (Math.hypot(x - t.x, y - (t.y - lift)) <= t.r + 7) {
                             hitIndex = i;
                             break;
                         }
@@ -3728,17 +3922,18 @@
                     if (t.decoy) {
                         gameState.targets.splice(hitIndex, 1);
                         resetCombo();
-                        gameState.score = Math.max(0, gameState.score - 35);
+                        const penalty = t.kind === 'stun' ? 30 : 40;
+                        gameState.score = Math.max(0, gameState.score - penalty);
                         gameState.flashColor = '#FFFFFF';
                         gameState.flashAlpha = 0.26;
                         addTrauma(0.6, 0.032);
                         emitParticles(t.x, t.y, '#FF2A4B', 14, 240);
-                        spawnSpark(t.x, t.y, '-35 FLASH!', '#FF2A4B', true);
+                        spawnSpark(t.x, t.y, '-' + penalty + (t.kind === 'stun' ? ' STUN!' : ' FLASH!'), '#FF2A4B', true);
                         SoundFX.playMiss();
                     } else if (t.kind === 'shield' && t.hp > 1) {
                         t.hp--;
-                        t.life = Math.min(t.maxLife, t.life + 0.5);
-                        const crackPts = 15 * gameState.combo;
+                        t.life = Math.min(t.maxLife, t.life + 0.35);
+                        const crackPts = 10 * gameState.combo;
                         gameState.score += crackPts;
                         gameState.hits++;
                         addTrauma(0.28, 0.02);
@@ -3750,15 +3945,22 @@
                         gameState.targets.splice(hitIndex, 1);
                         const isHotDrop = t.kind === 'crate' && t.alt <= 0.35;
                         const isCrit = hitHead || isHotDrop;
-                        const base = t.kind === 'crate' ? (isHotDrop ? 65 : 35) : t.kind === 'shield' ? 50 : hitHead ? 40 : 20;
-                        const pts = base * gameState.combo * (gameState.overdrive ? 2 : 1);
+                        const base = t.kind === 'crate' ? (isHotDrop ? 48 : 26) : t.kind === 'shield' ? 36 : hitHead ? 32 : 18;
+                        const pts = Math.round(base * gameState.combo * (gameState.overdrive ? 1.5 : 1));
 
                         gameState.score += pts;
                         gameState.hits++;
                         if (isCrit) gameState.crits++;
+                        let tag = hitHead ? 'HEADSHOT +' + pts : '+' + pts;
                         if (t.kind === 'crate') {
-                            gameState.timeLeft = Math.min(ROUND_DURATION, gameState.timeLeft + 1.0);
-                            gameState.zoneShrink = Math.max(0, gameState.zoneShrink - 0.15);
+                            gameState.zoneShrink = Math.max(0, gameState.zoneShrink - 0.14);
+                            if (gameState.bonusUsed < MAX_TIME_BONUSES) {
+                                gameState.bonusUsed++;
+                                gameState.timeLeft = Math.min(ROUND_DURATION, gameState.timeLeft + 0.5);
+                                tag = (isHotDrop ? '+0.5S HOT DROP +' : '+0.5S CRATE +') + pts;
+                            } else {
+                                tag = (isHotDrop ? 'HOT DROP +' : 'CRATE +') + pts;
+                            }
                         }
                         bumpCombo(1);
 
@@ -3766,7 +3968,6 @@
                         addTrauma(isCrit ? 0.38 : 0.16, isCrit ? 0.026 : 0);
                         emitParticles(t.x, t.y, fxColor, isCrit ? 18 : 10, isCrit ? 260 : 180);
                         emitRing(t.x, t.y, fxColor, isCrit ? 64 : 46);
-                        const tag = t.kind === 'crate' ? (isHotDrop ? '+1.0S HOT DROP +' : '+1.0S CRATE +') + pts : hitHead ? 'HEADSHOT +' + pts : '+' + pts;
                         spawnSpark(t.x, t.y - 12, tag, fxColor, isCrit);
                         SoundFX.playHit(gameState.combo, isCrit);
                     }
@@ -4010,7 +4211,11 @@
 
             function describeFirebaseError(err) {
                 const code = (err && err.code) ? String(err.code) : '';
-                if (code.indexOf('permission-denied') !== -1) return 'Permission denied by Firestore rules.';
+                if (code.indexOf('permission-denied') !== -1) {
+                    const cap = (pendingGameId === 'fcm' || pendingGameId === 'gta5') ? 25000 : 20000;
+                    if (pendingScore > cap) return 'Score exceeds ' + cap + ' leaderboard limit—play a new round!';
+                    return 'Permission denied by Firestore rules.';
+                }
                 if (code.indexOf('operation-not-allowed') !== -1 || code.indexOf('admin-restricted-operation') !== -1) {
                     return 'Anonymous Auth is disabled on esports-web-247.';
                 }
