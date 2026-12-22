@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidGame(gameId) {
+      return gameId in ['bgmi', 'codm', 'fcm', 'gta5'];
+    }
+
+    function maxScoreForGame(gameId) {
+      return gameId == 'bgmi' ? 20000
+           : gameId == 'codm' ? 20000
+           : gameId == 'fcm'  ? 25000
+           : gameId == 'gta5' ? 25000
+           : 0;
+    }
+
+    function hasExactScoreFields(data) {
+      return data.keys().hasAll(['alias', 'score', 'updatedAt'])
+          && data.keys().hasOnly(['alias', 'score', 'updatedAt']);
+    }
+
+    function isValidScorePayload(gameId, data) {
+      return hasExactScoreFields(data)
+          && data.alias is string
+          && data.alias.trim().size() >= 2
+          && data.alias.trim().size() <= 16
+          && data.score is int
+          && data.score >= 0
+          && data.score <= maxScoreForGame(gameId)
+          && data.updatedAt == request.time;
+    }
+
+    match /leaderboards/{gameId}/scores/{uid} {
+      allow read: if isValidGame(gameId);
+
+      allow create: if isValidGame(gameId)
+                    && request.auth != null
+                    && request.auth.uid == uid
+                    && isValidScorePayload(gameId, request.resource.data);
+
+      allow update: if isValidGame(gameId)
+                    && request.auth != null
+                    && request.auth.uid == uid
+                    && isValidScorePayload(gameId, request.resource.data)
+                    && request.resource.data.score > resource.data.score;
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

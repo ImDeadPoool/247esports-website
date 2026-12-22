@@ -1071,6 +1071,189 @@
             color: var(--active);
         }
 
+        /* --- POST-GAME SUBMIT & TOP 5 LEADERBOARD --- */
+        .lb-submit-row {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .lb-submit-row.visible {
+            display: flex;
+        }
+
+        .lb-alias-input {
+            width: 175px;
+            padding: 9px 12px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.56);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .lb-alias-input:focus {
+            border-color: var(--active);
+        }
+
+        .lb-submit-btn {
+            padding: 9px 15px;
+            font-size: 0.88rem;
+            border-radius: 11px;
+        }
+
+        .lb-submit-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .lb-submit-msg {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--text-secondary);
+            min-height: 15px;
+        }
+
+        .lb-submit-msg.ok { color: var(--active); }
+        .lb-submit-msg.err { color: #FF8DA1; }
+
+        .lb-panel {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .lb-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .lb-title {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--active);
+        }
+
+        .lb-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lb-status {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lb-refresh-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lb-refresh-btn:hover {
+            border-color: var(--active);
+            color: var(--active);
+        }
+
+        .lb-list {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .lb-row {
+            padding: 9px 11px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .lb-row.rank-1 {
+            border-color: rgba(250, 204, 21, 0.48);
+            background: rgba(250, 204, 21, 0.06);
+        }
+
+        .lb-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .lb-rank {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--active);
+            flex-shrink: 0;
+        }
+
+        .lb-row.rank-1 .lb-rank { color: #FACC15; }
+
+        .lb-alias {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lb-score {
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--active);
+            flex-shrink: 0;
+        }
+
+        .lb-empty {
+            grid-column: 1 / -1;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
         /* --- CLICKABLE SIDEKICK PORTAL BANNER --- */
         .sidekick-portal {
             display: grid;
@@ -1420,6 +1603,10 @@
 
             .arcade-console { padding: 16px; border-radius: 18px; }
             .canvas-stage-wrap { height: 320px; }
+            .canvas-overlay { padding: 14px 16px; gap: 8px; overflow-y: auto; }
+            .lb-alias-input { width: 150px; padding: 8px 10px; font-size: 0.74rem; }
+            .lb-list { grid-template-columns: 1fr; gap: 6px; }
+            .lb-row { padding: 7px 11px; }
             .hud-readout { gap: 6px; }
             .hud-metric { padding: 5px 9px; font-size: 0.66rem; }
 
@@ -1698,6 +1885,11 @@
                         <h3 id="overlayTitle">Tap Closing Targets Fast</h3>
                         <p id="overlayDesc">Click or tap targets before their shrinking safe-zone rings collapse. Hit dead-center or the gold hot-ring for 2× crits and hitstop feedback.</p>
                         <div class="overlay-stats-row" id="overlayStats"></div>
+                        <form class="lb-submit-row" id="lbSubmitForm">
+                            <input type="text" id="lbAliasInput" class="lb-alias-input" minlength="2" maxlength="16" placeholder="Alias (2–16 chars)" autocomplete="nickname" spellcheck="false" aria-label="Player Alias">
+                            <button type="submit" id="lbSubmitBtn" class="btn-glass lb-submit-btn">Submit Score</button>
+                        </form>
+                        <div class="lb-submit-msg" id="lbSubmitMsg" aria-live="polite"></div>
                         <button class="btn-active" id="startTrialBtn" type="button">Start 20s Trial ⚡</button>
                     </div>
                 </div>
@@ -1707,6 +1899,18 @@
                     <button type="button" class="lane-pad-btn" data-lane="0">◀ Left Lane</button>
                     <button type="button" class="lane-pad-btn active-lane" data-lane="1">▲ Center</button>
                     <button type="button" class="lane-pad-btn" data-lane="2">Right Lane ▶</button>
+                </div>
+
+                <!-- Live Top 5 Firestore Leaderboard -->
+                <div class="lb-panel" id="lbPanel" aria-live="polite">
+                    <div class="lb-head">
+                        <span class="lb-title" id="lbTitle">TOP 5 // BGMI LEADERBOARD</span>
+                        <div class="lb-head-right">
+                            <span class="lb-status" id="lbStatus">SCROLL TO LOAD</span>
+                            <button type="button" class="lb-refresh-btn" id="lbRefreshBtn" title="Refresh Leaderboard" aria-label="Refresh Leaderboard">↻</button>
+                        </div>
+                    </div>
+                    <ol class="lb-list" id="lbList"></ol>
                 </div>
             </div>
         </div>
@@ -2668,6 +2872,8 @@
                     comboMeterFill.style.width = '0%';
                     overlayStats.classList.remove('visible');
                     overlayStats.innerHTML = '';
+                    if (typeof window.__hideLeaderboardSubmit === 'function') window.__hideLeaderboardSubmit();
+                    if (typeof window.__onLeaderboardModeChange === 'function') window.__onLeaderboardModeChange(key);
                     overlayKicker.textContent = meta.kicker;
                     overlayTitle.textContent = meta.title;
                     overlayDesc.textContent = meta.desc;
@@ -2722,6 +2928,7 @@
                 arcadeConsole.classList.remove('overdrive');
                 comboMeterFill.style.width = '0%';
                 overlayStats.classList.remove('visible');
+                if (typeof window.__hideLeaderboardSubmit === 'function') window.__hideLeaderboardSubmit();
                 updateLaneButtons();
 
                 hudScore.textContent = '0';
@@ -2737,6 +2944,7 @@
                 gameState.paused = true;
                 cancelAnimationFrame(gameState.rafId);
                 overlayStats.classList.remove('visible');
+                if (typeof window.__hideLeaderboardSubmit === 'function') window.__hideLeaderboardSubmit();
                 overlayKicker.textContent = GAMES[gameState.mode].name + ' // PAUSED';
                 overlayTitle.textContent = 'Loop Paused';
                 overlayDesc.textContent = reasonText || 'Game loop paused while out of view to save battery and preserve your timer.';
@@ -2776,6 +2984,10 @@
                 pills.push('MAX COMBO <strong>x' + gameState.maxCombo + '</strong>');
                 overlayStats.innerHTML = pills.map(function (h) { return '<span class="ov-stat-pill">' + h + '</span>'; }).join('');
                 overlayStats.classList.add('visible');
+
+                if (typeof window.__showLeaderboardSubmit === 'function') {
+                    window.__showLeaderboardSubmit(gameState.mode, Math.floor(gameState.score));
+                }
 
                 startTrialBtn.textContent = 'Play Again ⚡';
                 overlay.classList.remove('hidden');
@@ -3636,6 +3848,318 @@
                     pauseTrial('Trial paused while browser tab was inactive.');
                 }
             });
+
+            /* ==========================================================
+               3B. LAZY FIREBASE FIRESTORE LEADERBOARD & ANONYMOUS SUBMIT
+               ========================================================== */
+            const FIREBASE_CONFIG = {
+                apiKey: "AIzaSyDGSI4EfXNP6Q9O41FcOxGdc0Viot33Ytc",
+                authDomain: "esports-web-247.firebaseapp.com",
+                projectId: "esports-web-247",
+                storageBucket: "esports-web-247.firebasestorage.app",
+                messagingSenderId: "571827313317",
+                appId: "1:571827313317:web:0be1f87e072839f7ca8b4c"
+            };
+            const FIREBASE_SDK_BASE = 'https://www.gstatic.com/firebasejs/11.6.0/';
+            const LB_CACHE_TTL_MS = 180000;
+            const ALLOWED_GAME_IDS = ['bgmi', 'codm', 'fcm', 'gta5'];
+            const BAD_ALIAS_WORDS = [
+                'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'cock', 'pussy',
+                'cunt', 'whore', 'slut', 'nigger', 'nigga', 'faggot', 'fag', 'retard',
+                'chutiya', 'madarchod', 'bhenchod', 'gandu', 'randi', 'harami', 'porn',
+                'nazi', 'hitler', 'rape', 'kys'
+            ];
+
+            const lbPanel = document.getElementById('lbPanel');
+            const lbTitle = document.getElementById('lbTitle');
+            const lbStatus = document.getElementById('lbStatus');
+            const lbList = document.getElementById('lbList');
+            const lbRefreshBtn = document.getElementById('lbRefreshBtn');
+            const lbSubmitForm = document.getElementById('lbSubmitForm');
+            const lbAliasInput = document.getElementById('lbAliasInput');
+            const lbSubmitBtn = document.getElementById('lbSubmitBtn');
+            const lbSubmitMsg = document.getElementById('lbSubmitMsg');
+
+            let fbClientsPromise = null;
+            let lbInView = false;
+            let pendingGameId = 'bgmi';
+            let pendingScore = 0;
+
+            try {
+                const savedAlias = localStorage.getItem('247_player_alias');
+                if (savedAlias && lbAliasInput) lbAliasInput.value = savedAlias;
+            } catch (e) {}
+
+            function getFirebaseClients() {
+                if (!fbClientsPromise) {
+                    fbClientsPromise = Promise.all([
+                        import(FIREBASE_SDK_BASE + 'firebase-app.js'),
+                        import(FIREBASE_SDK_BASE + 'firebase-auth.js'),
+                        import(FIREBASE_SDK_BASE + 'firebase-firestore.js')
+                    ]).then(function (mods) {
+                        const appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+                        const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+                        return {
+                            auth: authMod.getAuth(app),
+                            signInAnonymously: authMod.signInAnonymously,
+                            db: fsMod.getFirestore(app),
+                            collection: fsMod.collection,
+                            doc: fsMod.doc,
+                            getDoc: fsMod.getDoc,
+                            setDoc: fsMod.setDoc,
+                            getDocs: fsMod.getDocs,
+                            query: fsMod.query,
+                            orderBy: fsMod.orderBy,
+                            limit: fsMod.limit,
+                            serverTimestamp: fsMod.serverTimestamp
+                        };
+                    }).catch(function (err) {
+                        fbClientsPromise = null;
+                        throw err;
+                    });
+                }
+                return fbClientsPromise;
+            }
+
+            function normalizeAliasCheck(str) {
+                const leet = str.toLowerCase()
+                    .replace(/[@4]/g, 'a')
+                    .replace(/3/g, 'e')
+                    .replace(/[1!|]/g, 'i')
+                    .replace(/0/g, 'o')
+                    .replace(/[$5]/g, 's')
+                    .replace(/7/g, 't');
+                const compact = leet.replace(/[^a-z0-9]/g, '');
+                const tokens = leet.split(/[^a-z0-9]+/).filter(Boolean);
+                for (let i = 0; i < BAD_ALIAS_WORDS.length; i++) {
+                    const w = BAD_ALIAS_WORDS[i];
+                    if (tokens.indexOf(w) !== -1 || (w.length >= 4 && compact.indexOf(w) !== -1)) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            function readLbCache(gameId) {
+                try {
+                    const raw = localStorage.getItem('247_lb_cache_' + gameId);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.items)) return parsed;
+                } catch (e) {}
+                return null;
+            }
+
+            function writeLbCache(gameId, items) {
+                try {
+                    localStorage.setItem('247_lb_cache_' + gameId, JSON.stringify({ ts: Date.now(), items: items }));
+                } catch (e) {}
+            }
+
+            function renderLeaderboard(gameId, items, statusLabel) {
+                if (!lbList) return;
+                const gName = (GAMES[gameId] && GAMES[gameId].name) ? GAMES[gameId].name : gameId.toUpperCase();
+                if (lbTitle) lbTitle.textContent = 'TOP 5 // ' + gName + ' LEADERBOARD';
+                if (lbStatus && statusLabel) lbStatus.textContent = statusLabel;
+
+                lbList.innerHTML = '';
+                if (!items || items.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'lb-empty';
+                    empty.textContent = statusLabel === 'OFFLINE'
+                        ? 'Leaderboard temporarily unavailable — local bests are still saved.'
+                        : 'No verified scores yet for ' + gName + ' — finish a trial to claim #1!';
+                    lbList.appendChild(empty);
+                    return;
+                }
+
+                items.slice(0, 5).forEach(function (entry, idx) {
+                    const li = document.createElement('li');
+                    li.className = 'lb-row' + (idx === 0 ? ' rank-1' : '');
+
+                    const left = document.createElement('div');
+                    left.className = 'lb-left';
+                    const rank = document.createElement('span');
+                    rank.className = 'lb-rank';
+                    rank.textContent = '#' + (idx + 1);
+                    const alias = document.createElement('span');
+                    alias.className = 'lb-alias';
+                    alias.textContent = String(entry.alias || 'Player');
+                    left.appendChild(rank);
+                    left.appendChild(alias);
+
+                    const score = document.createElement('span');
+                    score.className = 'lb-score';
+                    score.textContent = String(entry.score || 0);
+
+                    li.appendChild(left);
+                    li.appendChild(score);
+                    lbList.appendChild(li);
+                });
+            }
+
+            async function loadLeaderboard(gameId, forceRefresh) {
+                if (ALLOWED_GAME_IDS.indexOf(gameId) === -1) return;
+                const gName = GAMES[gameId] ? GAMES[gameId].name : gameId.toUpperCase();
+                if (lbTitle) lbTitle.textContent = 'TOP 5 // ' + gName + ' LEADERBOARD';
+
+                const cached = readLbCache(gameId);
+                if (!forceRefresh && cached && (Date.now() - cached.ts) < LB_CACHE_TTL_MS) {
+                    renderLeaderboard(gameId, cached.items, 'CACHED');
+                    return;
+                }
+
+                if (lbStatus) lbStatus.textContent = 'SYNCING...';
+                try {
+                    const fb = await getFirebaseClients();
+                    const q = fb.query(
+                        fb.collection(fb.db, 'leaderboards', gameId, 'scores'),
+                        fb.orderBy('score', 'desc'),
+                        fb.limit(5)
+                    );
+                    const snap = await fb.getDocs(q);
+                    const items = [];
+                    snap.forEach(function (docSnap) {
+                        const d = docSnap.data();
+                        if (d && typeof d.score === 'number') {
+                            items.push({ uid: docSnap.id, alias: d.alias || 'Operative', score: d.score });
+                        }
+                    });
+                    writeLbCache(gameId, items);
+                    if (gameState.mode === gameId) {
+                        renderLeaderboard(gameId, items, 'LIVE');
+                    }
+                } catch (err) {
+                    if (gameState.mode === gameId) {
+                        renderLeaderboard(gameId, cached ? cached.items : [], 'OFFLINE');
+                    }
+                }
+            }
+
+            window.__showLeaderboardSubmit = function (gameId, scoreVal) {
+                pendingGameId = gameId;
+                pendingScore = scoreVal;
+                if (lbSubmitMsg) {
+                    lbSubmitMsg.textContent = '';
+                    lbSubmitMsg.className = 'lb-submit-msg';
+                }
+                if (lbSubmitBtn) {
+                    lbSubmitBtn.disabled = false;
+                    lbSubmitBtn.textContent = 'Submit Score';
+                }
+                if (lbSubmitForm) lbSubmitForm.classList.add('visible');
+            };
+
+            window.__hideLeaderboardSubmit = function () {
+                if (lbSubmitForm) lbSubmitForm.classList.remove('visible');
+                if (lbSubmitMsg) {
+                    lbSubmitMsg.textContent = '';
+                    lbSubmitMsg.className = 'lb-submit-msg';
+                }
+            };
+
+            window.__onLeaderboardModeChange = function (gameId) {
+                if (lbInView) {
+                    loadLeaderboard(gameId, false);
+                } else {
+                    const cached = readLbCache(gameId);
+                    renderLeaderboard(gameId, cached ? cached.items : [], cached ? 'CACHED' : 'SCROLL TO LOAD');
+                }
+            };
+
+            if (lbRefreshBtn) {
+                lbRefreshBtn.addEventListener('click', function () {
+                    lbInView = true;
+                    loadLeaderboard(gameState.mode, true);
+                });
+            }
+
+            if (lbSubmitForm) {
+                lbSubmitForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    if (!lbAliasInput || !lbSubmitBtn || !lbSubmitMsg) return;
+
+                    const alias = lbAliasInput.value.trim();
+                    if (alias.length < 2 || alias.length > 16) {
+                        lbSubmitMsg.textContent = 'Alias must be 2–16 characters.';
+                        lbSubmitMsg.className = 'lb-submit-msg err';
+                        return;
+                    }
+                    if (!normalizeAliasCheck(alias)) {
+                        lbSubmitMsg.textContent = 'Please choose a clean alias.';
+                        lbSubmitMsg.className = 'lb-submit-msg err';
+                        return;
+                    }
+                    if (pendingScore <= 0) {
+                        lbSubmitMsg.textContent = 'Score at least 1 point to submit.';
+                        lbSubmitMsg.className = 'lb-submit-msg err';
+                        return;
+                    }
+                    if (ALLOWED_GAME_IDS.indexOf(pendingGameId) === -1) return;
+
+                    try { localStorage.setItem('247_player_alias', alias); } catch (err) {}
+
+                    lbSubmitBtn.disabled = true;
+                    lbSubmitBtn.textContent = 'Saving...';
+                    lbSubmitMsg.textContent = '';
+                    lbSubmitMsg.className = 'lb-submit-msg';
+
+                    try {
+                        const fb = await getFirebaseClients();
+                        if (!fb.auth.currentUser) {
+                            await fb.signInAnonymously(fb.auth);
+                        }
+                        const uid = fb.auth.currentUser.uid;
+                        const scoreRef = fb.doc(fb.db, 'leaderboards', pendingGameId, 'scores', uid);
+                        const existingSnap = await fb.getDoc(scoreRef);
+
+                        if (existingSnap.exists()) {
+                            const prev = existingSnap.data();
+                            if (prev && typeof prev.score === 'number' && pendingScore <= prev.score) {
+                                lbSubmitMsg.textContent = 'Saved personal best (' + prev.score + ') is still higher!';
+                                lbSubmitMsg.className = 'lb-submit-msg ok';
+                                lbSubmitBtn.disabled = false;
+                                lbSubmitBtn.textContent = 'Submitted';
+                                return;
+                            }
+                        }
+
+                        await fb.setDoc(scoreRef, {
+                            alias: alias,
+                            score: pendingScore,
+                            updatedAt: fb.serverTimestamp()
+                        });
+
+                        lbSubmitMsg.textContent = 'Score submitted! Updating Top 5...';
+                        lbSubmitMsg.className = 'lb-submit-msg ok';
+                        lbSubmitBtn.textContent = 'Saved ✓';
+                        await loadLeaderboard(pendingGameId, true);
+                        lbSubmitMsg.textContent = 'Saved to live leaderboard!';
+                    } catch (err) {
+                        lbSubmitMsg.textContent = 'Could not reach leaderboard (offline or permission denied).';
+                        lbSubmitMsg.className = 'lb-submit-msg err';
+                        lbSubmitBtn.disabled = false;
+                        lbSubmitBtn.textContent = 'Retry Submit';
+                    }
+                });
+            }
+
+            /* Lazy-load Firestore only when the leaderboard enters view */
+            if ('IntersectionObserver' in window && lbPanel) {
+                const lbObs = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            lbInView = true;
+                            loadLeaderboard(gameState.mode, false);
+                            lbObs.unobserve(lbPanel);
+                        }
+                    });
+                }, { rootMargin: '120px 0px', threshold: 0.01 });
+                lbObs.observe(lbPanel);
+            } else if (lbPanel) {
+                lbInView = true;
+                loadLeaderboard(gameState.mode, false);
+            }
 
             /* ==========================================================
                4. SCROLL RAIL, GLASS SPECULAR REACTION & MOBILE NAV
