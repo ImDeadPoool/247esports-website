@@ -100,6 +100,7 @@
         section {
             padding: 66px 0;
             position: relative;
+            scroll-margin-top: calc(var(--header-h) + 8px);
         }
 
         /* Liquid Glass Panel */
@@ -839,7 +840,7 @@
 
         /* --- PLAYABLE 4-GAME CLUTCH TRIAL MINI-GAME --- */
         .arcade-console {
-            padding: 24px;
+            padding: 18px 22px;
             border-color: rgba(var(--active-rgb), 0.45);
             transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
@@ -854,8 +855,8 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 14px;
-            margin-bottom: 14px;
+            gap: 12px;
+            margin-bottom: 10px;
             position: relative;
             z-index: 1;
         }
@@ -933,7 +934,7 @@
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.08);
             overflow: hidden;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             position: relative;
             z-index: 1;
         }
@@ -948,7 +949,7 @@
         .canvas-stage-wrap {
             position: relative;
             width: 100%;
-            height: 390px;
+            height: clamp(290px, 44vh, 365px);
             border-radius: 16px;
             overflow: hidden;
             background: #050609;
@@ -977,8 +978,9 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 24px;
-            gap: 11px;
+            padding: 16px 22px;
+            gap: 7px;
+            overflow-y: auto;
             transition: opacity 0.2s ease;
         }
 
@@ -998,7 +1000,7 @@
 
         .canvas-overlay h3 {
             font-family: var(--font-display);
-            font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+            font-size: clamp(1.65rem, 3.1vw, 2.35rem);
             font-weight: 900;
             text-transform: uppercase;
             line-height: 0.96;
@@ -1125,8 +1127,8 @@
         .lb-submit-msg.err { color: #FF8DA1; }
 
         .lb-panel {
-            margin-top: 16px;
-            padding-top: 14px;
+            margin-top: 12px;
+            padding-top: 12px;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             position: relative;
             z-index: 1;
@@ -1138,7 +1140,7 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .lb-title {
@@ -3899,10 +3901,16 @@
                     ]).then(function (mods) {
                         const appMod = mods[0], authMod = mods[1], fsMod = mods[2];
                         const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+                        let db;
+                        try {
+                            db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+                        } catch (initErr) {
+                            db = fsMod.getFirestore(app);
+                        }
                         return {
                             auth: authMod.getAuth(app),
                             signInAnonymously: authMod.signInAnonymously,
-                            db: fsMod.getFirestore(app),
+                            db: db,
                             collection: fsMod.collection,
                             doc: fsMod.doc,
                             getDoc: fsMod.getDoc,
@@ -3968,6 +3976,8 @@
                     empty.className = 'lb-empty';
                     empty.textContent = statusLabel === 'OFFLINE'
                         ? 'Leaderboard temporarily unavailable — local bests are still saved.'
+                        : statusLabel === 'LOCKED'
+                        ? 'Firestore rules blocked access — verify rules deployment on esports-web-247.'
                         : 'No verified scores yet for ' + gName + ' — finish a trial to claim #1!';
                     lbList.appendChild(empty);
                     return;
@@ -3998,15 +4008,28 @@
                 });
             }
 
+            function describeFirebaseError(err) {
+                const code = (err && err.code) ? String(err.code) : '';
+                if (code.indexOf('permission-denied') !== -1) return 'Permission denied by Firestore rules.';
+                if (code.indexOf('operation-not-allowed') !== -1 || code.indexOf('admin-restricted-operation') !== -1) {
+                    return 'Anonymous Auth is disabled on esports-web-247.';
+                }
+                if (code.indexOf('unavailable') !== -1 || code.indexOf('network-request-failed') !== -1) {
+                    return 'Offline or network/shield blocked Firebase.';
+                }
+                if (code) return 'Leaderboard sync error (' + code + ').';
+                return 'Could not reach leaderboard (check connection or tracker shield).';
+            }
+
             async function loadLeaderboard(gameId, forceRefresh) {
-                if (ALLOWED_GAME_IDS.indexOf(gameId) === -1) return;
+                if (ALLOWED_GAME_IDS.indexOf(gameId) === -1) return [];
                 const gName = GAMES[gameId] ? GAMES[gameId].name : gameId.toUpperCase();
                 if (lbTitle) lbTitle.textContent = 'TOP 5 // ' + gName + ' LEADERBOARD';
 
                 const cached = readLbCache(gameId);
                 if (!forceRefresh && cached && (Date.now() - cached.ts) < LB_CACHE_TTL_MS) {
                     renderLeaderboard(gameId, cached.items, 'CACHED');
-                    return;
+                    return cached.items;
                 }
 
                 if (lbStatus) lbStatus.textContent = 'SYNCING...';
@@ -4029,16 +4052,19 @@
                     if (gameState.mode === gameId) {
                         renderLeaderboard(gameId, items, 'LIVE');
                     }
+                    return items;
                 } catch (err) {
                     if (gameState.mode === gameId) {
-                        renderLeaderboard(gameId, cached ? cached.items : [], 'OFFLINE');
+                        const errCode = (err && err.code && String(err.code).indexOf('permission-denied') !== -1) ? 'LOCKED' : 'OFFLINE';
+                        renderLeaderboard(gameId, cached ? cached.items : [], errCode);
                     }
+                    return cached ? cached.items : [];
                 }
             }
 
             window.__showLeaderboardSubmit = function (gameId, scoreVal) {
                 pendingGameId = gameId;
-                pendingScore = scoreVal;
+                pendingScore = Math.max(0, Math.floor(Number(scoreVal) || 0));
                 if (lbSubmitMsg) {
                     lbSubmitMsg.textContent = '';
                     lbSubmitMsg.className = 'lb-submit-msg';
@@ -4048,6 +4074,10 @@
                     lbSubmitBtn.textContent = 'Submit Score';
                 }
                 if (lbSubmitForm) lbSubmitForm.classList.add('visible');
+                if (!lbInView) {
+                    lbInView = true;
+                    loadLeaderboard(gameId, false);
+                }
             };
 
             window.__hideLeaderboardSubmit = function () {
@@ -4133,10 +4163,14 @@
                         lbSubmitMsg.textContent = 'Score submitted! Updating Top 5...';
                         lbSubmitMsg.className = 'lb-submit-msg ok';
                         lbSubmitBtn.textContent = 'Saved ✓';
-                        await loadLeaderboard(pendingGameId, true);
-                        lbSubmitMsg.textContent = 'Saved to live leaderboard!';
+                        lbInView = true;
+                        const updatedTop = await loadLeaderboard(pendingGameId, true);
+                        const myRank = updatedTop.findIndex(function (x) { return x.uid === uid; });
+                        lbSubmitMsg.textContent = myRank !== -1
+                            ? 'Saved! Ranked #' + (myRank + 1) + ' on ' + (GAMES[pendingGameId] ? GAMES[pendingGameId].name : pendingGameId) + ' Top 5 below.'
+                            : 'Saved! Personal best recorded below.';
                     } catch (err) {
-                        lbSubmitMsg.textContent = 'Could not reach leaderboard (offline or permission denied).';
+                        lbSubmitMsg.textContent = describeFirebaseError(err);
                         lbSubmitMsg.className = 'lb-submit-msg err';
                         lbSubmitBtn.disabled = false;
                         lbSubmitBtn.textContent = 'Retry Submit';
@@ -4154,7 +4188,7 @@
                             lbObs.unobserve(lbPanel);
                         }
                     });
-                }, { rootMargin: '120px 0px', threshold: 0.01 });
+                }, { rootMargin: '200px 0px', threshold: 0.01 });
                 lbObs.observe(lbPanel);
             } else if (lbPanel) {
                 lbInView = true;
