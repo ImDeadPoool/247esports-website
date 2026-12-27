@@ -1044,35 +1044,35 @@
             margin-left: 4px;
         }
 
-        .gta-lane-controls {
+        .runner-controls {
             display: none;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 8px;
             margin-top: 12px;
             position: relative;
             z-index: 1;
         }
 
-        .gta-lane-controls.visible {
+        .runner-controls.visible {
             display: grid;
         }
 
-        .lane-pad-btn {
-            padding: 12px 8px;
+        .runner-pad-btn {
+            padding: 11px 6px;
             border-radius: 12px;
             background: rgba(255, 255, 255, 0.07);
             border: 1px solid rgba(255, 255, 255, 0.16);
             color: var(--text-primary);
             font-family: var(--font-mono);
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
             cursor: pointer;
             touch-action: manipulation;
         }
 
-        .lane-pad-btn:active,
-        .lane-pad-btn.active-lane {
+        .runner-pad-btn:active,
+        .runner-pad-btn.active-lane {
             background: rgba(var(--active-rgb), 0.2);
             border-color: var(--active);
             color: var(--active);
@@ -1638,6 +1638,8 @@
                 font-size: 0.62rem;
             }
             .canvas-stage-wrap { height: 355px; }
+            .runner-controls { gap: 6px; margin-top: 10px; }
+            .runner-pad-btn { padding: 10px 4px; font-size: 0.64rem; }
             .canvas-overlay { padding: 12px 14px; gap: 5px; }
             .canvas-overlay h3 { font-size: 1.55rem; }
             .canvas-overlay p { font-size: 0.76rem; line-height: 1.32; max-width: 100%; }
@@ -1900,7 +1902,7 @@
                     <span class="section-kicker">02 // Playable Browser Mini-Game</span>
                     <h2>247 Clutch Trial</h2>
                 </div>
-                <p>Warm up your aim, timing, or lane reflexes right in the browser. Switch between all 4 upcoming game modes — your best score saves locally.</p>
+                <p>Warm up your aim, timing, or subway reflexes right in the browser. Switch between all 4 playable trials — your best score saves locally.</p>
             </div>
 
             <div class="liquid-glass arcade-console" id="arcadeConsole">
@@ -1909,7 +1911,7 @@
                         <button class="arcade-mode-btn active" data-game="bgmi">BGMI • Hot Drop</button>
                         <button class="arcade-mode-btn" data-game="codm">CODM • Killhouse</button>
                         <button class="arcade-mode-btn" data-game="fcm">FC Mobile • Shootout</button>
-                        <button class="arcade-mode-btn" data-game="gta5">GTA 5 • Highway</button>
+                        <button class="arcade-mode-btn" data-game="deadpool">Deadpool • Rail Run</button>
                     </div>
 
                     <div class="hud-readout">
@@ -1942,11 +1944,12 @@
                     </div>
                 </div>
 
-                <!-- Touch/Click Lane Controls shown for GTA 5 Nitro Lane mode -->
-                <div class="gta-lane-controls" id="gtaLaneControls">
-                    <button type="button" class="lane-pad-btn" data-lane="0">◀ Left Lane</button>
-                    <button type="button" class="lane-pad-btn active-lane" data-lane="1">▲ Center</button>
-                    <button type="button" class="lane-pad-btn" data-lane="2">Right Lane ▶</button>
+                <!-- Touch/Click Runner Controls shown for Deadpool Rail Run mode -->
+                <div class="runner-controls" id="runnerControls">
+                    <button type="button" class="runner-pad-btn" data-action="left">◀ Left</button>
+                    <button type="button" class="runner-pad-btn" data-action="jump">▲ Jump</button>
+                    <button type="button" class="runner-pad-btn" data-action="slide">▼ Slide</button>
+                    <button type="button" class="runner-pad-btn" data-action="right">Right ▶</button>
                 </div>
 
                 <!-- Live Top 5 Firestore Leaderboard -->
@@ -2185,11 +2188,18 @@
                         { k: 'Heist Runs', v: '4-Player Coordinated Setups' },
                         { k: 'Playlists', v: 'Stunt, Street Racing & Car Meets' }
                     ],
-                    trialKicker: 'GTA 5 // LOS SANTOS NITRO LANE',
-                    trialTitle: 'Dodge Cones, Grab Nitro',
-                    trialDesc: 'Use Left/Right keys (A/D), tap lanes on the canvas, or tap the pads below to grab gold Nitro cells and dodge roadblocks.',
+                    trialKicker: 'DEADPOOL // SUBWAY RAIL RUN',
+                    trialTitle: 'Run, Jump &amp; Slide Past Trains',
+                    trialDesc: 'Swipe or use Arrow/WASD keys to weave through subway trains, leap barricades, slide under beams, and collect Katana Surge tokens.',
                     svg: '<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="12" y="18" width="56" height="36" rx="6"/><line x1="28" y1="64" x2="52" y2="64"/><line x1="40" y1="54" x2="40" y2="64"/><polygon points="34,29 50,36 34,43"/></svg>'
                 }
+            };
+
+            const TRIAL_MODES = {
+                bgmi: { name: 'BGMI', accent: '#D9FF00', rgb: '217, 255, 0' },
+                codm: { name: 'COD Mobile', accent: '#FF2A4B', rgb: '255, 42, 75' },
+                fcm: { name: 'FC Mobile', accent: '#10B981', rgb: '16, 185, 129' },
+                deadpool: { name: 'Deadpool Run', accent: '#E11D48', rgb: '225, 29, 72' }
             };
 
             let currentGame = 'bgmi';
@@ -2223,7 +2233,7 @@
             const overlayKicker = document.getElementById('overlayKicker');
             const overlayTitle = document.getElementById('overlayTitle');
             const overlayDesc = document.getElementById('overlayDesc');
-            const gtaLaneControls = document.getElementById('gtaLaneControls');
+            const runnerControls = document.getElementById('runnerControls');
 
             /* Squad Signal state */
             let sigGame = 'BGMI';
@@ -2278,7 +2288,7 @@
                 updateCallout();
             }
 
-            const GAME_SCORE_CAPS = { bgmi: 20000, codm: 20000, fcm: 25000, gta5: 25000 };
+            const GAME_SCORE_CAPS = { bgmi: 20000, codm: 20000, fcm: 25000, deadpool: 25000 };
 
             function getBestScore(key) {
                 try {
@@ -2295,14 +2305,16 @@
             }
 
             function updateCallout() {
-                const best = getBestScore(currentGame);
+                const bestMode = currentGame === 'gta5' ? 'deadpool' : currentGame;
+                const best = getBestScore(bestMode);
+                const modeLabel = (TRIAL_MODES[bestMode] && TRIAL_MODES[bestMode].name) ? TRIAL_MODES[bestMode].name : bestMode;
                 const msg = '247 SQUAD SIGNAL // GAME: ' + sigGame + ' | ROLE: ' + sigRole + ' | WINDOW: ' + sigTime + (best > 0 ? ' | CLUTCH BEST: ' + best : '');
                 calloutPreview.innerHTML =
                     '<strong>// OPERATIVE CHECK-IN READY</strong><br>' +
                     'Game: <strong>' + sigGame + '</strong><br>' +
                     'Primary Role: <strong>' + sigRole + '</strong><br>' +
                     'Play Window: <strong>' + sigTime + '</strong>' +
-                    (best > 0 ? '<br>Clutch Trial Best (' + GAMES[currentGame].name + '): <strong>' + best + ' pts</strong>' : '');
+                    (best > 0 ? '<br>Clutch Trial Best (' + modeLabel + '): <strong>' + best + ' pts</strong>' : '');
                 sendSignalMail.href = 'mailto:bekk306@gmail.com?subject=' + encodeURIComponent('247 Esports Squad Signal - ' + sigGame) + '&body=' + encodeURIComponent(msg);
                 copySignalBtn.dataset.payload = msg;
             }
@@ -2311,6 +2323,7 @@
                 const g = GAMES[key];
                 if (!g) return;
                 currentGame = key;
+                const miniKey = key === 'gta5' ? 'deadpool' : key;
 
                 root.style.setProperty('--active', g.accent);
                 root.style.setProperty('--active-rgb', g.rgb);
@@ -2326,7 +2339,7 @@
                     b.setAttribute('aria-selected', String(isMatch));
                 });
                 arcadeBtns.forEach(function (b) {
-                    b.classList.toggle('active', b.getAttribute('data-game') === key);
+                    b.classList.toggle('active', b.getAttribute('data-game') === miniKey);
                 });
 
                 heroKicker.textContent = g.kicker;
@@ -2345,7 +2358,7 @@
                 deckTitle.textContent = g.fullName;
                 deckTag.textContent = g.deckTag;
                 deckDesc.textContent = g.desc;
-                deckPlayBtn.textContent = 'Launch ' + g.name + ' Trial ⚡';
+                deckPlayBtn.textContent = key === 'gta5' ? 'Play Deadpool Runner ⚡' : 'Launch ' + g.name + ' Trial ⚡';
                 deckHighlights.innerHTML = '';
                 g.highlights.forEach(function (h) {
                     const div = document.createElement('div');
@@ -2363,7 +2376,7 @@
 
                 /* Sync Mini-Game mode */
                 if (typeof window.__syncMiniGameMode === 'function') {
-                    window.__syncMiniGameMode(key, Boolean(stopActiveGame));
+                    window.__syncMiniGameMode(miniKey, Boolean(stopActiveGame));
                 }
             }
 
@@ -2374,7 +2387,18 @@
                 b.addEventListener('click', function () { selectGame(b.getAttribute('data-game'), true); });
             });
             arcadeBtns.forEach(function (b) {
-                b.addEventListener('click', function () { selectGame(b.getAttribute('data-game'), true); });
+                b.addEventListener('click', function () {
+                    const mode = b.getAttribute('data-game');
+                    if (mode === 'deadpool') {
+                        const dpTheme = TRIAL_MODES.deadpool;
+                        root.style.setProperty('--active', dpTheme.accent);
+                        root.style.setProperty('--active-rgb', dpTheme.rgb);
+                        arcadeBtns.forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-game') === 'deadpool'); });
+                        if (typeof window.__syncMiniGameMode === 'function') window.__syncMiniGameMode('deadpool', true);
+                    } else {
+                        selectGame(mode, true);
+                    }
+                });
             });
             document.querySelectorAll('[data-jump-game]').forEach(function (a) {
                 a.addEventListener('click', function () { selectGame(a.getAttribute('data-jump-game'), true); });
@@ -2541,7 +2565,7 @@
             const hudBest = document.getElementById('hudBest');
             const sfxToggle = document.getElementById('sfxToggle');
             const comboMeterFill = document.getElementById('comboMeterFill');
-            const lanePadBtns = document.querySelectorAll('.lane-pad-btn');
+            const runnerActionBtns = document.querySelectorAll('.runner-pad-btn');
 
             const TRIAL_META = {
                 bgmi: {
@@ -2559,10 +2583,10 @@
                     title: 'Beat The Diving Keeper',
                     desc: 'Fire timed shots into corners past a tall keeper roaming unpredictably across the goalmouth. Sweet-spot timing and Top-Bins (+0.5s, max 3×) count.'
                 },
-                gta5: {
-                    kicker: 'GTA 5 // LOS SANTOS MIDNIGHT RUN',
-                    title: 'High-Speed Highway Pursuit',
-                    desc: 'Swerve through exponentially faster highway traffic, 2-lane LSPD roadblocks, and swerving interceptors while grabbing Nitro $ packs.'
+                deadpool: {
+                    kicker: 'DEADPOOL // SUBWAY RAIL RUN',
+                    title: 'Merc With A Mouth: Track Dash',
+                    desc: 'Swipe or use Arrow/WASD/Space to dodge subway trains, vault low barriers, slide under signal beams, and stack 3 Katana tokens for 1.5× Surge.'
                 }
             };
 
@@ -2815,15 +2839,22 @@
                 powerPhase: 0,
                 netRipple: 0,
                 ball: { active: false, sx: 0, sy: 0, tx: 0, ty: 0, prog: 0, speed: 5.5, isSweet: false, curve: 0 },
-                /* GTA 5 */
-                carLane: 1,
-                carVisualLane: 1,
-                carTilt: 0,
-                roadOffset: 0,
-                nitroCharge: 0,
-                nitroSurge: 0,
-                laneItems: [],
-                swipeStartX: null
+                /* Deadpool Subway Runner */
+                dpLane: 1,
+                dpVisLane: 1,
+                dpJumpY: 0,
+                dpJumpVy: 0,
+                dpSlideTimer: 0,
+                dpRunPhase: 0,
+                dpHitFlash: 0,
+                dpRailOffset: 0,
+                dpKatanaCharge: 0,
+                dpSurge: 0,
+                dpVaults: 0,
+                dpEntities: [],
+                dpSwipeX: null,
+                dpSwipeY: null,
+                dpSwipeDone: false
             };
 
             function getExpDifficulty() {
@@ -2861,7 +2892,8 @@
                     gameState.overdrive = true;
                     arcadeConsole.classList.add('overdrive');
                     SoundFX.playOverdrive();
-                    spawnSpark(cw * 0.5, ch * 0.24, 'OVERDRIVE 1.5×!', GAMES[gameState.mode].accent, true);
+                    const modeAccent = (TRIAL_MODES[gameState.mode] && TRIAL_MODES[gameState.mode].accent) || '#D9FF00';
+                    spawnSpark(cw * 0.5, ch * 0.24, 'OVERDRIVE 1.5×!', modeAccent, true);
                 }
                 hudCombo.textContent = 'x' + gameState.combo;
             }
@@ -2935,33 +2967,100 @@
                 }
             }
 
-            function spawnLaneItem() {
+            function spawnRunnerWave() {
                 const expScale = getExpDifficulty();
-                const lane = Math.floor(Math.random() * 3);
-                const copProb = Math.min(0.74, 0.58 + (expScale - 1) * 0.05);
-                const isCone = Math.random() < copProb;
-                const swerveDir = (isCone && expScale > 2.0 && Math.random() < 0.35)
-                    ? (lane === 0 ? 1 : lane === 2 ? -1 : (Math.random() < 0.5 ? -1 : 1))
-                    : 0;
-                gameState.laneItems.push({ lane: lane, y: -24, isCone: isCone, nearMissed: false, swerveDir: swerveDir, swerved: false });
+                const hasTrainChance = expScale > 1.3 ? 0.55 : 0.42;
+                const multiChance = expScale > 1.35 ? Math.min(0.68, 0.25 + (expScale - 1.2) * 0.24) : 0;
 
-                /* Escalating double-lane LSPD roadblocks (always leaves at least 1 clear lane) */
-                if (isCone && expScale > 1.45 && Math.random() < Math.min(0.48, (expScale - 1.35) * 0.22)) {
-                    const others = [0, 1, 2].filter(function (l) { return l !== lane; });
-                    const secondLane = others[Math.floor(Math.random() * others.length)];
-                    gameState.laneItems.push({ lane: secondLane, y: -24, isCone: true, nearMissed: false, swerveDir: 0, swerved: false });
-                } else if (!isCone && Math.random() < 0.45) {
-                    const others = [0, 1, 2].filter(function (l) { return l !== lane; });
-                    const copLane = others[Math.floor(Math.random() * others.length)];
-                    gameState.laneItems.push({ lane: copLane, y: -28, isCone: true, nearMissed: false, swerveDir: 0, swerved: false });
+                /* Build a safe 3-lane obstacle configuration (never blocks all 3 lanes with trains) */
+                const kinds = [null, null, null];
+                const obsCount = Math.random() < multiChance ? (expScale > 2.2 && Math.random() < 0.45 ? 3 : 2) : 1;
+                const lanes = [0, 1, 2];
+                for (let k = lanes.length - 1; k > 0; k--) {
+                    const j = Math.floor(Math.random() * (k + 1));
+                    const tmp = lanes[k]; lanes[k] = lanes[j]; lanes[j] = tmp;
                 }
+
+                let trainCount = 0;
+                for (let i = 0; i < obsCount; i++) {
+                    const ln = lanes[i];
+                    let type = 'low';
+                    const roll = Math.random();
+                    if (roll < hasTrainChance && trainCount < 2 && (obsCount < 3 || i < 2)) {
+                        type = 'train';
+                        trainCount++;
+                    } else {
+                        type = Math.random() < 0.52 ? 'low' : 'high';
+                    }
+                    kinds[ln] = type;
+                    gameState.dpEntities.push({ kind: type, lane: ln, z: 0.03, resolved: false });
+                }
+
+                /* Spawn coin trail or katana token on a free or vaultable lane */
+                const openLanes = [0, 1, 2].filter(function (l) { return kinds[l] === null || kinds[l] === 'low'; });
+                if (openLanes.length > 0) {
+                    const cLane = openLanes[Math.floor(Math.random() * openLanes.length)];
+                    const overBarrier = kinds[cLane] === 'low';
+                    const isKatana = !overBarrier && Math.random() < 0.19;
+                    if (overBarrier) {
+                        gameState.dpEntities.push({ kind: 'coin', lane: cLane, z: 0.03, isHigh: true, resolved: false });
+                    } else if (isKatana) {
+                        gameState.dpEntities.push({ kind: 'katana', lane: cLane, z: 0.03, isHigh: false, resolved: false });
+                    } else {
+                        const count = 2 + Math.floor(Math.random() * 2);
+                        for (let c = 0; c < count; c++) {
+                            gameState.dpEntities.push({ kind: 'coin', lane: cLane, z: Math.max(0.01, 0.03 - c * 0.045), isHigh: false, resolved: false });
+                        }
+                    }
+                }
+            }
+
+            function dpMove(dir) {
+                const next = Math.max(0, Math.min(2, gameState.dpLane + dir));
+                if (next !== gameState.dpLane) {
+                    gameState.dpLane = next;
+                    SoundFX.playShift();
+                }
+            }
+
+            function dpJump() {
+                if (gameState.dpJumpY <= 3) {
+                    gameState.dpJumpVy = 515;
+                    gameState.dpSlideTimer = 0;
+                    SoundFX.playCrack();
+                }
+            }
+
+            function dpSlide() {
+                if (gameState.dpJumpY > 4) {
+                    gameState.dpJumpVy = Math.min(gameState.dpJumpVy, -640);
+                }
+                gameState.dpSlideTimer = 0.60;
+                SoundFX.playShift();
+            }
+
+            function dpPerspective(z) {
+                const horizonY = ch * 0.24;
+                const groundY = ch - 18;
+                const p = Math.pow(Math.max(0.01, z), 1.45);
+                const topTrackW = Math.min(cw * 0.24, 150);
+                const botTrackW = Math.min(cw * 0.86, 560);
+                return {
+                    y: horizonY + p * (groundY - horizonY),
+                    trackW: topTrackW + p * (botTrackW - topTrackW),
+                    sc: 0.16 + p * 0.84
+                };
+            }
+
+            function dpLaneX(laneFloat, persp) {
+                return cw * 0.5 + (laneFloat - 1) * (persp.trackW / 3);
             }
 
             function syncMiniGameMode(key, stopRunning) {
                 gameState.mode = key;
                 const meta = TRIAL_META[key] || TRIAL_META.bgmi;
                 hudBest.textContent = getBestScore(key);
-                gtaLaneControls.classList.toggle('visible', key === 'gta5');
+                runnerControls.classList.toggle('visible', key === 'deadpool');
                 if (stopRunning && gameState.running) {
                     gameState.running = false;
                     gameState.paused = false;
@@ -3014,7 +3113,6 @@
                 gameState.shakeTrauma = 0;
                 gameState.flashAlpha = 0;
                 gameState.targets = [];
-                gameState.laneItems = [];
                 gameState.zoneShrink = 0;
                 gameState.ball.active = false;
                 gameState.netRipple = 0;
@@ -3024,19 +3122,28 @@
                 gameState.keeperTy = 0.45;
                 gameState.keeperSwitchCd = 0.2;
                 gameState.topBinsSide = Math.random() < 0.5 ? 'left' : 'right';
-                gameState.carLane = 1;
-                gameState.carVisualLane = 1;
-                gameState.carTilt = 0;
-                gameState.nitroCharge = 0;
-                gameState.nitroSurge = 0;
-                gameState.spawnCd = 0.06;
+                gameState.dpLane = 1;
+                gameState.dpVisLane = 1;
+                gameState.dpJumpY = 0;
+                gameState.dpJumpVy = 0;
+                gameState.dpSlideTimer = 0;
+                gameState.dpRunPhase = 0;
+                gameState.dpHitFlash = 0;
+                gameState.dpRailOffset = 0;
+                gameState.dpKatanaCharge = 0;
+                gameState.dpSurge = 0;
+                gameState.dpVaults = 0;
+                gameState.dpEntities = [];
+                gameState.dpSwipeX = null;
+                gameState.dpSwipeY = null;
+                gameState.dpSwipeDone = false;
+                gameState.spawnCd = 0.08;
                 gameState.lastTs = performance.now();
 
                 arcadeConsole.classList.remove('overdrive');
                 comboMeterFill.style.width = '0%';
                 overlayStats.classList.remove('visible');
                 if (typeof window.__hideLeaderboardSubmit === 'function') window.__hideLeaderboardSubmit();
-                updateLaneButtons();
 
                 hudScore.textContent = '0';
                 hudCombo.textContent = 'x1';
@@ -3052,7 +3159,8 @@
                 cancelAnimationFrame(gameState.rafId);
                 overlayStats.classList.remove('visible');
                 if (typeof window.__hideLeaderboardSubmit === 'function') window.__hideLeaderboardSubmit();
-                overlayKicker.textContent = GAMES[gameState.mode].name + ' // PAUSED';
+                const mInfo = TRIAL_MODES[gameState.mode] || TRIAL_MODES.bgmi;
+                overlayKicker.textContent = mInfo.name + ' // PAUSED';
                 overlayTitle.textContent = 'Loop Paused';
                 overlayDesc.textContent = reasonText || 'Game loop paused while out of view to save battery and preserve your timer.';
                 startTrialBtn.textContent = 'Resume Trial ⚡';
@@ -3064,7 +3172,7 @@
                 gameState.paused = false;
                 arcadeConsole.classList.remove('overdrive');
                 comboMeterFill.style.width = '0%';
-                const g = GAMES[gameState.mode];
+                const g = TRIAL_MODES[gameState.mode] || TRIAL_MODES.bgmi;
                 const prevBest = getBestScore(gameState.mode);
                 const isNew = gameState.score > prevBest;
                 if (isNew) {
@@ -3077,12 +3185,12 @@
                 const tier = gameState.score >= 600 ? '247 ACE' : gameState.score >= 340 ? 'S-TIER' : gameState.score >= 160 ? 'CONTENDER' : 'WARMING UP';
                 overlayKicker.textContent = g.name + ' // TRIAL COMPLETE — ' + tier;
                 overlayTitle.textContent = gameState.score + ' PTS' + (isNew ? ' ★ NEW BEST' : '');
-                overlayDesc.textContent = isNew ? 'Personal record updated on your Squad Signal card!' : 'Run it back or switch divisions to test another game mode.';
+                overlayDesc.textContent = isNew ? 'Personal record updated on your Squad Signal card!' : 'Run it back or switch trials to challenge another leaderboard.';
 
                 const pills = [];
-                if (gameState.mode === 'gta5') {
-                    pills.push('NITRO CELLS <strong>' + gameState.hits + '</strong>');
-                    pills.push('NEAR MISSES <strong>' + gameState.nearMisses + '</strong>');
+                if (gameState.mode === 'deadpool') {
+                    pills.push('TOKENS <strong>' + gameState.hits + '</strong>');
+                    pills.push('VAULTS/SLIDES <strong>' + gameState.dpVaults + '</strong>');
                 } else {
                     const acc = gameState.shots > 0 ? Math.round((gameState.hits / gameState.shots) * 100) + '%' : '0%';
                     pills.push('ACCURACY <strong>' + acc + '</strong>');
@@ -3100,9 +3208,326 @@
                 overlay.classList.remove('hidden');
             }
 
-            function updateLaneButtons() {
-                lanePadBtns.forEach(function (btn) {
-                    btn.classList.toggle('active-lane', Number(btn.getAttribute('data-lane')) === gameState.carLane);
+            function drawDeadpoolSprite(ts) {
+                const persp = dpPerspective(0.90);
+                const px = dpLaneX(gameState.dpVisLane, persp);
+                const baseY = persp.y;
+                const sc = persp.sc;
+                const tilt = (gameState.dpLane - gameState.dpVisLane) * 0.28;
+                const isSliding = gameState.dpSlideTimer > 0 && gameState.dpJumpY < 10;
+
+                if (gameState.dpHitFlash > 0 && Math.floor(ts / 45) % 2 === 0) return;
+
+                /* Ground shadow shrinks cleanly when jumping */
+                const shadowScale = Math.max(0.35, 1 - gameState.dpJumpY / 110);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                ctx.beginPath();
+                ctx.ellipse(px, baseY + 4, 22 * sc * shadowScale, 7 * sc * shadowScale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(px, baseY - gameState.dpJumpY);
+                ctx.rotate(tilt);
+
+                if (isSliding) {
+                    /* Low crouched Deadpool combat slide */
+                    ctx.strokeStyle = '#94A3B8';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -22); ctx.lineTo(-24, -30);
+                    ctx.moveTo(4, -22); ctx.lineTo(-14, -34);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#E11D48';
+                    drawRoundedRect(ctx, -20, -24, 34, 15, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#11131A';
+                    ctx.fillRect(-16, -22, 16, 11);
+                    ctx.fillStyle = '#E11D48';
+                    drawRoundedRect(ctx, 8, -14, 22, 8, 4);
+                    ctx.fill();
+
+                    /* Masked head low */
+                    ctx.fillStyle = '#E11D48';
+                    ctx.beginPath(); ctx.arc(8, -26, 10, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#0F1118';
+                    ctx.beginPath(); ctx.ellipse(12, -26, 4, 5, 0.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#FAFAFC';
+                    ctx.beginPath(); ctx.arc(13, -27, 2.2, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    const legSwing = gameState.dpJumpY > 6 ? 10 : Math.sin(gameState.dpRunPhase) * 10;
+                    const armSwing = gameState.dpJumpY > 6 ? -8 : Math.cos(gameState.dpRunPhase) * 9;
+
+                    /* Twin Crossed Katanas on Deadpool's Back */
+                    ctx.strokeStyle = '#CBD5E1';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-16, -62); ctx.lineTo(14, -22);
+                    ctx.moveTo(16, -62); ctx.lineTo(-14, -22);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#11131A';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(-18, -64); ctx.lineTo(-11, -55);
+                    ctx.moveTo(18, -64); ctx.lineTo(11, -55);
+                    ctx.stroke();
+
+                    /* Animated Running Legs + Boots */
+                    ctx.fillStyle = '#11131A';
+                    drawRoundedRect(ctx, -11, -24 + Math.max(-5, legSwing * 0.4), 8, 20, 4);
+                    ctx.fill();
+                    drawRoundedRect(ctx, 3, -24 + Math.max(-5, -legSwing * 0.4), 8, 20, 4);
+                    ctx.fill();
+                    ctx.fillStyle = '#E11D48';
+                    ctx.fillRect(-11, -18 + Math.max(-5, legSwing * 0.4), 8, 9);
+                    ctx.fillRect(3, -18 + Math.max(-5, -legSwing * 0.4), 8, 9);
+
+                    /* Crimson & Black Tactical Torso */
+                    ctx.fillStyle = '#E11D48';
+                    drawRoundedRect(ctx, -14, -44, 28, 25, 7);
+                    ctx.fill();
+                    ctx.fillStyle = '#11131A';
+                    ctx.fillRect(-13, -40, 6, 16);
+                    ctx.fillRect(7, -40, 6, 16);
+
+                    /* Utility Belt + Silver Buckle */
+                    ctx.fillStyle = '#451A03';
+                    ctx.fillRect(-14, -23, 28, 4.5);
+                    ctx.fillStyle = '#FACC15';
+                    ctx.fillRect(-3.5, -24, 7, 6);
+
+                    /* Swinging Arms */
+                    ctx.strokeStyle = '#E11D48';
+                    ctx.lineWidth = 6.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-13, -40); ctx.lineTo(-18, -26 + armSwing * 0.5);
+                    ctx.moveTo(13, -40); ctx.lineTo(18, -26 - armSwing * 0.5);
+                    ctx.stroke();
+
+                    /* Iconic Deadpool Masked Head + White Eyes */
+                    ctx.fillStyle = '#E11D48';
+                    ctx.beginPath();
+                    ctx.arc(0, -54, 12.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    /* Back-of-head mask patches & white eyes facing forward/up */
+                    ctx.fillStyle = '#0F1118';
+                    ctx.beginPath();
+                    ctx.ellipse(-4.8, -54, 3.6, 5.4, -0.22, 0, Math.PI * 2);
+                    ctx.ellipse(4.8, -54, 3.6, 5.4, 0.22, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FAFAFC';
+                    ctx.beginPath();
+                    ctx.moveTo(-7.2, -55.5); ctx.lineTo(-2.5, -53.5); ctx.lineTo(-6.2, -52);
+                    ctx.closePath(); ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(7.2, -55.5); ctx.lineTo(2.5, -53.5); ctx.lineTo(6.2, -52);
+                    ctx.closePath(); ctx.fill();
+                }
+
+                if (gameState.dpSurge > 0) {
+                    ctx.strokeStyle = 'rgba(225, 29, 72, 0.55)';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(0, isSliding ? -16 : -34, 30, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawRunnerEntity(e, ts) {
+                const persp = dpPerspective(e.z);
+                const ex = dpLaneX(e.lane, persp);
+                const ey = persp.y;
+                const sc = persp.sc;
+                const laneW = persp.trackW / 3;
+
+                if (e.kind === 'train') {
+                    const tw = laneW * 0.78;
+                    const th = 84 * sc;
+                    /* Perspective train roof */
+                    ctx.fillStyle = '#334155';
+                    ctx.beginPath();
+                    ctx.moveTo(ex - tw * 0.5, ey - th);
+                    ctx.lineTo(ex - tw * 0.41, ey - th - 14 * sc);
+                    ctx.lineTo(ex + tw * 0.41, ey - th - 14 * sc);
+                    ctx.lineTo(ex + tw * 0.5, ey - th);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    /* Main train front face */
+                    ctx.fillStyle = '#1E293B';
+                    drawRoundedRect(ctx, ex - tw * 0.5, ey - th, tw, th, Math.max(2, 6 * sc));
+                    ctx.fill();
+                    ctx.strokeStyle = '#E11D48';
+                    ctx.lineWidth = Math.max(1, 2 * sc);
+                    ctx.strokeRect(ex - tw * 0.46, ey - th + 4 * sc, tw * 0.92, th - 8 * sc);
+
+                    /* Windshield + Crimson Strike Stripe + Glowing Headlights */
+                    ctx.fillStyle = '#0B1120';
+                    ctx.fillRect(ex - tw * 0.36, ey - th + 10 * sc, tw * 0.72, th * 0.28);
+                    ctx.fillStyle = '#E11D48';
+                    ctx.fillRect(ex - tw * 0.46, ey - th * 0.46, tw * 0.92, th * 0.14);
+
+                    ctx.fillStyle = '#FACC15';
+                    ctx.beginPath();
+                    ctx.arc(ex - tw * 0.28, ey - 16 * sc, Math.max(1.5, 5.5 * sc), 0, Math.PI * 2);
+                    ctx.arc(ex + tw * 0.28, ey - 16 * sc, Math.max(1.5, 5.5 * sc), 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (e.kind === 'low') {
+                    const bw = laneW * 0.80;
+                    const bh = 28 * sc;
+                    ctx.fillStyle = '#1E293B';
+                    ctx.fillRect(ex - bw * 0.45, ey - 6 * sc, bw * 0.12, 6 * sc);
+                    ctx.fillRect(ex + bw * 0.33, ey - 6 * sc, bw * 0.12, 6 * sc);
+                    ctx.fillStyle = '#F59E0B';
+                    drawRoundedRect(ctx, ex - bw * 0.5, ey - bh, bw, bh * 0.78, Math.max(2, 4 * sc));
+                    ctx.fill();
+                    ctx.fillStyle = '#111827';
+                    ctx.fillRect(ex - bw * 0.35, ey - bh, bw * 0.18, bh * 0.78);
+                    ctx.fillRect(ex + bw * 0.17, ey - bh, bw * 0.18, bh * 0.78);
+                    if (sc > 0.38) {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = 'bold ' + Math.round(9 * sc) + 'px monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('JUMP', ex, ey - bh - 5 * sc);
+                    }
+                } else if (e.kind === 'high') {
+                    const bw = laneW * 0.84;
+                    const postH = 72 * sc;
+                    const barBottom = 34 * sc;
+                    /* Side support pillars leaving clear slide gap underneath */
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(ex - bw * 0.48, ey - postH, Math.max(2, 6 * sc), postH);
+                    ctx.fillRect(ex + bw * 0.48 - Math.max(2, 6 * sc), ey - postH, Math.max(2, 6 * sc), postH);
+                    /* Overhead crimson gantry crossbar */
+                    ctx.fillStyle = '#E11D48';
+                    drawRoundedRect(ctx, ex - bw * 0.5, ey - postH, bw, postH - barBottom, Math.max(2, 4 * sc));
+                    ctx.fill();
+                    ctx.strokeStyle = '#FAFAFC';
+                    ctx.lineWidth = Math.max(1, 1.5 * sc);
+                    ctx.strokeRect(ex - bw * 0.46, ey - postH + 4 * sc, bw * 0.92, (postH - barBottom) - 8 * sc);
+                    if (sc > 0.38) {
+                        ctx.fillStyle = '#FAFAFC';
+                        ctx.font = 'bold ' + Math.round(9.5 * sc) + 'px monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('▼ SLIDE', ex, ey - barBottom - (postH - barBottom) * 0.42);
+                    }
+                } else if (e.kind === 'katana') {
+                    const lift = (e.isHigh ? 46 : 16) * sc;
+                    const r = Math.max(4, 15 * sc);
+                    ctx.save();
+                    ctx.translate(ex, ey - lift);
+                    ctx.rotate(Math.sin(ts * 0.008) * 0.25);
+                    ctx.fillStyle = 'rgba(225, 29, 72, 0.28)';
+                    ctx.beginPath(); ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#E11D48';
+                    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#FAFAFC';
+                    ctx.lineWidth = Math.max(1.2, 2.2 * sc);
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.55, -r * 0.55); ctx.lineTo(r * 0.55, r * 0.55);
+                    ctx.moveTo(r * 0.55, -r * 0.55); ctx.lineTo(-r * 0.55, r * 0.55);
+                    ctx.stroke();
+                    ctx.restore();
+                } else {
+                    const lift = (e.isHigh ? 50 : 14) * sc;
+                    const r = Math.max(3, 12 * sc);
+                    const spinW = Math.max(0.35, Math.abs(Math.cos(ts * 0.007 + e.z * 6)));
+                    ctx.save();
+                    ctx.translate(ex, ey - lift);
+                    ctx.fillStyle = '#FACC15';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, r * spinW, r, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#FEF08A';
+                    ctx.lineWidth = Math.max(1, 1.5 * sc);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            function drawDeadpoolTrack(scroll) {
+                const horizonY = ch * 0.24;
+                const grad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
+                grad.addColorStop(0, '#12060B');
+                grad.addColorStop(1, '#2B0A16');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, cw, horizonY + 12);
+
+                /* Rooftop skyline & crimson subway tunnel portal */
+                ctx.fillStyle = '#09050A';
+                [0.08, 0.17, 0.26, 0.72, 0.83, 0.92].forEach(function (rx, idx) {
+                    const bh = 22 + ((idx * 19) % 30);
+                    ctx.fillRect(rx * cw - 16, horizonY - bh, 32, bh);
+                });
+
+                const pTop = dpPerspective(0.01);
+                const pBot = dpPerspective(1.0);
+                /* Perspective subway ground */
+                ctx.fillStyle = '#0A0B10';
+                ctx.fillRect(0, horizonY, cw, ch - horizonY);
+
+                /* Gravel track trapezoid */
+                ctx.fillStyle = '#151822';
+                ctx.beginPath();
+                ctx.moveTo(cw * 0.5 - pTop.trackW * 0.54, horizonY);
+                ctx.lineTo(cw * 0.5 + pTop.trackW * 0.54, horizonY);
+                ctx.lineTo(cw * 0.5 + pBot.trackW * 0.56, pBot.y + 18);
+                ctx.lineTo(cw * 0.5 - pBot.trackW * 0.56, pBot.y + 18);
+                ctx.closePath();
+                ctx.fill();
+
+                /* Subway tunnel arch around vanishing point */
+                ctx.fillStyle = '#050508';
+                ctx.beginPath();
+                ctx.arc(cw * 0.5, horizonY + 4, pTop.trackW * 0.56, Math.PI, 0);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(225, 29, 72, 0.65)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cw * 0.5, horizonY + 4, pTop.trackW * 0.56, Math.PI, 0);
+                ctx.stroke();
+
+                /* Rushing perspective railroad ties */
+                for (let t = 0; t < 12; t++) {
+                    const zTie = ((t / 12) + scroll) % 1;
+                    if (zTie < 0.04) continue;
+                    const pt = dpPerspective(zTie);
+                    ctx.fillStyle = 'rgba(71, 85, 105, ' + (0.25 + zTie * 0.45) + ')';
+                    ctx.fillRect(cw * 0.5 - pt.trackW * 0.50, pt.y - 2 * pt.sc, pt.trackW, Math.max(1.5, 4 * pt.sc));
+
+                    /* Flashing side tunnel columns */
+                    if (t % 3 === 0) {
+                        const colH = 38 * pt.sc;
+                        ctx.fillStyle = 'rgba(225, 29, 72, ' + (0.16 + zTie * 0.35) + ')';
+                        ctx.fillRect(cw * 0.5 - pt.trackW * 0.57, pt.y - colH, Math.max(2, 5 * pt.sc), colH);
+                        ctx.fillRect(cw * 0.5 + pt.trackW * 0.57 - Math.max(2, 5 * pt.sc), pt.y - colH, Math.max(2, 5 * pt.sc), colH);
+                    }
+                }
+
+                /* 3 Dual-rail steel subway tracks */
+                for (let l = 0; l < 3; l++) {
+                    [-0.18, 0.18].forEach(function (off) {
+                        ctx.strokeStyle = 'rgba(203, 213, 225, 0.42)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(dpLaneX(l + off, pTop), horizonY);
+                        ctx.lineTo(dpLaneX(l + off, pBot), pBot.y + 18);
+                        ctx.stroke();
+                    });
+                }
+
+                /* Lane divider stripes */
+                ctx.strokeStyle = 'rgba(225, 29, 72, 0.48)';
+                ctx.lineWidth = 2;
+                [0.5, 1.5].forEach(function (div) {
+                    ctx.beginPath();
+                    ctx.moveTo(dpLaneX(div, pTop), horizonY);
+                    ctx.lineTo(dpLaneX(div, pBot), pBot.y + 18);
+                    ctx.stroke();
                 });
             }
 
@@ -3200,22 +3625,8 @@
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fill();
                 } else {
-                    const skyH = ch * 0.28;
-                    const grad = ctx.createLinearGradient(0, 0, 0, skyH);
-                    grad.addColorStop(0, '#120822');
-                    grad.addColorStop(1, '#311038');
-                    ctx.fillStyle = grad;
-                    ctx.fillRect(0, 0, cw, skyH);
-
-                    ctx.fillStyle = '#0A0614';
-                    const blds = [0.06, 0.14, 0.22, 0.34, 0.45, 0.58, 0.71, 0.82, 0.91];
-                    blds.forEach(function (rx, idx) {
-                        const bh = 22 + ((idx * 17) % 34);
-                        ctx.fillRect(rx * cw - 14, skyH - bh, 28, bh);
-                    });
-
-                    ctx.fillStyle = '#08070D';
-                    ctx.fillRect(0, skyH, cw, ch - skyH);
+                    drawDeadpoolTrack(gameState.dpRailOffset);
+                    drawDeadpoolSprite(ts);
                 }
             }
 
@@ -3347,7 +3758,7 @@
 
                 updatePools(rawDt);
 
-                const g = GAMES[gameState.mode];
+                const g = TRIAL_MODES[gameState.mode] || TRIAL_MODES.bgmi;
                 ctx.save();
                 if (gameState.shakeTrauma > 0) {
                     const mag = gameState.shakeTrauma * gameState.shakeTrauma * 9;
@@ -3355,171 +3766,141 @@
                 }
 
                 ctx.clearRect(-20, -20, cw + 40, ch + 40);
-                drawGameBackdrop(gameState.mode);
+                if (gameState.mode !== 'deadpool') drawGameBackdrop(gameState.mode);
 
-                if (gameState.mode === 'gta5') {
-                    const skyH = ch * 0.28;
-                    const roadW = Math.min(cw * 0.78, 420);
-                    const roadL = (cw - roadW) / 2;
-                    const laneW = roadW / 3;
-                    if (gameState.nitroSurge > 0) gameState.nitroSurge = Math.max(0, gameState.nitroSurge - simDt);
+                if (gameState.mode === 'deadpool') {
+                    if (gameState.dpSurge > 0) gameState.dpSurge = Math.max(0, gameState.dpSurge - simDt);
+                    if (gameState.dpHitFlash > 0) gameState.dpHitFlash = Math.max(0, gameState.dpHitFlash - rawDt);
 
-                    const speedMult = (0.9 + 0.38 * expScale) * (gameState.nitroSurge > 0 ? 1.25 : 1);
-                    ctx.fillStyle = 'rgba(18, 16, 28, 0.92)';
-                    ctx.fillRect(roadL, skyH, roadW, ch - skyH);
-                    ctx.strokeStyle = gameState.nitroSurge > 0 ? '#D9FF00' : '#A855F7';
-                    ctx.lineWidth = 2.5;
-                    ctx.strokeRect(roadL, skyH, roadW, ch - skyH + 2);
+                    const zSpeed = (0.50 + 0.27 * expScale) * (gameState.dpSurge > 0 ? 1.18 : 1);
+                    gameState.dpRailOffset = (gameState.dpRailOffset + simDt * zSpeed * 2.2) % (1 / 12);
+                    gameState.dpRunPhase += simDt * (11 + expScale * 3.8);
 
-                    gameState.roadOffset = (gameState.roadOffset + simDt * 310 * speedMult) % 64;
-                    ctx.fillStyle = '#1E1132';
-                    for (let py = skyH + gameState.roadOffset; py < ch; py += 64) {
-                        ctx.fillRect(roadL - 20, py, 6, 18);
-                        ctx.fillRect(roadL + roadW + 14, py, 6, 18);
+                    /* Vertical Jump & Slide Physics */
+                    if (gameState.dpJumpY > 0 || gameState.dpJumpVy !== 0) {
+                        gameState.dpJumpY += gameState.dpJumpVy * simDt;
+                        gameState.dpJumpVy -= 1540 * simDt;
+                        if (gameState.dpJumpY <= 0) {
+                            gameState.dpJumpY = 0;
+                            gameState.dpJumpVy = 0;
+                        }
                     }
-
-                    ctx.setLineDash([22, 22]);
-                    ctx.lineDashOffset = -gameState.roadOffset;
-                    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-                    ctx.lineWidth = 2;
-                    for (let i = 1; i <= 2; i++) {
-                        ctx.beginPath();
-                        ctx.moveTo(roadL + laneW * i, skyH);
-                        ctx.lineTo(roadL + laneW * i, ch);
-                        ctx.stroke();
+                    if (gameState.dpSlideTimer > 0) {
+                        gameState.dpSlideTimer = Math.max(0, gameState.dpSlideTimer - simDt);
                     }
-                    ctx.setLineDash([]);
+                    gameState.dpVisLane += (gameState.dpLane - gameState.dpVisLane) * Math.min(1, simDt * 20);
+
+                    drawDeadpoolTrack(gameState.dpRailOffset);
+
+                    if (gameState.dpSurge > 0 && Math.random() < 0.7) {
+                        const sp = dpPerspective(0.90);
+                        emitParticles(dpLaneX(gameState.dpVisLane, sp), sp.y - gameState.dpJumpY - 12, '#E11D48', 1, 90);
+                    }
 
                     gameState.spawnCd -= simDt;
                     if (gameState.spawnCd <= 0) {
-                        spawnLaneItem();
-                        gameState.spawnCd = Math.max(0.14, 0.42 / (0.75 + 0.35 * expScale));
+                        spawnRunnerWave();
+                        gameState.spawnCd = Math.max(0.24, 0.62 / (0.78 + 0.34 * expScale));
                     }
 
-                    const prevVis = gameState.carVisualLane;
-                    gameState.carVisualLane += (gameState.carLane - gameState.carVisualLane) * Math.min(1, simDt * 18);
-                    gameState.carTilt = (gameState.carLane - prevVis) * 0.35;
+                    /* Advance entities toward camera & evaluate collisions at Deadpool's rail depth (z ≈ 0.90) */
+                    for (let i = gameState.dpEntities.length - 1; i >= 0; i--) {
+                        const e = gameState.dpEntities[i];
+                        e.z += simDt * zSpeed;
 
-                    const carY = ch - 48;
-                    const carX = roadL + laneW * (gameState.carVisualLane + 0.5);
+                        if (!e.resolved && e.z >= 0.85 && e.z <= 0.95) {
+                            const hitP = dpPerspective(e.z);
+                            const ex = dpLaneX(e.lane, hitP);
+                            const ey = hitP.y;
 
-                    if (Math.random() < (gameState.nitroSurge > 0 ? 0.9 : 0.4)) {
-                        emitParticles(carX - 7, carY + 23, gameState.nitroSurge > 0 ? '#D9FF00' : '#A855F7', 1, 75);
-                        emitParticles(carX + 7, carY + 23, gameState.nitroSurge > 0 ? '#D9FF00' : '#FF2A4B', 1, 75);
-                    }
-
-                    const sirenPhase = Math.floor(ts / 120) % 2;
-                    for (let i = gameState.laneItems.length - 1; i >= 0; i--) {
-                        const it = gameState.laneItems[i];
-                        if (it.y < skyH) it.y = skyH;
-                        it.y += simDt * 300 * speedMult;
-                        if (it.isCone && it.swerveDir && !it.swerved && it.y > skyH + (ch - skyH) * 0.34) {
-                            it.swerved = true;
-                            const nextLane = Math.max(0, Math.min(2, it.lane + it.swerveDir));
-                            const occupied = gameState.laneItems.some(function (other) {
-                                return other !== it && other.lane === nextLane && Math.abs(other.y - it.y) < 50;
-                            });
-                            if (!occupied) it.lane = nextLane;
-                        }
-                        const ix = roadL + laneW * (it.lane + 0.5);
-
-                        if (it.isCone) {
-                            ctx.fillStyle = '#111827';
-                            drawRoundedRect(ctx, ix - 22, it.y - 12, 44, 24, 5);
-                            ctx.fill();
-                            ctx.fillStyle = '#F8FAFC';
-                            ctx.fillRect(ix - 10, it.y - 11, 20, 22);
-                            ctx.fillStyle = sirenPhase === 0 ? '#FF2A4B' : '#38BDF8';
-                            ctx.fillRect(ix - 9, it.y - 4, 8, 8);
-                            ctx.fillStyle = sirenPhase === 0 ? '#38BDF8' : '#FF2A4B';
-                            ctx.fillRect(ix + 1, it.y - 4, 8, 8);
-                            if (it.swerveDir && !it.swerved) {
-                                ctx.fillStyle = '#FACC15';
-                                ctx.font = 'bold 10px monospace';
-                                ctx.textAlign = 'center';
-                                ctx.fillText(it.swerveDir > 0 ? '▶' : '◀', ix + it.swerveDir * 28, it.y + 3);
-                            }
-                        } else {
-                            ctx.fillStyle = '#D9FF00';
-                            ctx.beginPath();
-                            ctx.arc(ix, it.y, 13, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.fillStyle = '#07070A';
-                            ctx.font = 'bold 12px monospace';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText('$', ix, it.y + 0.5);
-                        }
-
-                        if (it.lane === gameState.carLane && Math.abs(it.y - carY) < 26) {
-                            if (it.isCone) {
-                                resetCombo();
-                                gameState.nitroCharge = 0;
-                                gameState.nitroSurge = 0;
-                                gameState.score = Math.max(0, gameState.score - 45);
-                                addTrauma(0.65, 0.032);
-                                emitParticles(ix, carY, '#FF2A4B', 16, 260);
-                                emitRing(ix, carY, '#FF2A4B', 64);
-                                spawnSpark(ix, carY - 22, '-45 BUSTED!', '#FF2A4B', true);
-                                SoundFX.playMiss();
-                            } else {
-                                const mult = gameState.combo * (gameState.overdrive ? 1.5 : 1) * (gameState.nitroSurge > 0 ? 1.5 : 1);
-                                const pts = Math.round(18 * mult);
-                                gameState.score += pts;
-                                gameState.hits++;
-                                gameState.nitroCharge++;
-                                bumpCombo(1);
-                                emitParticles(ix, carY - 8, '#D9FF00', 12, 200);
-                                emitRing(ix, carY - 8, '#D9FF00', 48);
-                                spawnSpark(ix, carY - 22, '+$' + pts, '#D9FF00');
-                                if (gameState.nitroCharge >= 3) {
-                                    gameState.nitroCharge = 0;
-                                    gameState.nitroSurge = 3.0;
-                                    SoundFX.playOverdrive();
-                                    spawnSpark(cw * 0.5, ch * 0.4, 'NITRO SURGE!', '#D9FF00', true);
-                                } else {
-                                    SoundFX.playHit(gameState.combo, false);
+                            if (e.kind === 'coin' || e.kind === 'katana') {
+                                if (e.lane === gameState.dpLane) {
+                                    const yOk = e.isHigh ? (gameState.dpJumpY >= 14) : (gameState.dpJumpY < 42);
+                                    if (yOk) {
+                                        e.resolved = true;
+                                        const mult = gameState.combo * (gameState.overdrive ? 1.5 : 1) * (gameState.dpSurge > 0 ? 1.5 : 1);
+                                        const pts = Math.round((e.kind === 'katana' ? 28 : (e.isHigh ? 22 : 14)) * mult);
+                                        gameState.score += pts;
+                                        gameState.hits++;
+                                        bumpCombo(1);
+                                        if (e.kind === 'katana') {
+                                            gameState.dpKatanaCharge++;
+                                            emitParticles(ex, ey - 20, '#E11D48', 14, 210);
+                                            emitRing(ex, ey - 20, '#E11D48', 54);
+                                            if (gameState.dpKatanaCharge >= 3) {
+                                                gameState.dpKatanaCharge = 0;
+                                                gameState.dpSurge = 3.2;
+                                                SoundFX.playOverdrive();
+                                                spawnSpark(cw * 0.5, ch * 0.42, 'MAX EFFORT! 1.5×', '#E11D48', true);
+                                            } else {
+                                                spawnSpark(ex, ey - 26, 'KATANA +' + pts, '#E11D48');
+                                                SoundFX.playHit(gameState.combo, true);
+                                            }
+                                        } else {
+                                            emitParticles(ex, ey - 18, '#FACC15', 8, 160);
+                                            spawnSpark(ex, ey - 24, '+' + pts, '#FACC15');
+                                            SoundFX.playHit(gameState.combo, false);
+                                        }
+                                        hudScore.textContent = gameState.score;
+                                        gameState.dpEntities.splice(i, 1);
+                                        continue;
+                                    }
                                 }
+                            } else if (e.lane === gameState.dpLane) {
+                                const cleared = (e.kind === 'low' && gameState.dpJumpY >= 22) ||
+                                    (e.kind === 'high' && gameState.dpSlideTimer > 0 && gameState.dpJumpY < 16);
+                                if (cleared) {
+                                    e.resolved = true;
+                                    gameState.dpVaults++;
+                                    const vPts = Math.round(22 * gameState.combo * (gameState.overdrive ? 1.5 : 1));
+                                    gameState.score += vPts;
+                                    gameState.comboTimer = Math.min(decayWindow, gameState.comboTimer + 0.35);
+                                    hudScore.textContent = gameState.score;
+                                    SoundFX.playNearMiss();
+                                    spawnSpark(ex, ey - 42, (e.kind === 'low' ? 'VAULT +' : 'SLIDE +') + vPts, '#38BDF8');
+                                } else if (gameState.dpHitFlash <= 0) {
+                                    e.resolved = true;
+                                    gameState.dpHitFlash = 0.45;
+                                    resetCombo();
+                                    gameState.dpKatanaCharge = 0;
+                                    gameState.dpSurge = 0;
+                                    gameState.score = Math.max(0, gameState.score - 50);
+                                    gameState.flashColor = '#E11D48';
+                                    gameState.flashAlpha = 0.24;
+                                    addTrauma(0.65, 0.032);
+                                    emitParticles(ex, ey - 20, '#E11D48', 16, 250);
+                                    emitRing(ex, ey - 20, '#E11D48', 62);
+                                    const quip = Math.random() < 0.5 ? 'MY LEG! -50' : 'OUCH! -50';
+                                    spawnSpark(ex, ey - 36, quip, '#FF2A4B', true);
+                                    SoundFX.playMiss();
+                                    hudScore.textContent = gameState.score;
+                                } else {
+                                    e.resolved = true;
+                                }
+                            } else {
+                                e.resolved = true;
                             }
-                            hudScore.textContent = gameState.score;
-                            gameState.laneItems.splice(i, 1);
-                            continue;
                         }
 
-                        if (it.isCone && !it.nearMissed && Math.abs(it.lane - gameState.carLane) === 1 && Math.abs(it.y - carY) < 16) {
-                            it.nearMissed = true;
-                            gameState.nearMisses++;
-                            const nmPts = 14 * gameState.combo;
-                            gameState.score += nmPts;
-                            gameState.comboTimer = Math.min(decayWindow, gameState.comboTimer + 0.45);
-                            hudScore.textContent = gameState.score;
-                            SoundFX.playNearMiss();
-                            spawnSpark(carX, carY - 30, 'NEAR MISS +' + nmPts, '#38BDF8');
-                        }
-
-                        if (it.y > ch + 30) gameState.laneItems.splice(i, 1);
+                        if (e.z > 1.12) gameState.dpEntities.splice(i, 1);
                     }
 
-                    ctx.save();
-                    ctx.translate(carX, carY);
-                    ctx.rotate(gameState.carTilt);
-                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-                    ctx.beginPath();
-                    ctx.moveTo(-12, -22); ctx.lineTo(-28, -72); ctx.lineTo(28, -72); ctx.lineTo(12, -22);
-                    ctx.closePath(); ctx.fill();
+                    /* Depth-sorted 3D rendering: background objects, Deadpool at z=0.90, foreground objects */
+                    gameState.dpEntities.sort(function (a, b) { return a.z - b.z; });
+                    let drewDeadpool = false;
+                    for (let i = 0; i < gameState.dpEntities.length; i++) {
+                        const e = gameState.dpEntities[i];
+                        if (!drewDeadpool && e.z > 0.90) {
+                            drawDeadpoolSprite(ts);
+                            drewDeadpool = true;
+                        }
+                        drawRunnerEntity(e, ts);
+                    }
+                    if (!drewDeadpool) drawDeadpoolSprite(ts);
 
-                    ctx.fillStyle = gameState.nitroSurge > 0 ? '#D9FF00' : g.accent;
-                    drawRoundedRect(ctx, -16, -22, 32, 44, 8);
-                    ctx.fill();
-                    ctx.fillStyle = '#07070A';
-                    ctx.fillRect(-11, -11, 22, 13);
-                    ctx.fillStyle = '#FF2A4B';
-                    ctx.fillRect(-13, 18, 8, 3);
-                    ctx.fillRect(5, 18, 8, 3);
-                    ctx.restore();
-
+                    /* Katana Surge Charge HUD (top-left) */
                     for (let c = 0; c < 3; c++) {
-                        ctx.fillStyle = c < gameState.nitroCharge || gameState.nitroSurge > 0 ? '#D9FF00' : 'rgba(255,255,255,0.18)';
+                        ctx.fillStyle = c < gameState.dpKatanaCharge || gameState.dpSurge > 0 ? '#E11D48' : 'rgba(255,255,255,0.18)';
                         drawRoundedRect(ctx, 14 + c * 22, 14, 18, 6, 3);
                         ctx.fill();
                     }
@@ -3856,16 +4237,7 @@
                 gameState.aimY = y;
                 gameState.reticleFlare = 1;
 
-                if (gameState.mode === 'gta5') {
-                    const roadW = Math.min(cw * 0.78, 420);
-                    const roadL = (cw - roadW) / 2;
-                    const rel = x - roadL;
-                    const nextLane = rel < roadW / 3 ? 0 : rel < (roadW * 2) / 3 ? 1 : 2;
-                    if (nextLane !== gameState.carLane) {
-                        gameState.carLane = nextLane;
-                        updateLaneButtons();
-                        SoundFX.playShift();
-                    }
+                if (gameState.mode === 'deadpool') {
                     return;
                 }
 
@@ -3964,7 +4336,7 @@
                         }
                         bumpCombo(1);
 
-                        const fxColor = isCrit ? '#FACC15' : GAMES[gameState.mode].accent;
+                        const fxColor = isCrit ? '#FACC15' : ((TRIAL_MODES[gameState.mode] && TRIAL_MODES[gameState.mode].accent) || '#D9FF00');
                         addTrauma(isCrit ? 0.38 : 0.16, isCrit ? 0.026 : 0);
                         emitParticles(t.x, t.y, fxColor, isCrit ? 18 : 10, isCrit ? 260 : 180);
                         emitRing(t.x, t.y, fxColor, isCrit ? 64 : 46);
@@ -3984,52 +4356,82 @@
                 const rect = clutchCanvas.getBoundingClientRect();
                 gameState.aimX = e.clientX - rect.left;
                 gameState.aimY = e.clientY - rect.top;
+
+                if (gameState.running && !gameState.paused && gameState.mode === 'deadpool' && gameState.dpSwipeX !== null && !gameState.dpSwipeDone) {
+                    const dx = e.clientX - gameState.dpSwipeX;
+                    const dy = e.clientY - gameState.dpSwipeY;
+                    if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+                        gameState.dpSwipeDone = true;
+                        if (Math.abs(dx) > Math.abs(dy)) {
+                            dpMove(dx < 0 ? -1 : 1);
+                        } else if (dy < 0) {
+                            dpJump();
+                        } else {
+                            dpSlide();
+                        }
+                    }
+                }
             });
 
             clutchCanvas.addEventListener('pointerdown', function (e) {
-                if (gameState.mode === 'gta5') gameState.swipeStartX = e.clientX;
+                if (gameState.mode === 'deadpool') {
+                    gameState.dpSwipeX = e.clientX;
+                    gameState.dpSwipeY = e.clientY;
+                    gameState.dpSwipeDone = false;
+                    return;
+                }
                 handleCanvasHit(e.clientX, e.clientY);
             });
 
             clutchCanvas.addEventListener('pointerup', function (e) {
-                if (gameState.running && gameState.mode === 'gta5' && gameState.swipeStartX !== null) {
-                    const dx = e.clientX - gameState.swipeStartX;
-                    if (Math.abs(dx) > 26) {
-                        const prev = gameState.carLane;
-                        gameState.carLane = dx < 0 ? Math.max(0, gameState.carLane - 1) : Math.min(2, gameState.carLane + 1);
-                        if (gameState.carLane !== prev) {
-                            updateLaneButtons();
-                            SoundFX.playShift();
+                if (gameState.running && !gameState.paused && gameState.mode === 'deadpool' && gameState.dpSwipeX !== null) {
+                    if (!gameState.dpSwipeDone) {
+                        const rect = clutchCanvas.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        if (x < cw * 0.33) {
+                            dpMove(-1);
+                        } else if (x > cw * 0.67) {
+                            dpMove(1);
+                        } else if (y > ch * 0.70) {
+                            dpSlide();
+                        } else {
+                            dpJump();
                         }
                     }
                 }
-                gameState.swipeStartX = null;
+                gameState.dpSwipeX = null;
+                gameState.dpSwipeY = null;
+                gameState.dpSwipeDone = false;
             });
 
             startTrialBtn.addEventListener('click', startTrial);
 
-            lanePadBtns.forEach(function (btn) {
+            runnerActionBtns.forEach(function (btn) {
                 btn.addEventListener('pointerdown', function (e) {
                     e.preventDefault();
-                    const nextLane = Number(btn.getAttribute('data-lane'));
-                    if (nextLane !== gameState.carLane) {
-                        gameState.carLane = nextLane;
-                        updateLaneButtons();
-                        SoundFX.playShift();
-                    }
+                    if (!gameState.running || gameState.paused || gameState.mode !== 'deadpool') return;
+                    const act = btn.getAttribute('data-action');
+                    if (act === 'left') dpMove(-1);
+                    else if (act === 'right') dpMove(1);
+                    else if (act === 'jump') dpJump();
+                    else if (act === 'slide') dpSlide();
                 });
             });
 
             document.addEventListener('keydown', function (e) {
-                if (!gameState.running || gameState.paused || gameState.mode !== 'gta5') return;
+                if (!gameState.running || gameState.paused || gameState.mode !== 'deadpool') return;
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                    const prev = gameState.carLane;
-                    gameState.carLane = Math.max(0, gameState.carLane - 1);
-                    if (gameState.carLane !== prev) { updateLaneButtons(); SoundFX.playShift(); }
+                    dpMove(-1);
                 } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                    const prev = gameState.carLane;
-                    gameState.carLane = Math.min(2, gameState.carLane + 1);
-                    if (gameState.carLane !== prev) { updateLaneButtons(); SoundFX.playShift(); }
+                    dpMove(1);
+                } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+                    e.preventDefault();
+                    dpJump();
+                } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                    e.preventDefault();
+                    dpSlide();
                 }
             });
 
@@ -4065,7 +4467,7 @@
             };
             const FIREBASE_SDK_BASE = 'https://www.gstatic.com/firebasejs/11.6.0/';
             const LB_CACHE_TTL_MS = 180000;
-            const ALLOWED_GAME_IDS = ['bgmi', 'codm', 'fcm', 'gta5'];
+            const ALLOWED_GAME_IDS = ['bgmi', 'codm', 'fcm', 'deadpool'];
             const BAD_ALIAS_WORDS = [
                 'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'cock', 'pussy',
                 'cunt', 'whore', 'slut', 'nigger', 'nigga', 'faggot', 'fag', 'retard',
@@ -4167,7 +4569,7 @@
 
             function renderLeaderboard(gameId, items, statusLabel) {
                 if (!lbList) return;
-                const gName = (GAMES[gameId] && GAMES[gameId].name) ? GAMES[gameId].name : gameId.toUpperCase();
+                const gName = (TRIAL_MODES[gameId] && TRIAL_MODES[gameId].name) ? TRIAL_MODES[gameId].name : gameId.toUpperCase();
                 if (lbTitle) lbTitle.textContent = 'TOP 5 // ' + gName + ' LEADERBOARD';
                 if (lbStatus && statusLabel) lbStatus.textContent = statusLabel;
 
@@ -4212,7 +4614,7 @@
             function describeFirebaseError(err) {
                 const code = (err && err.code) ? String(err.code) : '';
                 if (code.indexOf('permission-denied') !== -1) {
-                    const cap = (pendingGameId === 'fcm' || pendingGameId === 'gta5') ? 25000 : 20000;
+                    const cap = (pendingGameId === 'fcm' || pendingGameId === 'deadpool') ? 25000 : 20000;
                     if (pendingScore > cap) return 'Score exceeds ' + cap + ' leaderboard limit—play a new round!';
                     return 'Permission denied by Firestore rules.';
                 }
@@ -4228,7 +4630,7 @@
 
             async function loadLeaderboard(gameId, forceRefresh) {
                 if (ALLOWED_GAME_IDS.indexOf(gameId) === -1) return [];
-                const gName = GAMES[gameId] ? GAMES[gameId].name : gameId.toUpperCase();
+                const gName = TRIAL_MODES[gameId] ? TRIAL_MODES[gameId].name : gameId.toUpperCase();
                 if (lbTitle) lbTitle.textContent = 'TOP 5 // ' + gName + ' LEADERBOARD';
 
                 const cached = readLbCache(gameId);
@@ -4372,7 +4774,7 @@
                         const updatedTop = await loadLeaderboard(pendingGameId, true);
                         const myRank = updatedTop.findIndex(function (x) { return x.uid === uid; });
                         lbSubmitMsg.textContent = myRank !== -1
-                            ? 'Saved! Ranked #' + (myRank + 1) + ' on ' + (GAMES[pendingGameId] ? GAMES[pendingGameId].name : pendingGameId) + ' Top 5 below.'
+                            ? 'Saved! Ranked #' + (myRank + 1) + ' on ' + (TRIAL_MODES[pendingGameId] ? TRIAL_MODES[pendingGameId].name : pendingGameId) + ' Top 5 below.'
                             : 'Saved! Personal best recorded below.';
                     } catch (err) {
                         lbSubmitMsg.textContent = describeFirebaseError(err);

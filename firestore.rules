@@ -4,14 +4,14 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isValidGame(gameId) {
-      return gameId in ['bgmi', 'codm', 'fcm', 'gta5'];
+      return gameId in ['bgmi', 'codm', 'fcm', 'deadpool'];
     }
 
     function maxScoreForGame(gameId) {
-      return gameId == 'bgmi' ? 20000
-           : gameId == 'codm' ? 20000
-           : gameId == 'fcm'  ? 25000
-           : gameId == 'gta5' ? 25000
+      return gameId == 'bgmi'     ? 20000
+           : gameId == 'codm'     ? 20000
+           : gameId == 'fcm'      ? 25000
+           : gameId == 'deadpool' ? 25000
            : 0;
     }
 
