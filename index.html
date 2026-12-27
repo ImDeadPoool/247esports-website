@@ -5901,6 +5901,7 @@
                 } else {
                     vis = true;
                     scheduleHolo();
+                }
                 document.addEventListener('visibilitychange', function () {
                     if (!document.hidden && vis) scheduleHolo();
                 });
@@ -5940,8 +5941,13 @@
                         }
                     }, { threshold: 0.15 });
                     vObs.observe(vid);
+                }
                 document.addEventListener('visibilitychange', function () {
-                    if (!document.hidden && vis) scheduleHolo();
+                    if (!document.hidden && !vid.classList.contains('hidden-media')) {
+                        vid.play().catch(function () {});
+                    } else if (document.hidden && !vid.paused) {
+                        vid.pause();
+                    }
                 });
             })();
 
