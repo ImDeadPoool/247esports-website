@@ -516,36 +516,45 @@
 
         .console-visual {
             display: grid;
-            grid-template-columns: 112px 1fr;
+            grid-template-columns: 184px 1fr;
             gap: 18px;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             position: relative;
             z-index: 1;
         }
 
-        .svg-hud-ring {
-            width: 112px;
-            height: 112px;
-            border-radius: 18px;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(var(--active-rgb), 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .hero-radar-box {
+            width: 184px;
+            height: 184px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(var(--active-rgb), 0.14) 0%, rgba(5, 7, 12, 0.92) 72%);
+            border: 1.5px solid rgba(var(--active-rgb), 0.45);
+            box-shadow: 0 0 32px rgba(var(--active-rgb), 0.14), inset 0 0 24px rgba(0, 0, 0, 0.8);
             position: relative;
             overflow: hidden;
+            cursor: crosshair;
+            touch-action: manipulation;
         }
 
-        .svg-hud-ring svg {
-            width: 78px;
-            height: 78px;
+        #heroRadarCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .radar-hint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.46);
+            border: 1px solid rgba(var(--active-rgb), 0.35);
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
             color: var(--active);
-            transition: transform 0.35s ease, color 0.35s ease;
-        }
-
-        .hero-console:hover .svg-hud-ring svg {
-            transform: scale(1.08) rotate(4deg);
+            margin-bottom: 8px;
         }
 
         .console-info h2 {
@@ -790,11 +799,88 @@
         }
 
         .deck-stage-desc {
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             color: var(--text-secondary);
-            max-width: 660px;
+            max-width: 680px;
             position: relative;
             z-index: 1;
+        }
+
+        /* Interactive War-Table Blueprint Canvas */
+        .deck-holo-box {
+            border-radius: 16px;
+            background: rgba(5, 7, 11, 0.72);
+            border: 1px solid rgba(var(--active-rgb), 0.28);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .deck-tactic-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .deck-tactic-label {
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--active);
+        }
+
+        .tactic-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tactic-pill {
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .tactic-pill.active,
+        .tactic-pill:hover {
+            background: var(--active);
+            color: #07070A;
+            border-color: var(--active);
+        }
+
+        #deckHoloCanvas {
+            width: 100%;
+            height: 148px;
+            border-radius: 11px;
+            background: #04060A;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: crosshair;
+            touch-action: manipulation;
+        }
+
+        .deck-holo-note {
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
         }
 
         .deck-highlights {
@@ -1326,6 +1412,24 @@
             max-width: 450px;
         }
 
+        .portal-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .portal-spec-chip {
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
         .portal-cta {
             display: inline-flex;
             align-items: center;
@@ -1342,51 +1446,132 @@
             box-shadow: 0 10px 26px rgba(var(--active-rgb), 0.25);
         }
 
-        .sidekick-portal:hover .portal-cta {
+        .portal-cta:hover {
             background: #FFFFFF;
             transform: translateX(4px);
         }
 
         .portal-visual {
             height: 100%;
-            min-height: 320px;
+            min-height: 360px;
+            padding: 24px;
             position: relative;
             overflow: hidden;
             background: #060811;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
         }
 
-        .portal-visual img {
+        .portal-bg-img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.4s ease;
+            opacity: 0.28;
+            filter: blur(2px) saturate(130%);
+            transition: transform 0.5s ease;
         }
 
-        .sidekick-portal:hover .portal-visual img { transform: scale(1.04); }
+        .sidekick-portal:hover .portal-bg-img { transform: scale(1.04); }
 
         .portal-visual::before {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(13, 15, 21, 0.85) 0%, rgba(13, 15, 21, 0.25) 26%, transparent 52%);
+            background: linear-gradient(90deg, rgba(13, 15, 21, 0.88) 0%, rgba(13, 15, 21, 0.45) 35%, rgba(7, 8, 13, 0.55) 100%);
             z-index: 1;
             pointer-events: none;
         }
 
-        /* --- INTERACTIVE SQUAD SIGNAL CHECK-IN --- */
+        .portal-phone-frame {
+            position: relative;
+            z-index: 2;
+            width: 184px;
+            aspect-ratio: 9 / 17.5;
+            padding: 7px;
+            border-radius: 26px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(20, 24, 34, 0.92) 45%, rgba(var(--active-rgb), 0.22) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), 0 0 28px rgba(var(--active-rgb), 0.2);
+            transform: perspective(900px) rotateY(-8deg) rotateX(3deg);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .sidekick-portal:hover .portal-phone-frame {
+            transform: perspective(900px) rotateY(-2deg) rotateX(0deg) translateY(-4px);
+        }
+
+        .portal-phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #040508;
+            position: relative;
+        }
+
+        .portal-phone-screen video,
+        .portal-phone-screen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        .portal-phone-screen .hidden-media {
+            display: none;
+        }
+
+        .portal-screen-tabs {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .screen-tab-pill {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(8, 10, 16, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: all 0.18s ease;
+        }
+
+        .screen-tab-pill.active,
+        .screen-tab-pill:hover {
+            background: var(--active);
+            color: #07070A;
+            border-color: var(--active);
+        }
+
+        /* --- HOLOGRAPHIC OPERATIVE CARD FORGE (SQUAD SIGNAL) --- */
         .signal-grid {
             display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
+            grid-template-columns: 1fr 1.08fr;
             gap: 24px;
             align-items: stretch;
         }
 
         .signal-builder,
         .signal-preview {
-            padding: 28px;
+            padding: 26px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
         }
 
         .signal-group-label {
@@ -1399,6 +1584,29 @@
             margin-bottom: 8px;
             position: relative;
             z-index: 1;
+        }
+
+        .card-alias-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px 14px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            outline: none;
+            position: relative;
+            z-index: 1;
+            transition: border-color 0.2s ease;
+        }
+
+        .card-alias-input:focus {
+            border-color: var(--active);
         }
 
         .signal-pills {
@@ -1433,21 +1641,95 @@
             justify-content: space-between;
         }
 
+        .card-forge-stage {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            aspect-ratio: 16 / 9.33;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(var(--active-rgb), 0.5);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65);
+            background: #05070B;
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease;
+        }
+
+        #cardForgeCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
         .callout-card {
-            padding: 18px;
-            border-radius: 14px;
-            background: rgba(0, 0, 0, 0.38);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             font-family: var(--font-mono);
-            font-size: 0.8rem;
-            line-height: 1.6;
-            color: var(--text-secondary);
+            font-size: 0.72rem;
+            line-height: 1.5;
+            color: var(--text-muted);
             position: relative;
             z-index: 1;
         }
 
         .callout-card strong {
             color: var(--active);
+        }
+
+        .signal-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- DREAM VISION ROADMAP RAIL --- */
+        .vision-section {
+            padding: 20px 0 64px;
+        }
+
+        .vision-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .vision-card {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .vision-phase {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--active);
+            position: relative;
+            z-index: 1;
+        }
+
+        .vision-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.55rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .vision-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
         }
 
         /* --- FOOTER --- */
@@ -1512,6 +1794,10 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
+            .vision-grid {
+                grid-template-columns: 1fr;
+            }
+
             .section-top {
                 flex-direction: column;
                 align-items: flex-start;
@@ -1523,10 +1809,10 @@
 
             .portal-visual {
                 min-height: 0;
-                aspect-ratio: 16 / 9;
+                padding: 26px 18px;
             }
             .portal-visual::before {
-                background: linear-gradient(180deg, rgba(13, 15, 21, 0.75) 0%, transparent 40%);
+                background: linear-gradient(180deg, rgba(13, 15, 21, 0.75) 0%, transparent 45%);
             }
         }
 
@@ -1578,11 +1864,17 @@
             }
 
             .hero-console { padding: 16px; border-radius: 18px; }
-            .console-visual { grid-template-columns: 78px 1fr; gap: 12px; margin-bottom: 14px; }
-            .svg-hud-ring { width: 78px; height: 78px; border-radius: 14px; }
-            .svg-hud-ring svg { width: 52px; height: 52px; }
-            .console-info h2 { font-size: 1.7rem; }
-            .console-info p { font-size: 0.8rem; }
+            .console-visual { grid-template-columns: 132px 1fr; gap: 12px; margin-bottom: 14px; }
+            .hero-radar-box { width: 132px; height: 132px; }
+            .radar-hint-pill { font-size: 0.56rem; padding: 3px 8px; }
+            .console-info h2 { font-size: 1.65rem; }
+            .console-info p { font-size: 0.78rem; }
+            #deckHoloCanvas { height: 130px; }
+            .portal-phone-frame { width: 156px; transform: none; }
+            .signal-actions-row .btn-active { flex: 1 1 100%; }
+            .signal-actions-row .btn-glass { flex: 1 1 calc(50% - 5px); }
+            .vision-section { padding: 12px 0 38px; }
+            .vision-card { padding: 18px 16px; }
             .console-telemetry { gap: 8px; }
             .tel-box { padding: 8px; }
             .tel-v { font-size: 1.05rem; }
@@ -1682,6 +1974,7 @@
         }
 
         @media (max-width: 420px) {
+            .console-visual { grid-template-columns: 1fr; justify-items: center; text-align: center; }
             .hero-actions { grid-template-columns: 1fr; }
             .freq-btn { font-size: 0.72rem; }
             .canvas-stage-wrap { height: 335px; }
@@ -1794,8 +2087,11 @@
                 </div>
 
                 <div class="console-visual">
-                    <div class="svg-hud-ring" id="consoleSvgBox" aria-hidden="true"></div>
+                    <div class="hero-radar-box" id="heroRadarBox" title="Hover or click blips on the Sidekick Radar to lock targets and switch channels">
+                        <canvas id="heroRadarCanvas"></canvas>
+                    </div>
                     <div class="console-info">
+                        <span class="radar-hint-pill" id="radarLockPill">SONAR // TAP OR HOVER BLIPS</span>
                         <h2 id="consoleTitle">BGMI</h2>
                         <p id="consoleDesc">4-man Erangel/Miramar rotations, IGL callouts, custom scrim drops, and Conqueror rank-push coordination.</p>
                     </div>
@@ -1883,6 +2179,18 @@
 
                     <p class="deck-stage-desc" id="deckDesc">Built for disciplined 4-player squads who want real custom room scrims, coordinated zone rotations, and dependable teammates without random lobby chaos.</p>
 
+                    <div class="deck-holo-box">
+                        <div class="deck-tactic-bar">
+                            <span class="deck-tactic-label">INTERACTIVE WAR TABLE // TAP MAP TO PING</span>
+                            <div class="tactic-pills" id="deckTacticPills"></div>
+                        </div>
+                        <canvas id="deckHoloCanvas"></canvas>
+                        <div class="deck-holo-note">
+                            <span id="deckHoloNote">Live Zone Drop &amp; Rotation Vector Active</span>
+                            <span>HOLOGRAM // REAL-TIME</span>
+                        </div>
+                    </div>
+
                     <div class="deck-highlights" id="deckHighlights"></div>
 
                     <div class="deck-stage-foot">
@@ -1967,37 +2275,62 @@
         </div>
     </section>
 
-    <!-- CLICKABLE SIDEKICK BANNER (UNCHANGED TARGET: sidekick.html) -->
+    <!-- INTERACTIVE SIDEKICK DEVICE PORTAL -->
     <section id="sidekick-banner">
         <div class="container">
-            <a href="sidekick.html" class="liquid-glass sidekick-portal" aria-label="Open Sidekick Companion App Details Page">
+            <div class="liquid-glass sidekick-portal">
                 <div class="portal-copy">
-                    <span class="portal-tag">Companion Platform // Click to Explore</span>
+                    <span class="portal-tag">Companion App // Preview Inside Browser</span>
                     <h2>Meet Sidekick</h2>
-                    <p>Our dedicated gaming radar, Clash Arena, LFG scheduler, and Guild Command companion app built for 247 Esports players. Click anywhere on this banner to open the Sidekick page.</p>
-                    <span class="portal-cta">Explore Sidekick App →</span>
+                    <p>Our dedicated gaming radar, Clash Arena, LFG scheduler, and Guild Command companion app built for 247 Esports players. Switch screens inside the live device preview or open the full blueprint.</p>
+                    <div class="portal-specs">
+                        <span class="portal-spec-chip">Privacy Geo-Radar</span>
+                        <span class="portal-spec-chip">1v1–5v5 Clash</span>
+                        <span class="portal-spec-chip">Gaming Passports</span>
+                    </div>
+                    <a href="sidekick.html" class="portal-cta" aria-label="Open Sidekick Companion App Details Page">Explore Full Sidekick App →</a>
                 </div>
 
                 <div class="portal-visual">
-                    <img src="sidekick-banner.jpg" alt="Sidekick Companion App Banner — Click for full details">
+                    <img src="sidekick-banner.jpg" alt="" class="portal-bg-img" aria-hidden="true">
+                    <div class="portal-phone-frame">
+                        <div class="portal-phone-screen">
+                            <video id="sidekickVideo" autoplay loop muted playsinline preload="metadata" poster="screen-1.png">
+                                <source src="app-preview-10s.mp4" type="video/mp4">
+                            </video>
+                            <img id="sidekickShotImg" src="screen-1.png" alt="Sidekick App Screen Preview" class="hidden-media">
+                        </div>
+                    </div>
+                    <div class="portal-screen-tabs" id="sidekickScreenTabs" role="tablist" aria-label="Preview Sidekick App Screens">
+                        <button type="button" class="screen-tab-pill active" data-sk-mode="video" data-sk-src="app-preview-10s.mp4">Live Reel</button>
+                        <button type="button" class="screen-tab-pill" data-sk-mode="img" data-sk-src="screen-1.png">Radar</button>
+                        <button type="button" class="screen-tab-pill" data-sk-mode="img" data-sk-src="screen-2.png">Lobbies</button>
+                        <button type="button" class="screen-tab-pill" data-sk-mode="img" data-sk-src="screen-3.png">War Room</button>
+                        <button type="button" class="screen-tab-pill" data-sk-mode="img" data-sk-src="screen-4.png">Passport</button>
+                    </div>
                 </div>
-            </a>
+            </div>
         </div>
     </section>
 
-    <!-- INTERACTIVE SQUAD SIGNAL CHECK-IN -->
+    <!-- HOLOGRAPHIC OPERATIVE CARD FORGE & SQUAD SIGNAL -->
     <section id="squad-signal">
         <div class="container">
             <div class="section-top">
                 <div>
-                    <span class="section-kicker">03 // Interactive Community Check-In</span>
-                    <h2>Broadcast Your Squad Signal</h2>
+                    <span class="section-kicker">03 // Holographic Credential Forge</span>
+                    <h2>Forge Your Operative Card</h2>
                 </div>
-                <p>Configure your division, role, and preferred play window to build a ready-to-send 247 Esports callout.</p>
+                <p>Enter your callsign, select your division &amp; role, and download a custom foil-holographic 247 Esports Operative Card with your live Clutch Trial score.</p>
             </div>
 
             <div class="signal-grid">
                 <div class="liquid-glass signal-builder">
+                    <div>
+                        <div class="signal-group-label">0. Your Callsign / Tag</div>
+                        <input type="text" id="cardAliasInput" class="card-alias-input" minlength="2" maxlength="16" placeholder="OPERATIVE TAG" autocomplete="nickname" spellcheck="false" aria-label="Operative Callsign">
+                    </div>
+
                     <div>
                         <div class="signal-group-label">1. Select Upcoming Game</div>
                         <div class="signal-pills" id="sigGamePills">
@@ -2026,15 +2359,43 @@
 
                 <div class="liquid-glass signal-preview">
                     <div>
-                        <div class="signal-group-label">Live Operative Callout</div>
-                        <div class="callout-card" id="calloutPreview"></div>
+                        <div class="signal-group-label">Live Holographic Operative Pass (Tilt To Inspect)</div>
+                        <div class="card-forge-stage" id="cardForgeStage">
+                            <canvas id="cardForgeCanvas"></canvas>
+                        </div>
                     </div>
 
-                    <div class="hero-actions" style="position: relative; z-index: 1;">
-                        <a href="mailto:bekk306@gmail.com" id="sendSignalMail" class="btn-active">Send Squad Signal →</a>
+                    <div class="callout-card" id="calloutPreview"></div>
+
+                    <div class="signal-actions-row">
+                        <button type="button" id="downloadCardBtn" class="btn-active">Download Card PNG ↓</button>
                         <button type="button" id="copySignalBtn" class="btn-glass">Copy Callout</button>
+                        <a href="mailto:bekk306@gmail.com" id="sendSignalMail" class="btn-glass">Send Signal →</a>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- THE 247 VISION ROADMAP -->
+    <section id="vision-roadmap" class="vision-section">
+        <div class="container">
+            <div class="vision-grid">
+                <article class="liquid-glass vision-card">
+                    <span class="vision-phase">Phase 01 // Live Today</span>
+                    <h4>Interactive Arena Hub</h4>
+                    <p>Playable skill trials across BGMI, COD Mobile, FC Mobile &amp; Deadpool Rail Run with live Top-5 Firebase leaderboards and instant Operative Card forging.</p>
+                </article>
+                <article class="liquid-glass vision-card">
+                    <span class="vision-phase">Phase 02 // Early Access</span>
+                    <h4>Sidekick Companion App</h4>
+                    <p>Privacy-first proximity Radar, 1v1–5v5 Clash verification, Guild Command treasuries, and verified Gaming Passports now open in Android early access.</p>
+                </article>
+                <article class="liquid-glass vision-card">
+                    <span class="vision-phase">Phase 03 // Season 01</span>
+                    <h4>247 Competitive Ecosystem</h4>
+                    <p>Scheduled divisions, unified cross-platform tournament ladders, custom clan wars, and direct squad scouting between web and mobile.</p>
+                </article>
             </div>
         </div>
     </section>
@@ -2215,7 +2576,6 @@
             const heroHeadline = document.getElementById('heroHeadline');
             const consoleDivision = document.getElementById('consoleDivision');
             const consoleBadge = document.getElementById('consoleBadge');
-            const consoleSvgBox = document.getElementById('consoleSvgBox');
             const consoleTitle = document.getElementById('consoleTitle');
             const consoleDesc = document.getElementById('consoleDesc');
             const heroRoleChips = document.getElementById('heroRoleChips');
@@ -2235,16 +2595,23 @@
             const overlayDesc = document.getElementById('overlayDesc');
             const runnerControls = document.getElementById('runnerControls');
 
-            /* Squad Signal state */
+            /* Squad Signal & Operative Card state */
             let sigGame = 'BGMI';
             let sigRole = 'IGL';
             let sigTime = 'Evening Scrims';
+            const cardAliasInput = document.getElementById('cardAliasInput');
             const sigGamePills = document.querySelectorAll('[data-sig-game]');
             const sigRolePillsWrap = document.getElementById('sigRolePills');
             const sigTimePills = document.querySelectorAll('[data-sig-time]');
             const calloutPreview = document.getElementById('calloutPreview');
             const sendSignalMail = document.getElementById('sendSignalMail');
             const copySignalBtn = document.getElementById('copySignalBtn');
+            const downloadCardBtn = document.getElementById('downloadCardBtn');
+
+            try {
+                const initAlias = localStorage.getItem('247_player_alias');
+                if (initAlias && cardAliasInput) cardAliasInput.value = initAlias;
+            } catch (e) {}
 
             function renderHeroRoles(gameKey) {
                 const g = GAMES[gameKey];
@@ -2262,6 +2629,7 @@
                         heroRoleChips.querySelectorAll('.role-chip').forEach(function (c) {
                             c.classList.toggle('selected', c === b);
                         });
+                        if (typeof window.__playUiSonar === 'function') window.__playUiSonar(540);
                     });
                     heroRoleChips.appendChild(b);
                 });
@@ -2305,18 +2673,29 @@
             }
 
             function updateCallout() {
-                const bestMode = currentGame === 'gta5' ? 'deadpool' : currentGame;
+                const aliasVal = (cardAliasInput && cardAliasInput.value.trim()) ? cardAliasInput.value.trim().toUpperCase() : 'OPERATIVE';
+                const sigEntryKey = Object.keys(GAMES).find(function (k) { return GAMES[k].label === sigGame; }) || currentGame;
+                const bestMode = sigEntryKey === 'gta5' ? 'deadpool' : sigEntryKey;
                 const best = getBestScore(bestMode);
                 const modeLabel = (TRIAL_MODES[bestMode] && TRIAL_MODES[bestMode].name) ? TRIAL_MODES[bestMode].name : bestMode;
-                const msg = '247 SQUAD SIGNAL // GAME: ' + sigGame + ' | ROLE: ' + sigRole + ' | WINDOW: ' + sigTime + (best > 0 ? ' | CLUTCH BEST: ' + best : '');
+                const msg = '247 SQUAD SIGNAL // TAG: ' + aliasVal + ' | GAME: ' + sigGame + ' | ROLE: ' + sigRole + ' | WINDOW: ' + sigTime + (best > 0 ? ' | CLUTCH BEST: ' + best : '');
                 calloutPreview.innerHTML =
-                    '<strong>// OPERATIVE CHECK-IN READY</strong><br>' +
-                    'Game: <strong>' + sigGame + '</strong><br>' +
-                    'Primary Role: <strong>' + sigRole + '</strong><br>' +
-                    'Play Window: <strong>' + sigTime + '</strong>' +
-                    (best > 0 ? '<br>Clutch Trial Best (' + modeLabel + '): <strong>' + best + ' pts</strong>' : '');
+                    '<strong>// OPERATIVE PASS READY</strong> &bull; Tag: <strong>' + aliasVal.replace(/</g, '&lt;') + '</strong> &bull; ' +
+                    sigGame + ' &bull; ' + sigRole + ' &bull; ' + sigTime +
+                    (best > 0 ? ' &bull; Best (' + modeLabel + '): <strong>' + best + ' pts</strong>' : '');
                 sendSignalMail.href = 'mailto:bekk306@gmail.com?subject=' + encodeURIComponent('247 Esports Squad Signal - ' + sigGame) + '&body=' + encodeURIComponent(msg);
                 copySignalBtn.dataset.payload = msg;
+                if (typeof window.__refreshOperativeCard === 'function') window.__refreshOperativeCard();
+            }
+
+            if (cardAliasInput) {
+                cardAliasInput.addEventListener('input', function () {
+                    const v = cardAliasInput.value;
+                    try { if (v.trim()) localStorage.setItem('247_player_alias', v.trim()); } catch (e) {}
+                    const lbInputEl = document.getElementById('lbAliasInput');
+                    if (lbInputEl) lbInputEl.value = v;
+                    updateCallout();
+                });
             }
 
             function selectGame(key, stopActiveGame) {
@@ -2346,12 +2725,15 @@
                 heroHeadline.innerHTML = g.headline;
                 consoleDivision.textContent = g.divisionTag;
                 consoleBadge.textContent = g.badge;
-                consoleSvgBox.innerHTML = g.svg;
                 consoleTitle.textContent = g.name;
                 consoleDesc.textContent = g.desc;
                 telFormat.textContent = g.format;
                 telMode.textContent = g.mode;
                 renderHeroRoles(key);
+
+                if (typeof window.__onHubDivisionChange === 'function') {
+                    window.__onHubDivisionChange(key);
+                }
 
                 const idxNum = Object.keys(GAMES).indexOf(key) + 1;
                 deckKicker.textContent = 'DIVISION 0' + idxNum + ' // UPCOMING LAUNCH';
@@ -2474,46 +2856,46 @@
                 const g = GAMES[currentGame];
                 bgCtx.clearRect(0, 0, bgW, bgH);
 
-                /* Game-specific subtle architectural backdrop */
-                bgCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.075)';
+                /* Perspective Horizon Wireframe Grid + Game-Specific Spatial Geometry */
+                const horizon = bgH * 0.68;
+                bgCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.055)';
                 bgCtx.lineWidth = 1;
+                for (let gx = -5; gx <= 5; gx++) {
+                    bgCtx.beginPath();
+                    bgCtx.moveTo(bgW * 0.5 + gx * 36, horizon);
+                    bgCtx.lineTo(bgW * 0.5 + gx * 280, bgH);
+                    bgCtx.stroke();
+                }
+                const scrollZ = (bgTick * 0.25) % 1;
+                for (let row = 0; row < 6; row++) {
+                    const zf = Math.pow((row / 6 + scrollZ) % 1, 1.8);
+                    const ry = horizon + zf * (bgH - horizon);
+                    bgCtx.beginPath();
+                    bgCtx.moveTo(0, ry);
+                    bgCtx.lineTo(bgW, ry);
+                    bgCtx.stroke();
+                }
 
+                /* Game-specific architectural backdrop */
+                bgCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.08)';
                 if (currentGame === 'bgmi') {
-                    /* Radar shrinking rings */
-                    const cx = bgW * 0.78, cy = bgH * 0.34;
-                    const maxR = Math.max(bgW, bgH) * 0.42;
+                    const cx = bgW * 0.78, cy = bgH * 0.30;
+                    const maxR = Math.max(bgW, bgH) * 0.38;
                     for (let i = 1; i <= 3; i++) {
                         const r = ((bgTick * 38 + i * (maxR / 3)) % maxR);
-                        bgCtx.beginPath();
-                        bgCtx.arc(cx, cy, r, 0, Math.PI * 2);
-                        bgCtx.stroke();
+                        bgCtx.beginPath(); bgCtx.arc(cx, cy, r, 0, Math.PI * 2); bgCtx.stroke();
                     }
                 } else if (currentGame === 'codm') {
-                    /* Tactical reticle grid */
-                    const step = 90;
+                    const step = 95;
                     for (let x = 0; x < bgW; x += step) {
-                        bgCtx.beginPath();
-                        bgCtx.moveTo(x, 0);
-                        bgCtx.lineTo(x, bgH);
-                        bgCtx.stroke();
+                        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, horizon); bgCtx.stroke();
                     }
                 } else if (currentGame === 'fcm') {
-                    /* Pitch center circle & arcs */
-                    bgCtx.beginPath();
-                    bgCtx.arc(bgW * 0.5, bgH * 0.55, Math.min(bgW, bgH) * 0.24, 0, Math.PI * 2);
-                    bgCtx.stroke();
-                    bgCtx.beginPath();
-                    bgCtx.moveTo(0, bgH * 0.55);
-                    bgCtx.lineTo(bgW, bgH * 0.55);
-                    bgCtx.stroke();
+                    bgCtx.beginPath(); bgCtx.arc(bgW * 0.5, bgH * 0.42, Math.min(bgW, bgH) * 0.22, 0, Math.PI * 2); bgCtx.stroke();
                 } else {
-                    /* GTA 5 perspective speed lines */
-                    const vx = bgW * 0.5, vy = bgH * 0.28;
+                    const vx = bgW * 0.5, vy = bgH * 0.25;
                     for (let i = -5; i <= 5; i++) {
-                        bgCtx.beginPath();
-                        bgCtx.moveTo(vx + i * 20, vy);
-                        bgCtx.lineTo(vx + i * 210, bgH);
-                        bgCtx.stroke();
+                        bgCtx.beginPath(); bgCtx.moveTo(vx + i * 20, vy); bgCtx.lineTo(vx + i * 210, horizon); bgCtx.stroke();
                     }
                 }
 
@@ -2672,9 +3054,14 @@
                         tone(523.25, 'triangle', 0.1, 0.07, 523.25, 0);
                         tone(659.25, 'triangle', 0.1, 0.07, 659.25, 0.08);
                         if (isNewBest) tone(1046.5, 'sine', 0.22, 0.09, 1174.66, 0.16);
+                    },
+                    playSonar: function (freq) {
+                        tone(freq || 780, 'sine', 0.16, 0.055, (freq || 780) * 1.35);
                     }
                 };
             })();
+
+            window.__playUiSonar = function (f) { SoundFX.playSonar(f); };
 
             if (sfxToggle) {
                 sfxToggle.addEventListener('click', function () { SoundFX.toggle(); });
@@ -5040,6 +5427,10 @@
                     if (ALLOWED_GAME_IDS.indexOf(pendingGameId) === -1) return;
 
                     try { localStorage.setItem('247_player_alias', alias); } catch (err) {}
+                    if (cardAliasInput && cardAliasInput.value.trim() !== alias) {
+                        cardAliasInput.value = alias;
+                        updateCallout();
+                    }
 
                     lbSubmitBtn.disabled = true;
                     lbSubmitBtn.textContent = 'Saving...';
@@ -5108,7 +5499,644 @@
             }
 
             /* ==========================================================
-               4. SCROLL RAIL, GLASS SPECULAR REACTION & MOBILE NAV
+               4. ORBITAL RADAR, WAR TABLE, DEVICE STAGE & CARD FORGE
+               ========================================================== */
+
+            /* --- 4A. Hero Interactive Sidekick Orbital Radar --- */
+            (function initHeroRadar() {
+                const canvas = document.getElementById('heroRadarCanvas');
+                const box = document.getElementById('heroRadarBox');
+                const lockPill = document.getElementById('radarLockPill');
+                if (!canvas || !box) return;
+                const rCtx = canvas.getContext('2d');
+                let rw = 184, rh = 184, sweepAng = 0, visible = true, radarRaf = 0;
+                let hoverX = -999, hoverY = -999, lockedIdx = 0;
+                const radarWaves = [];
+
+                function scheduleRadar() {
+                    cancelAnimationFrame(radarRaf);
+                    if (visible && !document.hidden) radarRaf = requestAnimationFrame(radarLoop);
+                }
+
+                const BLIPS = [
+                    { game: 'bgmi', label: 'BGMI • IGL SCRIM', ang: 0.4, dist: 0.54, spd: 0.24, col: '#D9FF00', ping: 0 },
+                    { game: 'codm', label: 'CODM • 5V5 S&D', ang: 1.7, dist: 0.68, spd: -0.20, col: '#FF2A4B', ping: 0 },
+                    { game: 'fcm', label: 'FC • TOP-BINS', ang: 2.9, dist: 0.50, spd: 0.22, col: '#10B981', ping: 0 },
+                    { game: 'gta5', label: 'GTA 5 • CREW PC', ang: 4.1, dist: 0.72, spd: 0.16, col: '#A855F7', ping: 0 },
+                    { game: 'deadpool', label: 'DEADPOOL • RAIL RUN', ang: 5.2, dist: 0.38, spd: -0.28, col: '#E11D48', ping: 0 },
+                    { game: 'sidekick', label: 'SIDEKICK • DROP', ang: 0.95, dist: 0.80, spd: -0.14, col: '#38BDF8', ping: 0 }
+                ];
+
+                function sizeRadar() {
+                    const rect = box.getBoundingClientRect();
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    rw = Math.max(120, rect.width);
+                    rh = Math.max(120, rect.height);
+                    canvas.width = Math.floor(rw * dpr);
+                    canvas.height = Math.floor(rh * dpr);
+                    rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                window.addEventListener('resize', sizeRadar);
+                sizeRadar();
+
+                function radarLoop() {
+                    if (!visible || document.hidden) return;
+                    const cx = rw * 0.5, cy = rh * 0.5;
+                    const maxR = Math.min(rw, rh) * 0.45;
+                    const g = GAMES[currentGame] || GAMES.bgmi;
+
+                    if (!reducedMotion) sweepAng = (sweepAng + 0.032) % (Math.PI * 2);
+
+                    rCtx.clearRect(0, 0, rw, rh);
+
+                    /* Rings & Crosshair */
+                    rCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.22)';
+                    rCtx.lineWidth = 1;
+                    [0.36, 0.68, 1.0].forEach(function (f) {
+                        rCtx.beginPath(); rCtx.arc(cx, cy, maxR * f, 0, Math.PI * 2); rCtx.stroke();
+                    });
+                    rCtx.beginPath();
+                    rCtx.moveTo(cx - maxR, cy); rCtx.lineTo(cx + maxR, cy);
+                    rCtx.moveTo(cx, cy - maxR); rCtx.lineTo(cx, cy + maxR);
+                    rCtx.stroke();
+
+                    /* Sweeping Sonar Sector */
+                    const grad = rCtx.createRadialGradient(cx, cy, 4, cx, cy, maxR);
+                    grad.addColorStop(0, 'rgba(' + g.rgb + ', 0.28)');
+                    grad.addColorStop(1, 'rgba(' + g.rgb + ', 0.02)');
+                    rCtx.fillStyle = grad;
+                    rCtx.beginPath();
+                    rCtx.moveTo(cx, cy);
+                    rCtx.arc(cx, cy, maxR, sweepAng - 0.55, sweepAng);
+                    rCtx.closePath();
+                    rCtx.fill();
+
+                    rCtx.strokeStyle = g.accent;
+                    rCtx.lineWidth = 1.6;
+                    rCtx.beginPath();
+                    rCtx.moveTo(cx, cy);
+                    rCtx.lineTo(cx + Math.cos(sweepAng) * maxR, cy + Math.sin(sweepAng) * maxR);
+                    rCtx.stroke();
+
+                    /* Expanding Click Shockwaves */
+                    for (let w = radarWaves.length - 1; w >= 0; w--) {
+                        const rv = radarWaves[w];
+                        rv.r += 2.2;
+                        rv.a -= 0.03;
+                        if (rv.a <= 0) { radarWaves.splice(w, 1); continue; }
+                        rCtx.strokeStyle = 'rgba(' + g.rgb + ', ' + rv.a + ')';
+                        rCtx.lineWidth = 1.8;
+                        rCtx.beginPath(); rCtx.arc(rv.x, rv.y, rv.r, 0, Math.PI * 2); rCtx.stroke();
+                    }
+
+                    /* Update & Draw Interactive Blips */
+                    let bestHover = -1, bestDist = 34;
+                    BLIPS.forEach(function (b, idx) {
+                        if (!reducedMotion) b.ang = (b.ang + b.spd * 0.016 + Math.PI * 2) % (Math.PI * 2);
+                        const bx = cx + Math.cos(b.ang) * maxR * b.dist;
+                        const by = cy + Math.sin(b.ang) * maxR * b.dist;
+                        b._x = bx; b._y = by;
+
+                        const angDiff = Math.abs(((sweepAng - b.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+                        if (angDiff < 0.08) b.ping = 1.0;
+                        if (b.ping > 0) b.ping = Math.max(0, b.ping - 0.025);
+
+                        if (hoverX > 0) {
+                            const d = Math.hypot(bx - hoverX, by - hoverY);
+                            if (d < bestDist) { bestDist = d; bestHover = idx; }
+                        }
+
+                        if (b.ping > 0) {
+                            rCtx.strokeStyle = b.col;
+                            rCtx.globalAlpha = b.ping * 0.6;
+                            rCtx.lineWidth = 1.2;
+                            rCtx.beginPath(); rCtx.arc(bx, by, 4 + (1 - b.ping) * 12, 0, Math.PI * 2); rCtx.stroke();
+                            rCtx.globalAlpha = 1;
+                        }
+
+                        rCtx.fillStyle = b.col;
+                        rCtx.beginPath(); rCtx.arc(bx, by, idx === lockedIdx ? 4.8 : 3.5, 0, Math.PI * 2); rCtx.fill();
+                    });
+
+                    if (bestHover !== -1) lockedIdx = bestHover;
+                    const target = BLIPS[lockedIdx];
+                    if (target) {
+                        rCtx.setLineDash([4, 4]);
+                        rCtx.strokeStyle = target.col;
+                        rCtx.lineWidth = 1.1;
+                        rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.lineTo(target._x, target._y); rCtx.stroke();
+                        rCtx.setLineDash([]);
+
+                        rCtx.strokeStyle = '#FFFFFF';
+                        rCtx.lineWidth = 1.3;
+                        rCtx.strokeRect(target._x - 7, target._y - 7, 14, 14);
+                        if (lockPill) lockPill.textContent = 'LOCK // ' + target.label;
+                    }
+
+                    /* Center Core Node */
+                    rCtx.fillStyle = '#FFFFFF';
+                    rCtx.beginPath(); rCtx.arc(cx, cy, 4, 0, Math.PI * 2); rCtx.fill();
+
+                    radarRaf = requestAnimationFrame(radarLoop);
+                }
+
+                canvas.addEventListener('pointermove', function (e) {
+                    const rect = canvas.getBoundingClientRect();
+                    hoverX = e.clientX - rect.left;
+                    hoverY = e.clientY - rect.top;
+                });
+                canvas.addEventListener('pointerleave', function () { hoverX = -999; hoverY = -999; });
+                canvas.addEventListener('pointerdown', function (e) {
+                    const rect = canvas.getBoundingClientRect();
+                    const px = e.clientX - rect.left;
+                    const py = e.clientY - rect.top;
+                    hoverX = px; hoverY = py;
+                    radarWaves.push({ x: px, y: py, r: 4, a: 0.9 });
+                    if (typeof window.__playUiSonar === 'function') window.__playUiSonar(820);
+
+                    let near = -1, nd = 42;
+                    BLIPS.forEach(function (b, idx) {
+                        const d = Math.hypot((b._x || 0) - px, (b._y || 0) - py);
+                        if (d < nd) { nd = d; near = idx; }
+                    });
+                    if (near !== -1) {
+                        lockedIdx = near;
+                        const target = BLIPS[near];
+                        if (target.game === 'sidekick') {
+                            const sec = document.getElementById('sidekick-banner');
+                            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+                        } else if (target.game === 'deadpool') {
+                            selectGame('gta5', true);
+                        } else {
+                            selectGame(target.game, true);
+                        }
+                    }
+                });
+
+                if ('IntersectionObserver' in window) {
+                    const obs = new IntersectionObserver(function (entries) {
+                        visible = entries[0].isIntersecting;
+                        if (visible) scheduleRadar();
+                    }, { threshold: 0.05 });
+                    obs.observe(canvas);
+                }
+                window.__syncHeroRadarGame = function (key) {
+                    const matchIdx = BLIPS.findIndex(function (b) { return b.game === key; });
+                    if (matchIdx !== -1) lockedIdx = matchIdx;
+                };
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden && visible) scheduleRadar();
+                });
+                scheduleRadar();
+            })();
+
+            /* --- 4B. Interactive Arena War-Table Blueprint Canvas --- */
+            (function initDeckWarTable() {
+                const canvas = document.getElementById('deckHoloCanvas');
+                const pillWrap = document.getElementById('deckTacticPills');
+                const noteEl = document.getElementById('deckHoloNote');
+                if (!canvas || !pillWrap) return;
+                const dCtx = canvas.getContext('2d');
+                let dw = 500, dh = 148, dTick = 0, vis = false, activeTactic = 0, holoRaf = 0;
+                const deckPings = [];
+
+                function scheduleHolo() {
+                    cancelAnimationFrame(holoRaf);
+                    if (vis && !document.hidden) holoRaf = requestAnimationFrame(renderWarTable);
+                }
+
+                const TACTICS = {
+                    bgmi: [
+                        { label: 'Pochinki Hot Drop', note: 'Early central compound control • High-action 4-man drop', pts: [[0.46, 0.48], [0.42, 0.56], [0.51, 0.41], [0.54, 0.53]] },
+                        { label: 'Georgopol Split', note: 'Dual-crate loot rotation • Long-range sniper crossfire', pts: [[0.22, 0.34], [0.28, 0.40], [0.24, 0.52], [0.32, 0.32]] },
+                        { label: 'Late Zone Rotate', note: 'Edge-guard vehicle split • Holding Phase-5 elevation', pts: [[0.72, 0.64], [0.66, 0.52], [0.76, 0.44], [0.60, 0.66]] }
+                    ],
+                    codm: [
+                        { label: 'Site A Breach', note: 'Smoke Long + Sniper pick -> 3-man fast plant', pts: [[0.24, 0.32], [0.28, 0.42], [0.19, 0.50], [0.36, 0.28], [0.31, 0.54]] },
+                        { label: 'Mid Map Control', note: 'Dual slayer pinch splitting A/B defenders apart', pts: [[0.48, 0.48], [0.52, 0.36], [0.44, 0.58], [0.56, 0.54], [0.42, 0.32]] },
+                        { label: 'Site B Rush', note: 'Flashbang entry chain & trophy system anchor lock', pts: [[0.76, 0.62], [0.72, 0.50], [0.81, 0.46], [0.66, 0.66], [0.68, 0.38]] }
+                    ],
+                    fcm: [
+                        { label: '4-3-3 Attack', note: 'Wide wing overloads feeding top-bins cutbacks', pts: [[0.08,0.5],[0.24,0.18],[0.22,0.39],[0.22,0.61],[0.24,0.82],[0.48,0.28],[0.45,0.50],[0.48,0.72],[0.76,0.20],[0.82,0.50],[0.76,0.80]] },
+                        { label: '4-2-3-1 Control', note: 'Double CDM shield + CAM threading killer through-balls', pts: [[0.08,0.5],[0.25,0.18],[0.22,0.40],[0.22,0.60],[0.25,0.82],[0.42,0.37],[0.42,0.63],[0.64,0.22],[0.66,0.50],[0.64,0.78],[0.85,0.50]] },
+                        { label: '3-5-2 Counter', note: 'Twin strikers + flying wingbacks breaking on counters', pts: [[0.08,0.5],[0.22,0.26],[0.20,0.50],[0.22,0.74],[0.46,0.15],[0.44,0.38],[0.54,0.50],[0.44,0.62],[0.46,0.85],[0.80,0.36],[0.80,0.64]] }
+                    ],
+                    gta5: [
+                        { label: 'Pacific Vault', note: 'Kuruma highway extraction -> coastal chopper escape', pts: [[0.20, 0.52], [0.44, 0.38], [0.66, 0.42], [0.84, 0.28]] },
+                        { label: 'Cayo Stealth', note: 'Drainage tunnel infiltration -> undetected main dock exfil', pts: [[0.26, 0.72], [0.48, 0.54], [0.62, 0.30], [0.82, 0.52]] },
+                        { label: 'Midnight Sprint', note: 'Clean invite-only street circuit -> zero public griefers', pts: [[0.18, 0.34], [0.46, 0.68], [0.68, 0.58], [0.86, 0.36]] }
+                    ]
+                };
+
+                const curNodes = Array.from({ length: 11 }, function () { return { x: 0.5, y: 0.5 }; });
+
+                function resizeHolo() {
+                    const rect = canvas.getBoundingClientRect();
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    dw = Math.max(240, rect.width);
+                    dh = Math.max(110, rect.height);
+                    canvas.width = Math.floor(dw * dpr);
+                    canvas.height = Math.floor(dh * dpr);
+                    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                window.addEventListener('resize', resizeHolo);
+                resizeHolo();
+
+                function buildTactics(gameKey) {
+                    const list = TACTICS[gameKey] || TACTICS.bgmi;
+                    activeTactic = 0;
+                    pillWrap.innerHTML = '';
+                    list.forEach(function (t, idx) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'tactic-pill' + (idx === 0 ? ' active' : '');
+                        btn.textContent = t.label;
+                        btn.addEventListener('click', function () {
+                            activeTactic = idx;
+                            pillWrap.querySelectorAll('.tactic-pill').forEach(function (p) {
+                                p.classList.toggle('active', p === btn);
+                            });
+                            if (noteEl) noteEl.textContent = t.note;
+                            if (typeof window.__playUiSonar === 'function') window.__playUiSonar(620 + idx * 90);
+                        });
+                        pillWrap.appendChild(btn);
+                    });
+                    if (noteEl && list[0]) noteEl.textContent = list[0].note;
+                }
+                window.__onHubDivisionChange = function (gk) {
+                    buildTactics(gk);
+                    if (typeof window.__syncHeroRadarGame === 'function') window.__syncHeroRadarGame(gk);
+                };
+                buildTactics(currentGame);
+
+                function renderWarTable() {
+                    if (!vis || document.hidden) return;
+                    if (!reducedMotion) dTick += 0.025;
+                    const g = GAMES[currentGame] || GAMES.bgmi;
+                    const tacticSet = (TACTICS[currentGame] || TACTICS.bgmi)[activeTactic];
+
+                    dCtx.clearRect(0, 0, dw, dh);
+                    /* Blueprint grid */
+                    dCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.08)';
+                    dCtx.lineWidth = 1;
+                    for (let x = 24; x < dw; x += 34) {
+                        dCtx.beginPath(); dCtx.moveTo(x, 0); dCtx.lineTo(x, dh); dCtx.stroke();
+                    }
+                    for (let y = 20; y < dh; y += 28) {
+                        dCtx.beginPath(); dCtx.moveTo(0, y); dCtx.lineTo(dw, y); dCtx.stroke();
+                    }
+
+                    if (currentGame === 'bgmi') {
+                        dCtx.strokeStyle = 'rgba(132, 204, 22, 0.25)';
+                        dCtx.beginPath(); dCtx.ellipse(dw * 0.45, dh * 0.55, dw * 0.32, dh * 0.34, 0.15, 0, Math.PI * 2); dCtx.stroke();
+                        const zr = Math.min(dw, dh) * (0.42 - Math.sin(dTick * 0.7) * 0.08);
+                        dCtx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                        dCtx.lineWidth = 2;
+                        dCtx.beginPath(); dCtx.arc(dw * 0.52, dh * 0.5, zr, 0, Math.PI * 2); dCtx.stroke();
+
+                        /* Plane flight vector */
+                        dCtx.setLineDash([6, 5]);
+                        dCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+                        dCtx.beginPath(); dCtx.moveTo(dw * 0.08, dh * 0.84); dCtx.lineTo(dw * 0.92, dh * 0.16); dCtx.stroke();
+                        dCtx.setLineDash([]);
+                    } else if (currentGame === 'codm') {
+                        dCtx.strokeStyle = 'rgba(255, 42, 75, 0.42)';
+                        dCtx.lineWidth = 1.6;
+                        dCtx.strokeRect(dw * 0.14, dh * 0.18, dw * 0.24, dh * 0.36);
+                        dCtx.strokeRect(dw * 0.62, dh * 0.42, dw * 0.24, dh * 0.38);
+                        dCtx.fillStyle = 'rgba(255, 42, 75, 0.14)';
+                        dCtx.fillRect(dw * 0.42, dh * 0.26, dw * 0.16, dh * 0.48);
+                        dCtx.fillStyle = '#FF8DA1';
+                        dCtx.font = 'bold 10px monospace';
+                        dCtx.fillText('SITE A', dw * 0.16, dh * 0.32);
+                        dCtx.fillText('MID', dw * 0.47, dh * 0.53);
+                        dCtx.fillText('SITE B', dw * 0.65, dh * 0.60);
+                    } else if (currentGame === 'fcm') {
+                        dCtx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+                        dCtx.lineWidth = 1.6;
+                        dCtx.strokeRect(dw * 0.06, dh * 0.10, dw * 0.88, dh * 0.80);
+                        dCtx.beginPath(); dCtx.moveTo(dw * 0.50, dh * 0.10); dCtx.lineTo(dw * 0.50, dh * 0.90); dCtx.stroke();
+                        dCtx.beginPath(); dCtx.arc(dw * 0.50, dh * 0.50, dh * 0.22, 0, Math.PI * 2); dCtx.stroke();
+                        dCtx.strokeRect(dw * 0.06, dh * 0.26, dw * 0.12, dh * 0.48);
+                        dCtx.strokeRect(dw * 0.82, dh * 0.26, dw * 0.12, dh * 0.48);
+                    } else {
+                        dCtx.strokeStyle = 'rgba(168, 85, 247, 0.48)';
+                        dCtx.lineWidth = 2.5;
+                        dCtx.beginPath();
+                        tacticSet.pts.forEach(function (pt, idx) {
+                            if (idx === 0) dCtx.moveTo(pt[0] * dw, pt[1] * dh);
+                            else dCtx.lineTo(pt[0] * dw, pt[1] * dh);
+                        });
+                        dCtx.stroke();
+                    }
+
+                        /* Smoothly animate tactical nodes into formation */
+                    tacticSet.pts.forEach(function (pt, i) {
+                        const n = curNodes[i];
+                        n.x += (pt[0] - n.x) * 0.12;
+                        n.y += (pt[1] - n.y) * 0.12;
+                        const px = n.x * dw;
+                        const py = n.y * dh;
+
+                        if (currentGame === 'bgmi') {
+                            dCtx.strokeStyle = 'rgba(217, 255, 0, 0.25)';
+                            dCtx.lineWidth = 1;
+                            dCtx.beginPath(); dCtx.moveTo(dw * 0.5, dh * 0.5); dCtx.lineTo(px, py); dCtx.stroke();
+                        } else if (currentGame === 'codm' && i === 0) {
+                            const tx = activeTactic === 0 ? dw * 0.26 : activeTactic === 1 ? dw * 0.5 : dw * 0.74;
+                            const ty = activeTactic === 0 ? dh * 0.36 : activeTactic === 1 ? dh * 0.5 : dh * 0.58;
+                            dCtx.strokeStyle = 'rgba(255, 42, 75, 0.45)';
+                            dCtx.lineWidth = 1.4;
+                            dCtx.beginPath(); dCtx.moveTo(px, py); dCtx.lineTo(tx, ty); dCtx.stroke();
+                            dCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                            dCtx.beginPath(); dCtx.arc(tx, ty, 12 + Math.sin(dTick * 2) * 3, 0, Math.PI * 2); dCtx.stroke();
+                        } else if (currentGame === 'gta5' && i === tacticSet.pts.length - 1) {
+                            dCtx.strokeStyle = 'rgba(168, 85, 247, 0.65)';
+                            dCtx.lineWidth = 1.5;
+                            dCtx.beginPath(); dCtx.arc(px, py, 10 + Math.sin(dTick * 2.5) * 2, 0, Math.PI * 2); dCtx.stroke();
+                        } else if (i > 0 && currentGame === 'fcm' && i % 3 === 0) {
+                            const prev = curNodes[i - 1];
+                            dCtx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
+                            dCtx.lineWidth = 1.2;
+                            dCtx.beginPath();
+                            dCtx.moveTo(prev.x * dw, prev.y * dh);
+                            dCtx.quadraticCurveTo((prev.x + n.x) * 0.5 * dw, (prev.y + n.y) * 0.5 * dh - 14, px, py);
+                            dCtx.stroke();
+                        }
+
+                        dCtx.fillStyle = g.accent;
+                        dCtx.beginPath(); dCtx.arc(px, py, 5, 0, Math.PI * 2); dCtx.fill();
+                        dCtx.strokeStyle = '#FFFFFF';
+                        dCtx.lineWidth = 1.2;
+                        dCtx.stroke();
+                    });
+
+                    /* User Click Ping Waves */
+                    for (let p = deckPings.length - 1; p >= 0; p--) {
+                        const dp = deckPings[p];
+                        dp.r += 1.6;
+                        dp.a -= 0.032;
+                        if (dp.a <= 0) { deckPings.splice(p, 1); continue; }
+                        dCtx.strokeStyle = 'rgba(' + g.rgb + ', ' + dp.a + ')';
+                        dCtx.lineWidth = 2;
+                        dCtx.beginPath(); dCtx.arc(dp.x, dp.y, dp.r, 0, Math.PI * 2); dCtx.stroke();
+                    }
+
+                    holoRaf = requestAnimationFrame(renderWarTable);
+                }
+
+                canvas.addEventListener('pointerdown', function (e) {
+                    const rect = canvas.getBoundingClientRect();
+                    deckPings.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, r: 4, a: 1 });
+                    if (noteEl) noteEl.textContent = 'Squad ping locked on ' + (GAMES[currentGame] ? GAMES[currentGame].name : 'map') + ' tactical grid!';
+                    if (typeof window.__playUiSonar === 'function') window.__playUiSonar(920);
+                });
+
+                if ('IntersectionObserver' in window) {
+                    const obs = new IntersectionObserver(function (entries) {
+                        vis = entries[0].isIntersecting;
+                        if (vis) scheduleHolo();
+                    }, { threshold: 0.05 });
+                    obs.observe(canvas);
+                } else {
+                    vis = true;
+                    scheduleHolo();
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden && vis) scheduleHolo();
+                });
+            })();
+
+            /* --- 4C. Interactive Sidekick Device Preview Stage --- */
+            (function initSidekickStage() {
+                const vid = document.getElementById('sidekickVideo');
+                const img = document.getElementById('sidekickShotImg');
+                const tabs = document.querySelectorAll('.screen-tab-pill');
+                if (!vid || !img || !tabs.length) return;
+
+                tabs.forEach(function (tab) {
+                    tab.addEventListener('click', function () {
+                        const mode = tab.getAttribute('data-sk-mode');
+                        const src = tab.getAttribute('data-sk-src');
+                        tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+                        if (mode === 'video') {
+                            img.classList.add('hidden-media');
+                            vid.classList.remove('hidden-media');
+                            if (vid.paused) vid.play().catch(function () {});
+                        } else {
+                            vid.pause();
+                            vid.classList.add('hidden-media');
+                            img.src = src;
+                            img.classList.remove('hidden-media');
+                        }
+                        if (typeof window.__playUiSonar === 'function') window.__playUiSonar(680);
+                    });
+                });
+
+                if ('IntersectionObserver' in window) {
+                    const vObs = new IntersectionObserver(function (entries) {
+                        if (!vid.classList.contains('hidden-media')) {
+                            if (entries[0].isIntersecting) vid.play().catch(function () {});
+                            else vid.pause();
+                        }
+                    }, { threshold: 0.15 });
+                    vObs.observe(vid);
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden && vis) scheduleHolo();
+                });
+            })();
+
+            /* --- 4D. Live Holographic Operative Card Forge & PNG Export --- */
+            (function initCardForge() {
+                const canvas = document.getElementById('cardForgeCanvas');
+                const stage = document.getElementById('cardForgeStage');
+                if (!canvas) return;
+                const cCtx = canvas.getContext('2d');
+                let cwC = 540, chC = 315;
+                let foilX = 0.5, foilY = 0.5;
+
+                function roundBox(ctxRef, x, y, w, h, r) {
+                    const rad = Math.min(r, w / 2, h / 2);
+                    ctxRef.beginPath();
+                    ctxRef.moveTo(x + rad, y);
+                    ctxRef.lineTo(x + w - rad, y);
+                    ctxRef.quadraticCurveTo(x + w, y, x + w, y + rad);
+                    ctxRef.lineTo(x + w, y + h - rad);
+                    ctxRef.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+                    ctxRef.lineTo(x + rad, y + h);
+                    ctxRef.quadraticCurveTo(x, y + h, x, y + h - rad);
+                    ctxRef.lineTo(x, y + rad);
+                    ctxRef.quadraticCurveTo(x, y, x + rad, y);
+                    ctxRef.closePath();
+                }
+
+                function computeIdHash(str) {
+                    let h = 2166136261;
+                    for (let i = 0; i < str.length; i++) {
+                        h ^= str.charCodeAt(i);
+                        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+                    }
+                    return ('0000' + ((h >>> 0) % 65536).toString(16).toUpperCase()).slice(-4);
+                }
+
+                function renderOperativeCard(ctxRef, w, h, fx, fy) {
+                    const gameObj = Object.values(GAMES).find(function (x) { return x.label === sigGame; }) || GAMES.bgmi;
+                    const miniId = gameObj === GAMES.gta5 ? 'deadpool' : (Object.keys(GAMES).find(function (k) { return GAMES[k] === gameObj; }) || 'bgmi');
+                    const accent = gameObj.accent;
+                    const rgb = gameObj.rgb;
+                    const alias = (cardAliasInput && cardAliasInput.value.trim()) ? cardAliasInput.value.trim().toUpperCase().slice(0, 16) : 'OPERATIVE';
+                    const best = getBestScore(miniId);
+                    const hashHex = computeIdHash(alias + sigGame + sigRole);
+                    const s = w / 540;
+
+                    /* Card Dark Metallic Gradient */
+                    const bg = ctxRef.createLinearGradient(0, 0, w, h);
+                    bg.addColorStop(0, '#0B0D14');
+                    bg.addColorStop(0.55, '#121521');
+                    bg.addColorStop(1, '#07080D');
+                    ctxRef.fillStyle = bg;
+                    ctxRef.fillRect(0, 0, w, h);
+
+                    /* Iridescent Holographic Foil Sweep */
+                    const sheen = ctxRef.createRadialGradient(w * fx, h * fy, 12 * s, w * fx, h * fy, w * 0.72);
+                    sheen.addColorStop(0, 'rgba(' + rgb + ', 0.28)');
+                    sheen.addColorStop(0.45, 'rgba(56, 189, 248, 0.08)');
+                    sheen.addColorStop(1, 'transparent');
+                    ctxRef.fillStyle = sheen;
+                    ctxRef.fillRect(0, 0, w, h);
+
+                    /* Subtle Grid Lines */
+                    ctxRef.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+                    ctxRef.lineWidth = Math.max(1, s);
+                    for (let gx = 28 * s; gx < w; gx += 32 * s) {
+                        ctxRef.beginPath(); ctxRef.moveTo(gx, 0); ctxRef.lineTo(gx, h); ctxRef.stroke();
+                    }
+
+                    /* Frame & Corner Brackets */
+                    ctxRef.strokeStyle = 'rgba(' + rgb + ', 0.55)';
+                    ctxRef.lineWidth = 2 * s;
+                    ctxRef.strokeRect(10 * s, 10 * s, w - 20 * s, h - 20 * s);
+
+                    /* Top Header Pill + Badge */
+                    ctxRef.fillStyle = accent;
+                    roundBox(ctxRef, 24 * s, 24 * s, 56 * s, 24 * s, 6 * s);
+                    ctxRef.fill();
+                    ctxRef.fillStyle = '#07070A';
+                    ctxRef.font = '900 ' + Math.round(13 * s) + 'px sans-serif';
+                    ctxRef.textAlign = 'center';
+                    ctxRef.fillText('247', 52 * s, 40 * s);
+
+                    ctxRef.textAlign = 'left';
+                    ctxRef.fillStyle = '#9299AA';
+                    ctxRef.font = '700 ' + Math.round(10 * s) + 'px monospace';
+                    ctxRef.fillText('ESPORTS // OPERATIVE PASSPORT', 90 * s, 40 * s);
+
+                    ctxRef.textAlign = 'right';
+                    ctxRef.fillStyle = accent;
+                    ctxRef.fillText('ID #247-' + hashHex, w - 24 * s, 40 * s);
+
+                    /* Operative Callsign */
+                    ctxRef.textAlign = 'left';
+                    ctxRef.fillStyle = '#FAFAFC';
+                    ctxRef.font = '900 ' + Math.round(36 * s) + 'px sans-serif';
+                    ctxRef.fillText(alias, 24 * s, 114 * s);
+
+                    ctxRef.fillStyle = accent;
+                    ctxRef.font = '700 ' + Math.round(12 * s) + 'px monospace';
+                    ctxRef.fillText(sigGame.toUpperCase() + '  •  ' + sigRole.toUpperCase(), 24 * s, 140 * s);
+
+                    /* Deterministic 5x5 Matrix Emblem on Top-Right */
+                    const mx0 = w - 82 * s, my0 = 76 * s, cell = 11 * s;
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 5; c++) {
+                            const bit = (alias.charCodeAt((r + c) % alias.length) + r * 3 + c * 5) % 2 === 0;
+                            ctxRef.fillStyle = bit ? accent : 'rgba(255,255,255,0.08)';
+                            ctxRef.fillRect(mx0 + c * cell, my0 + r * cell, cell - 2 * s, cell - 2 * s);
+                        }
+                    }
+
+                    /* Bottom 3 Telemetry Stat Boxes */
+                    const boxes = [
+                        { k: 'DIVISION', v: sigGame.toUpperCase() },
+                        { k: 'WINDOW', v: sigTime.toUpperCase() },
+                        { k: 'CLUTCH BEST', v: (best > 0 ? best + ' PTS' : 'UNRANKED') }
+                    ];
+                    const bw = (w - 68 * s) / 3;
+                    boxes.forEach(function (b, idx) {
+                        const bx = 24 * s + idx * (bw + 10 * s);
+                        const by = h - 98 * s;
+                        ctxRef.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                        roundBox(ctxRef, bx, by, bw, 56 * s, 8 * s);
+                        ctxRef.fill();
+                        ctxRef.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+                        ctxRef.lineWidth = Math.max(1, s);
+                        ctxRef.stroke();
+
+                        ctxRef.fillStyle = '#9299AA';
+                        ctxRef.font = '700 ' + Math.round(9 * s) + 'px monospace';
+                        ctxRef.fillText(b.k, bx + 10 * s, by + 20 * s);
+
+                        ctxRef.fillStyle = idx === 2 ? accent : '#FAFAFC';
+                        ctxRef.font = '900 ' + Math.round(14 * s) + 'px sans-serif';
+                        ctxRef.fillText(b.v, bx + 10 * s, by + 42 * s);
+                    });
+
+                    /* Footer Stamp */
+                    ctxRef.fillStyle = '#64748B';
+                    ctxRef.font = '700 ' + Math.round(9 * s) + 'px monospace';
+                    ctxRef.fillText('247ESPORTS.IN  //  SIDEKICK COMPATIBLE CREDENTIAL', 24 * s, h - 22 * s);
+                }
+
+                function drawCardDisplay() {
+                    const rect = canvas.getBoundingClientRect();
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    cwC = Math.max(260, rect.width);
+                    chC = Math.max(150, rect.height);
+                    canvas.width = Math.floor(cwC * dpr);
+                    canvas.height = Math.floor(chC * dpr);
+                    cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    renderOperativeCard(cCtx, cwC, chC, foilX, foilY);
+                }
+                window.addEventListener('resize', drawCardDisplay);
+                window.__refreshOperativeCard = drawCardDisplay;
+
+                if (stage && window.matchMedia('(pointer: fine)').matches) {
+                    stage.addEventListener('mousemove', function (e) {
+                        const r = stage.getBoundingClientRect();
+                        foilX = Math.max(0.1, Math.min(0.9, (e.clientX - r.left) / r.width));
+                        foilY = Math.max(0.1, Math.min(0.9, (e.clientY - r.top) / r.height));
+                        stage.style.transform = 'perspective(900px) rotateX(' + ((0.5 - foilY) * 7) + 'deg) rotateY(' + ((foilX - 0.5) * 7) + 'deg)';
+                        drawCardDisplay();
+                    });
+                    stage.addEventListener('mouseleave', function () {
+                        foilX = 0.5; foilY = 0.5;
+                        stage.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+                        drawCardDisplay();
+                    });
+                }
+
+                if (downloadCardBtn) {
+                    downloadCardBtn.addEventListener('click', function () {
+                        const exp = document.createElement('canvas');
+                        exp.width = 960;
+                        exp.height = 560;
+                        const eCtx = exp.getContext('2d');
+                        renderOperativeCard(eCtx, 960, 560, 0.72, 0.28);
+                        const aliasRaw = (cardAliasInput && cardAliasInput.value.trim()) ? cardAliasInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') : 'operative';
+                        const link = document.createElement('a');
+                        link.download = '247-operative-' + (aliasRaw || 'card') + '.png';
+                        link.href = exp.toDataURL('image/png');
+                        link.click();
+                        SoundFX.playFinish(true);
+                        downloadCardBtn.textContent = 'Downloaded PNG ✓';
+                        setTimeout(function () { downloadCardBtn.textContent = 'Download Card PNG ↓'; }, 1800);
+                    });
+                }
+
+                drawCardDisplay();
+            })();
+
+            /* ==========================================================
+               5. SCROLL RAIL, GLASS SPECULAR REACTION & MOBILE NAV
                ========================================================== */
             const rail = document.getElementById('scrollRail');
             function updateScroll() {
