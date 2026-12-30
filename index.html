@@ -40,7 +40,6 @@
         }
 
         html {
-            scroll-behavior: smooth;
             scroll-padding-top: calc(var(--header-h) + 46px);
             overflow-x: clip;
         }
@@ -54,7 +53,7 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Ambient Canvas Layer + Subtle Dynamic Wash */
+        /* Ambient 3D Tunnel Canvas Layer + Volumetric Game Wash */
         #bgCanvas {
             position: fixed;
             inset: 0;
@@ -69,11 +68,20 @@
             position: fixed;
             inset: 0;
             background:
-                radial-gradient(circle 560px at 14% 12%, rgba(var(--active-rgb), 0.15) 0%, transparent 66%),
-                radial-gradient(circle 540px at 88% 20%, rgba(255, 42, 75, 0.12) 0%, transparent 66%),
-                radial-gradient(circle 500px at 78% 82%, rgba(var(--active-rgb), 0.09) 0%, transparent 66%);
+                radial-gradient(circle 620px at 16% 18%, rgba(var(--active-rgb), 0.16) 0%, transparent 65%),
+                radial-gradient(circle 580px at 84% 22%, rgba(255, 42, 75, 0.13) 0%, transparent 65%),
+                radial-gradient(circle 540px at 50% 82%, rgba(var(--active-rgb), 0.1) 0%, transparent 68%);
             transition: background 0.5s ease;
             z-index: -2;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(4, 5, 9, 0.72) 100%);
+            z-index: -1;
             pointer-events: none;
         }
 
@@ -92,15 +100,322 @@
 
         .container {
             width: 100%;
-            max-width: 1240px;
+            max-width: 1180px;
             margin: 0 auto;
             padding: 0 24px;
         }
 
-        section {
-            padding: 66px 0;
+        /* --- 3D FLYTHROUGH CORRIDOR & SPATIAL CHAMBERS --- */
+        .flight-track {
             position: relative;
-            scroll-margin-top: calc(var(--header-h) + 8px);
+            width: 100%;
+        }
+
+        .camera-viewport {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            perspective: 1380px;
+            perspective-origin: 50% 48%;
+            z-index: 1;
+        }
+
+        .world-stage {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            pointer-events: none;
+        }
+
+        section.chamber,
+        footer.chamber {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            padding: calc(var(--header-h) + 52px) 0 64px;
+            transform-style: preserve-3d;
+            transform-origin: 50% 45%;
+            backface-visibility: hidden;
+            will-change: transform, opacity;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        section.chamber.is-active,
+        footer.chamber.is-active {
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* Gate Coordinate Telemetry Strip above each 3D Chamber */
+        .gate-hud-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 9px;
+            border-bottom: 1px dashed rgba(var(--active-rgb), 0.25);
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .gate-coord {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--active);
+        }
+
+        .gate-coord::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            background: var(--active);
+            box-shadow: 0 0 12px var(--active);
+            transform: rotate(45deg);
+        }
+
+        .gate-warp-next {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.63rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .gate-warp-next:hover {
+            border-color: var(--active);
+            color: #07070A;
+            background: var(--active);
+        }
+
+        .depth-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(var(--active-rgb), 0.35);
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--active);
+            white-space: nowrap;
+        }
+
+        /* Floating Right-Side 3D Flight Waypoint HUD Rail (Desktop) */
+        .flight-rail {
+            position: fixed;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 960;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 7px;
+            border-radius: 999px;
+            background: rgba(11, 13, 20, 0.72);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+        }
+
+        .flight-step-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: all 0.18s ease;
+        }
+
+        .flight-step-btn:hover:not(:disabled) {
+            background: var(--active);
+            color: #07070A;
+            border-color: var(--active);
+        }
+
+        .flight-step-btn:disabled {
+            opacity: 0.28;
+            cursor: default;
+        }
+
+        .flight-nodes {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 3px 0;
+        }
+
+        .flight-node {
+            position: relative;
+            width: 30px;
+            height: 26px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .flight-node:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .flight-node.active {
+            background: var(--active);
+            color: #07070A;
+            box-shadow: 0 0 16px rgba(var(--active-rgb), 0.45);
+        }
+
+        .flight-node-tip {
+            position: absolute;
+            right: 40px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(8, 10, 16, 0.92);
+            border: 1px solid rgba(var(--active-rgb), 0.45);
+            color: var(--active);
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(6px);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        .flight-node:hover .flight-node-tip,
+        .flight-node:focus-visible .flight-node-tip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .flight-z-tag {
+            font-family: var(--font-mono);
+            font-size: 0.56rem;
+            font-weight: 700;
+            color: var(--active);
+            letter-spacing: 0.04em;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            padding: 4px 0;
+            opacity: 0.85;
+        }
+
+        /* Compact Mobile Flight Thruster Bar */
+        .mobile-flight-bar {
+            display: none;
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 960;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: rgba(9, 11, 17, 0.84);
+            backdrop-filter: blur(20px) saturate(165%);
+            -webkit-backdrop-filter: blur(20px) saturate(165%);
+            border: 1px solid rgba(var(--active-rgb), 0.36);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62);
+        }
+
+        .mobile-flight-btn {
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .mobile-flight-btn:active {
+            background: var(--active);
+            color: #07070A;
+        }
+
+        .mobile-flight-btn:disabled {
+            opacity: 0.32;
+            cursor: default;
+        }
+
+        .mobile-flight-label {
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--active);
+            white-space: nowrap;
+            min-width: 112px;
+            text-align: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .camera-viewport {
+                position: relative;
+                height: auto;
+                overflow: visible;
+                perspective: none;
+            }
+            .world-stage,
+            section.chamber,
+            footer.chamber {
+                position: relative;
+                transform: none !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+            }
+            .flight-rail,
+            .mobile-flight-bar {
+                display: none !important;
+            }
         }
 
         /* Liquid Glass Panel */
@@ -323,14 +638,19 @@
 
         /* --- TICKER --- */
         .ticker-bar {
-            margin-top: var(--header-h);
-            background: rgba(255, 255, 255, 0.035);
-            backdrop-filter: blur(12px);
+            position: fixed;
+            top: var(--header-h);
+            left: 0;
+            right: 0;
+            background: rgba(10, 12, 19, 0.66);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             overflow: hidden;
-            height: 36px;
+            height: 34px;
             display: flex;
             align-items: center;
+            z-index: 950;
         }
 
         .ticker-track {
@@ -358,13 +678,13 @@
 
         /* --- INTERACTIVE COMMAND HERO --- */
         .hero {
-            padding: 52px 0 60px;
+            padding: calc(var(--header-h) + 50px) 0 56px;
         }
 
         .hero-grid {
             display: grid;
             grid-template-columns: 1.02fr 0.98fr;
-            gap: 38px;
+            gap: 32px;
             align-items: center;
         }
 
@@ -1688,7 +2008,7 @@
 
         /* --- DREAM VISION ROADMAP RAIL --- */
         .vision-section {
-            padding: 20px 0 64px;
+            padding: calc(var(--header-h) + 52px) 0 64px;
         }
 
         .vision-grid {
@@ -1733,12 +2053,11 @@
         }
 
         /* --- FOOTER --- */
-        footer {
-            background: rgba(8, 9, 13, 0.8);
+        footer.chamber {
+            background: radial-gradient(circle at 50% 80%, rgba(var(--active-rgb), 0.06), rgba(8, 9, 13, 0.88));
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border-top: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 46px 0 26px;
             font-size: 0.85rem;
             color: var(--text-muted);
         }
@@ -1781,13 +2100,37 @@
         }
 
         /* --- RESPONSIVE BREAKPOINTS --- */
+        @media (max-width: 1360px) {
+            .flight-rail { right: 12px; padding: 8px 5px; }
+            section.chamber .container,
+            footer.chamber .container {
+                padding-right: 72px;
+            }
+        }
+
         @media (max-width: 1080px) {
             .hero-grid,
             .deck-shell,
             .signal-grid,
             .sidekick-portal {
                 grid-template-columns: 1fr;
-                gap: 24px;
+                gap: 22px;
+            }
+
+            .flight-rail { display: none; }
+            .mobile-flight-bar { display: flex; }
+            .depth-pill { display: none; }
+
+            section.chamber,
+            footer.chamber,
+            .hero,
+            .vision-section {
+                padding: calc(var(--header-h) + 46px) 0 76px;
+            }
+
+            section.chamber .container,
+            footer.chamber .container {
+                padding-right: 24px;
             }
 
             .deck-rail {
@@ -1820,13 +2163,31 @@
             :root { --header-h: 62px; }
 
             .container { padding: 0 16px; }
-            section { padding: 34px 0; }
+            section.chamber,
+            footer.chamber,
+            .hero,
+            .vision-section {
+                padding: calc(var(--header-h) + 42px) 0 74px;
+            }
+            section.chamber .container,
+            footer.chamber .container {
+                padding: 0 16px;
+            }
+            .gate-hud-strip {
+                margin-bottom: 10px;
+                padding-bottom: 7px;
+                font-size: 0.59rem;
+            }
+            .gate-warp-next {
+                padding: 3px 8px;
+                font-size: 0.57rem;
+            }
 
             .brand-mark { font-size: 1.38rem; gap: 8px; }
             .brand-badge { font-size: 0.9rem; padding: 2px 8px; }
 
-            .ticker-bar { height: 32px; }
-            .ticker-track { font-size: 0.66rem; gap: 22px; }
+            .ticker-bar { height: 30px; }
+            .ticker-track { font-size: 0.64rem; gap: 22px; }
 
             .nav-links,
             .nav-cta-desktop {
@@ -1835,7 +2196,6 @@
 
             .mobile-toggle { display: inline-flex; }
 
-            .hero { padding: 22px 0 34px; }
             .hero-grid { gap: 18px; }
             .hub-status-pill { font-size: 0.65rem; padding: 5px 11px; margin-bottom: 12px; }
             .hero h1 { font-size: clamp(2.4rem, 10vw, 3.2rem); margin-bottom: 10px; }
@@ -2006,6 +2366,7 @@
             </nav>
 
             <div class="nav-actions">
+                <span class="depth-pill" id="depthPill">GATE 01 // Z 0M</span>
                 <a href="#clutch-trial" class="btn-active nav-cta-sm nav-cta-desktop">Play Trial</a>
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-expanded="false">☰</button>
             </div>
@@ -2051,8 +2412,40 @@
         </div>
     </div>
 
-    <!-- INTERACTIVE COMMAND HUB HERO -->
-    <section id="hub" class="hero">
+    <!-- 3D FLYTHROUGH HUD RAIL (DESKTOP RIGHT EDGE) & MOBILE THRUSTER BAR -->
+    <aside class="flight-rail" id="flightRail" aria-label="3D Flythrough Navigation">
+        <button type="button" class="flight-step-btn" id="flightPrevBtn" title="Fly Back One Gate" aria-label="Previous Gate">▲</button>
+        <div class="flight-nodes">
+            <button type="button" class="flight-node active" data-flight-idx="0" aria-label="Fly to Command Hub">01<span class="flight-node-tip">01 // COMMAND HUB</span></button>
+            <button type="button" class="flight-node" data-flight-idx="1" aria-label="Fly to Arena Deck">02<span class="flight-node-tip">02 // ARENA DECK</span></button>
+            <button type="button" class="flight-node" data-flight-idx="2" aria-label="Fly to Clutch Trial">03<span class="flight-node-tip">03 // CLUTCH TRIAL</span></button>
+            <button type="button" class="flight-node" data-flight-idx="3" aria-label="Fly to Sidekick Portal">04<span class="flight-node-tip">04 // SIDEKICK APP</span></button>
+            <button type="button" class="flight-node" data-flight-idx="4" aria-label="Fly to Card Forge">05<span class="flight-node-tip">05 // CARD FORGE</span></button>
+            <button type="button" class="flight-node" data-flight-idx="5" aria-label="Fly to 247 Vision">06<span class="flight-node-tip">06 // 247 VISION</span></button>
+            <button type="button" class="flight-node" data-flight-idx="6" aria-label="Fly to Footer Comms">07<span class="flight-node-tip">07 // COMMS</span></button>
+        </div>
+        <span class="flight-z-tag" id="flightZTag">Z -0000M</span>
+        <button type="button" class="flight-step-btn" id="flightNextBtn" title="Fly Forward One Gate" aria-label="Next Gate">▼</button>
+    </aside>
+
+    <div class="mobile-flight-bar" id="mobileFlightBar" aria-label="Mobile 3D Gate Controls">
+        <button type="button" class="mobile-flight-btn" id="mobilePrevBtn" aria-label="Previous Gate">◀ PREV</button>
+        <span class="mobile-flight-label" id="mobileFlightLabel">01/07 • COMMAND</span>
+        <button type="button" class="mobile-flight-btn" id="mobileNextBtn" aria-label="Next Gate">NEXT ▶</button>
+    </div>
+
+    <main class="flight-track" id="flightTrack">
+        <div class="camera-viewport" id="cameraViewport">
+            <div class="world-stage" id="worldStage">
+
+    <!-- GATE 01 // INTERACTIVE COMMAND HUB HERO -->
+    <section id="hub" class="chamber hero is-active" data-gate-idx="0" data-gate-name="COMMAND">
+        <div class="container">
+            <div class="gate-hud-strip">
+                <span class="gate-coord">GATE 01 // COMMAND ORBIT &bull; Z 0M</span>
+                <button type="button" class="gate-warp-next" data-warp-target="#arena-deck">WARP TO ARENA DECK ↓</button>
+            </div>
+        </div>
         <div class="container hero-grid">
             <div>
                 <div class="hub-status-pill">
@@ -2118,9 +2511,13 @@
         </div>
     </section>
 
-    <!-- INTERACTIVE 4-GAME ARENA DECK (REPLACES STATIC CARD GRID) -->
-    <section id="arena-deck">
+    <!-- GATE 02 // INTERACTIVE 4-GAME ARENA DECK -->
+    <section id="arena-deck" class="chamber" data-gate-idx="1" data-gate-name="ARENAS">
         <div class="container">
+            <div class="gate-hud-strip">
+                <span class="gate-coord">GATE 02 // ARENA DECK &bull; Z -1600M</span>
+                <button type="button" class="gate-warp-next" data-warp-target="#clutch-trial">DIVE TO CLUTCH TRIAL ↓</button>
+            </div>
             <div class="section-top">
                 <div>
                     <span class="section-kicker">01 // Interactive Arena Deck</span>
@@ -2202,9 +2599,13 @@
         </div>
     </section>
 
-    <!-- PLAYABLE MINI-GAME: 247 CLUTCH TRIAL -->
-    <section id="clutch-trial">
+    <!-- GATE 03 // PLAYABLE MINI-GAME: 247 CLUTCH TRIAL -->
+    <section id="clutch-trial" class="chamber" data-gate-idx="2" data-gate-name="CLUTCH TRIAL">
         <div class="container">
+            <div class="gate-hud-strip">
+                <span class="gate-coord">GATE 03 // CLUTCH TRIAL ARENA &bull; Z -3200M</span>
+                <button type="button" class="gate-warp-next" data-warp-target="#sidekick-banner">FLY TO SIDEKICK PORTAL ↓</button>
+            </div>
             <div class="section-top">
                 <div>
                     <span class="section-kicker">02 // Playable Browser Mini-Game</span>
@@ -2275,9 +2676,13 @@
         </div>
     </section>
 
-    <!-- INTERACTIVE SIDEKICK DEVICE PORTAL -->
-    <section id="sidekick-banner">
+    <!-- GATE 04 // INTERACTIVE SIDEKICK DEVICE PORTAL -->
+    <section id="sidekick-banner" class="chamber" data-gate-idx="3" data-gate-name="SIDEKICK">
         <div class="container">
+            <div class="gate-hud-strip">
+                <span class="gate-coord">GATE 04 // SIDEKICK DEVICE PORTAL &bull; Z -4800M</span>
+                <button type="button" class="gate-warp-next" data-warp-target="#squad-signal">FLY TO CARD FORGE ↓</button>
+            </div>
             <div class="liquid-glass sidekick-portal">
                 <div class="portal-copy">
                     <span class="portal-tag">Companion App // Preview Inside Browser</span>
@@ -2313,9 +2718,13 @@
         </div>
     </section>
 
-    <!-- HOLOGRAPHIC OPERATIVE CARD FORGE & SQUAD SIGNAL -->
-    <section id="squad-signal">
+    <!-- GATE 05 // HOLOGRAPHIC OPERATIVE CARD FORGE & SQUAD SIGNAL -->
+    <section id="squad-signal" class="chamber" data-gate-idx="4" data-gate-name="CARD FORGE">
         <div class="container">
+            <div class="gate-hud-strip">
+                <span class="gate-coord">GATE 05 // OPERATIVE CARD FORGE &bull; Z -6400M</span>
+                <button type="button" class="gate-warp-next" data-warp-target="#vision-roadmap">FLY TO 247 VISION ↓</button>
+            </div>
             <div class="section-top">
                 <div>
                     <span class="section-kicker">03 // Holographic Credential Forge</span>
@@ -2377,9 +2786,13 @@
         </div>
     </section>
 
-    <!-- THE 247 VISION ROADMAP -->
-    <section id="vision-roadmap" class="vision-section">
+    <!-- GATE 06 // THE 247 VISION ROADMAP -->
+    <section id="vision-roadmap" class="chamber vision-section" data-gate-idx="5" data-gate-name="VISION">
         <div class="container">
+            <div class="gate-hud-strip">
+                <span class="gate-coord">GATE 06 // ECOSYSTEM TRAJECTORY &bull; Z -8000M</span>
+                <button type="button" class="gate-warp-next" data-warp-target="#about">APPROACH ORBIT END ↓</button>
+            </div>
             <div class="vision-grid">
                 <article class="liquid-glass vision-card">
                     <span class="vision-phase">Phase 01 // Live Today</span>
@@ -2400,9 +2813,13 @@
         </div>
     </section>
 
-    <!-- FOOTER (ALL LINKS PRESERVED) -->
-    <footer id="about">
+    <!-- GATE 07 // FOOTER (ALL LINKS PRESERVED) -->
+    <footer id="about" class="chamber" data-gate-idx="6" data-gate-name="COMMS">
         <div class="container">
+            <div class="gate-hud-strip">
+                <span class="gate-coord">GATE 07 // COMMS TERMINAL &bull; Z -9600M</span>
+                <button type="button" class="gate-warp-next" data-warp-target="#hub">RELAUNCH TO GATE 01 ↑</button>
+            </div>
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a href="#" class="brand-mark">
@@ -2447,6 +2864,10 @@
             </div>
         </div>
     </footer>
+
+            </div>
+        </div>
+    </main>
 
     <script>
         (function () {
@@ -2821,21 +3242,22 @@
             });
 
             /* ==========================================================
-               2. AMBIENT DYNAMIC CANVAS BACKDROP (LOW-OVERHEAD 60FPS)
+               2. 3D VOLUMETRIC FLYTHROUGH TUNNEL BACKDROP (60FPS CANVAS)
                ========================================================== */
             const bgCanvas = document.getElementById('bgCanvas');
             const bgCtx = bgCanvas.getContext('2d');
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             let bgW = 0, bgH = 0, bgTick = 0;
             let pointerX = -999, pointerY = -999;
+            window.__flightCamZ = 0;
+            window.__flightVel = 0;
 
-            const particles = Array.from({ length: 28 }, function () {
+            const stars3D = Array.from({ length: 68 }, function (_, i) {
                 return {
-                    x: Math.random(),
-                    y: Math.random(),
-                    vx: (Math.random() - 0.5) * 0.0005,
-                    vy: (Math.random() - 0.5) * 0.0005,
-                    r: 1.2 + Math.random() * 1.8
+                    x: (Math.random() - 0.5) * 1900,
+                    y: (Math.random() - 0.5) * 1200,
+                    z: 80 + (i / 68) * 2100,
+                    r: 1.1 + Math.random() * 1.9
                 };
             });
 
@@ -2856,72 +3278,103 @@
                 const g = GAMES[currentGame];
                 bgCtx.clearRect(0, 0, bgW, bgH);
 
-                /* Perspective Horizon Wireframe Grid + Game-Specific Spatial Geometry */
-                const horizon = bgH * 0.68;
-                bgCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.055)';
+                const fov = Math.min(bgW, bgH) * 0.78;
+                const pxNorm = pointerX > 0 ? (pointerX / Math.max(1, bgW) - 0.5) : 0;
+                const pyNorm = pointerY > 0 ? (pointerY / Math.max(1, bgH) - 0.5) : 0;
+                const cx = bgW * 0.5 - pxNorm * 44;
+                const cy = bgH * 0.48 - pyNorm * 28;
+                const roll = Math.sin(bgTick * 0.35) * 0.025 + pxNorm * 0.035;
+
+                const camZ = window.__flightCamZ || 0;
+                const vel = window.__flightVel || 0;
+                window.__flightVel = vel * 0.88;
+
+                /* Deep Corridor Horizon Glow */
+                const glow = bgCtx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(bgW, bgH) * 0.55);
+                glow.addColorStop(0, 'rgba(' + g.rgb + ', 0.14)');
+                glow.addColorStop(0.42, 'rgba(' + g.rgb + ', 0.04)');
+                glow.addColorStop(1, 'transparent');
+                bgCtx.fillStyle = glow;
+                bgCtx.fillRect(0, 0, bgW, bgH);
+
+                /* 4 Longitudinal 3D Corridor Guide Rails */
+                const maxZ = 2280;
+                const farSc = fov / maxZ;
+                const nearSc = fov / 180;
+                const corners = [[-520, -310], [520, -310], [520, 310], [-520, 310]];
+                bgCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.12)';
                 bgCtx.lineWidth = 1;
-                for (let gx = -5; gx <= 5; gx++) {
+                corners.forEach(function (c) {
                     bgCtx.beginPath();
-                    bgCtx.moveTo(bgW * 0.5 + gx * 36, horizon);
-                    bgCtx.lineTo(bgW * 0.5 + gx * 280, bgH);
+                    bgCtx.moveTo(cx + c[0] * farSc, cy + c[1] * farSc);
+                    bgCtx.lineTo(cx + c[0] * nearSc, cy + c[1] * nearSc);
+                    bgCtx.stroke();
+                });
+
+                /* 14 Concentric Projected Octagonal 3D Tunnel Gates */
+                const gateGap = 165;
+                const drift = ((camZ * 0.42 + bgTick * 55) % gateGap + gateGap) % gateGap;
+                for (let i = 0; i < 14; i++) {
+                    const gz = 110 + i * gateGap - drift;
+                    if (gz <= 65 || gz > maxZ) continue;
+                    const sc = fov / gz;
+                    const rx = 540 * sc;
+                    const ry = 325 * sc;
+                    const depthFade = Math.min(1, (maxZ - gz) / 1100) * Math.min(1, (gz - 65) / 140);
+                    const ringAlpha = 0.05 + depthFade * (i % 3 === 0 ? 0.22 : 0.10);
+                    const oct = 0.72;
+                    const twist = roll + i * 0.014;
+                    const cosT = Math.cos(twist), sinT = Math.sin(twist);
+
+                    const pts = [
+                        [-rx * oct, -ry], [rx * oct, -ry],
+                        [rx, -ry * oct], [rx, ry * oct],
+                        [rx * oct, ry], [-rx * oct, ry],
+                        [-rx, ry * oct], [-rx, -ry * oct]
+                    ];
+
+                    bgCtx.strokeStyle = 'rgba(' + g.rgb + ', ' + ringAlpha.toFixed(3) + ')';
+                    bgCtx.lineWidth = i % 3 === 0 ? 1.5 : 1;
+                    bgCtx.beginPath();
+                    pts.forEach(function (pt, idx) {
+                        const sx = cx + pt[0] * cosT - pt[1] * sinT;
+                        const sy = cy + pt[0] * sinT + pt[1] * cosT;
+                        if (idx === 0) bgCtx.moveTo(sx, sy);
+                        else bgCtx.lineTo(sx, sy);
+                    });
+                    bgCtx.closePath();
                     bgCtx.stroke();
                 }
-                const scrollZ = (bgTick * 0.25) % 1;
-                for (let row = 0; row < 6; row++) {
-                    const zf = Math.pow((row / 6 + scrollZ) % 1, 1.8);
-                    const ry = horizon + zf * (bgH - horizon);
+
+                /* 3D Starfield & Velocity-Stretched Warp Lasers */
+                const zStep = 1.6 + vel * 0.65;
+                stars3D.forEach(function (s) {
+                    s.z -= zStep;
+                    if (s.z < 55) {
+                        s.z += 2050;
+                        s.x = (Math.random() - 0.5) * 1900;
+                        s.y = (Math.random() - 0.5) * 1200;
+                    } else if (s.z > 2150) {
+                        s.z -= 2050;
+                    }
+
+                    const sc = fov / s.z;
+                    const sx = cx + s.x * sc;
+                    const sy = cy + s.y * sc;
+                    if (sx < -40 || sx > bgW + 40 || sy < -40 || sy > bgH + 40) return;
+
+                    const streakZ = s.z + 18 + Math.min(220, Math.abs(vel) * 4.2);
+                    const pSc = fov / streakZ;
+                    const px = cx + s.x * pSc;
+                    const py = cy + s.y * pSc;
+                    const alpha = Math.min(0.85, (1 - s.z / 2200) * 0.8);
+
+                    bgCtx.strokeStyle = 'rgba(' + g.rgb + ', ' + alpha.toFixed(3) + ')';
+                    bgCtx.lineWidth = Math.max(1, s.r * sc * 0.45);
                     bgCtx.beginPath();
-                    bgCtx.moveTo(0, ry);
-                    bgCtx.lineTo(bgW, ry);
+                    bgCtx.moveTo(px, py);
+                    bgCtx.lineTo(sx, sy);
                     bgCtx.stroke();
-                }
-
-                /* Game-specific architectural backdrop */
-                bgCtx.strokeStyle = 'rgba(' + g.rgb + ', 0.08)';
-                if (currentGame === 'bgmi') {
-                    const cx = bgW * 0.78, cy = bgH * 0.30;
-                    const maxR = Math.max(bgW, bgH) * 0.38;
-                    for (let i = 1; i <= 3; i++) {
-                        const r = ((bgTick * 38 + i * (maxR / 3)) % maxR);
-                        bgCtx.beginPath(); bgCtx.arc(cx, cy, r, 0, Math.PI * 2); bgCtx.stroke();
-                    }
-                } else if (currentGame === 'codm') {
-                    const step = 95;
-                    for (let x = 0; x < bgW; x += step) {
-                        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, horizon); bgCtx.stroke();
-                    }
-                } else if (currentGame === 'fcm') {
-                    bgCtx.beginPath(); bgCtx.arc(bgW * 0.5, bgH * 0.42, Math.min(bgW, bgH) * 0.22, 0, Math.PI * 2); bgCtx.stroke();
-                } else {
-                    const vx = bgW * 0.5, vy = bgH * 0.25;
-                    for (let i = -5; i <= 5; i++) {
-                        bgCtx.beginPath(); bgCtx.moveTo(vx + i * 20, vy); bgCtx.lineTo(vx + i * 210, horizon); bgCtx.stroke();
-                    }
-                }
-
-                /* Floating constellation nodes reacting near pointer */
-                bgCtx.fillStyle = 'rgba(' + g.rgb + ', 0.42)';
-                particles.forEach(function (p) {
-                    p.x = (p.x + p.vx + 1) % 1;
-                    p.y = (p.y + p.vy + 1) % 1;
-                    const px = p.x * bgW;
-                    const py = p.y * bgH;
-                    bgCtx.beginPath();
-                    bgCtx.arc(px, py, p.r, 0, Math.PI * 2);
-                    bgCtx.fill();
-
-                    if (pointerX > 0) {
-                        const dx = px - pointerX;
-                        const dy = py - pointerY;
-                        const dist = Math.hypot(dx, dy);
-                        if (dist < 140) {
-                            bgCtx.strokeStyle = 'rgba(' + g.rgb + ', ' + ((1 - dist / 140) * 0.25) + ')';
-                            bgCtx.beginPath();
-                            bgCtx.moveTo(px, py);
-                            bgCtx.lineTo(pointerX, pointerY);
-                            bgCtx.stroke();
-                        }
-                    }
                 });
 
                 requestAnimationFrame(drawBgFrame);
@@ -3169,10 +3622,10 @@
 
             let cw = 600, ch = 360;
             function resizeGameCanvas() {
-                const rect = clutchCanvas.parentElement.getBoundingClientRect();
+                const wrap = clutchCanvas.parentElement;
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                cw = Math.max(280, rect.width);
-                ch = Math.max(240, rect.height);
+                cw = Math.max(280, wrap.clientWidth || wrap.getBoundingClientRect().width);
+                ch = Math.max(240, wrap.clientHeight || wrap.getBoundingClientRect().height);
                 clutchCanvas.width = Math.floor(cw * dpr);
                 clutchCanvas.height = Math.floor(ch * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -5127,18 +5580,13 @@
                 }
             });
 
-            /* IntersectionObserver: pauses the game loop whenever #clutch-trial scrolls out of view */
-            if ('IntersectionObserver' in window && clutchTrialSection) {
-                const gameVisObs = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (entry) {
-                        gameState.inView = entry.isIntersecting;
-                        if (!entry.isIntersecting && gameState.running && !gameState.paused) {
-                            pauseTrial('Trial paused automatically because you scrolled away.');
-                        }
-                    });
-                }, { threshold: 0.1 });
-                gameVisObs.observe(clutchTrialSection);
-            }
+            /* Synchronize mini-game active view state with 3D Flythrough chamber focus */
+            window.__setClutchChamberVis = function (inView) {
+                gameState.inView = Boolean(inView);
+                if (!inView && gameState.running && !gameState.paused) {
+                    pauseTrial('Trial paused automatically as you flew past the Clutch Trial chamber.');
+                }
+            };
 
             document.addEventListener('visibilitychange', function () {
                 if (document.hidden && gameState.running && !gameState.paused) {
@@ -5481,13 +5929,19 @@
                 });
             }
 
-            /* Lazy-load Firestore only when the leaderboard enters view */
+            /* Trigger lazy Firestore load when Clutch Trial flies into focus or #lbPanel enters view */
+            window.__ensureLeaderboardLoaded = function () {
+                if (!lbInView) {
+                    lbInView = true;
+                    loadLeaderboard(gameState.mode, false);
+                }
+            };
+
             if ('IntersectionObserver' in window && lbPanel) {
                 const lbObs = new IntersectionObserver(function (entries) {
                     entries.forEach(function (entry) {
-                        if (entry.isIntersecting) {
-                            lbInView = true;
-                            loadLeaderboard(gameState.mode, false);
+                        if (entry.isIntersecting && (reducedMotion || (clutchTrialSection && clutchTrialSection.classList.contains('is-active')))) {
+                            window.__ensureLeaderboardLoaded();
                             lbObs.unobserve(lbPanel);
                         }
                     });
@@ -5528,10 +5982,9 @@
                 ];
 
                 function sizeRadar() {
-                    const rect = box.getBoundingClientRect();
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                    rw = Math.max(120, rect.width);
-                    rh = Math.max(120, rect.height);
+                    rw = Math.max(120, box.clientWidth || box.getBoundingClientRect().width);
+                    rh = Math.max(120, box.clientHeight || box.getBoundingClientRect().height);
                     canvas.width = Math.floor(rw * dpr);
                     canvas.height = Math.floor(rh * dpr);
                     rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -5663,8 +6116,7 @@
                         lockedIdx = near;
                         const target = BLIPS[near];
                         if (target.game === 'sidekick') {
-                            const sec = document.getElementById('sidekick-banner');
-                            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+                            if (typeof window.__flyToSectionId === 'function') window.__flyToSectionId('sidekick-banner');
                         } else if (target.game === 'deadpool') {
                             selectGame('gta5', true);
                         } else {
@@ -5673,13 +6125,10 @@
                     }
                 });
 
-                if ('IntersectionObserver' in window) {
-                    const obs = new IntersectionObserver(function (entries) {
-                        visible = entries[0].isIntersecting;
-                        if (visible) scheduleRadar();
-                    }, { threshold: 0.05 });
-                    obs.observe(canvas);
-                }
+                window.__setHeroRadarVis = function (visNow) {
+                    visible = Boolean(visNow);
+                    if (visible) scheduleRadar();
+                };
                 window.__syncHeroRadarGame = function (key) {
                     const matchIdx = BLIPS.findIndex(function (b) { return b.game === key; });
                     if (matchIdx !== -1) lockedIdx = matchIdx;
@@ -5731,10 +6180,9 @@
                 const curNodes = Array.from({ length: 11 }, function () { return { x: 0.5, y: 0.5 }; });
 
                 function resizeHolo() {
-                    const rect = canvas.getBoundingClientRect();
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                    dw = Math.max(240, rect.width);
-                    dh = Math.max(110, rect.height);
+                    dw = Math.max(240, canvas.clientWidth || canvas.getBoundingClientRect().width);
+                    dh = Math.max(110, canvas.clientHeight || canvas.getBoundingClientRect().height);
                     canvas.width = Math.floor(dw * dpr);
                     canvas.height = Math.floor(dh * dpr);
                     dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -5892,13 +6340,14 @@
                     if (typeof window.__playUiSonar === 'function') window.__playUiSonar(920);
                 });
 
-                if ('IntersectionObserver' in window) {
-                    const obs = new IntersectionObserver(function (entries) {
-                        vis = entries[0].isIntersecting;
-                        if (vis) scheduleHolo();
-                    }, { threshold: 0.05 });
-                    obs.observe(canvas);
-                } else {
+                window.__setDeckHoloVis = function (visNow) {
+                    vis = Boolean(visNow);
+                    if (vis) {
+                        resizeHolo();
+                        scheduleHolo();
+                    }
+                };
+                if (reducedMotion) {
                     vis = true;
                     scheduleHolo();
                 }
@@ -5933,15 +6382,12 @@
                     });
                 });
 
-                if ('IntersectionObserver' in window) {
-                    const vObs = new IntersectionObserver(function (entries) {
-                        if (!vid.classList.contains('hidden-media')) {
-                            if (entries[0].isIntersecting) vid.play().catch(function () {});
-                            else vid.pause();
-                        }
-                    }, { threshold: 0.15 });
-                    vObs.observe(vid);
-                }
+                window.__setSidekickStageVis = function (visNow) {
+                    if (!vid.classList.contains('hidden-media')) {
+                        if (visNow) vid.play().catch(function () {});
+                        else if (!vid.paused) vid.pause();
+                    }
+                };
                 document.addEventListener('visibilitychange', function () {
                     if (!document.hidden && !vid.classList.contains('hidden-media')) {
                         vid.play().catch(function () {});
@@ -6093,10 +6539,9 @@
                 }
 
                 function drawCardDisplay() {
-                    const rect = canvas.getBoundingClientRect();
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                    cwC = Math.max(260, rect.width);
-                    chC = Math.max(150, rect.height);
+                    cwC = Math.max(260, canvas.clientWidth || canvas.getBoundingClientRect().width);
+                    chC = Math.max(150, canvas.clientHeight || canvas.getBoundingClientRect().height);
                     canvas.width = Math.floor(cwC * dpr);
                     canvas.height = Math.floor(chC * dpr);
                     cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -6142,17 +6587,21 @@
             })();
 
             /* ==========================================================
-               5. SCROLL RAIL, GLASS SPECULAR REACTION & MOBILE NAV
+               5. SPATIAL 3D FLYTHROUGH ENGINE, COCKPIT HUD & MOBILE NAV
                ========================================================== */
             const rail = document.getElementById('scrollRail');
-            function updateScroll() {
-                const max = document.documentElement.scrollHeight - window.innerHeight;
-                if (rail && max > 0) {
-                    rail.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
-                }
-            }
-            window.addEventListener('scroll', updateScroll, { passive: true });
-            updateScroll();
+            const flightTrack = document.getElementById('flightTrack');
+            const cameraViewport = document.getElementById('cameraViewport');
+            const chambers = Array.from(document.querySelectorAll('.chamber'));
+            const depthPill = document.getElementById('depthPill');
+            const flightZTag = document.getElementById('flightZTag');
+            const flightNodes = document.querySelectorAll('.flight-node');
+            const flightPrevBtn = document.getElementById('flightPrevBtn');
+            const flightNextBtn = document.getElementById('flightNextBtn');
+            const mobilePrevBtn = document.getElementById('mobilePrevBtn');
+            const mobileNextBtn = document.getElementById('mobileNextBtn');
+            const mobileFlightLabel = document.getElementById('mobileFlightLabel');
+            const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
 
             const toggle = document.getElementById('mobileToggle');
             const drawer = document.getElementById('mobileDrawer');
@@ -6199,26 +6648,276 @@
                 }
             }
 
-            const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
-            const sections = Array.from(navAnchors)
-                .map(function (a) { return document.querySelector(a.getAttribute('href')); })
-                .filter(Boolean);
+            /* Spatial Chamber Trajectory Layout & Dwell-Pan Solver */
+            const Z_SPACING = 1600;
+            let segments = [];
+            let totalScrollSpan = 0;
+            let activeGateIdx = 0;
+            let lastScrollY = window.scrollY;
+            const prevChamberNear = {};
 
-            function updateActiveNav() {
-                const y = window.scrollY + 150;
-                let activeId = '';
-                sections.forEach(function (sec) {
-                    if (sec.offsetTop <= y) activeId = sec.id;
+            function clampVal(v, min, max) {
+                return Math.max(min, Math.min(max, v));
+            }
+
+            function notifyChamberState(id, isNear) {
+                if (prevChamberNear[id] === isNear) return;
+                prevChamberNear[id] = isNear;
+                if (id === 'hub' && typeof window.__setHeroRadarVis === 'function') window.__setHeroRadarVis(isNear);
+                if (id === 'arena-deck' && typeof window.__setDeckHoloVis === 'function') window.__setDeckHoloVis(isNear);
+                if (id === 'clutch-trial') {
+                    if (typeof window.__setClutchChamberVis === 'function') window.__setClutchChamberVis(isNear);
+                    if (isNear && typeof window.__ensureLeaderboardLoaded === 'function') window.__ensureLeaderboardLoaded();
+                }
+                if (id === 'sidekick-banner' && typeof window.__setSidekickStageVis === 'function') window.__setSidekickStageVis(isNear);
+            }
+
+            function computeFlightLayout() {
+                if (!flightTrack || !cameraViewport || !chambers.length) return;
+                if (reducedMotion) {
+                    flightTrack.style.height = 'auto';
+                    chambers.forEach(function (el) {
+                        el.style.transform = '';
+                        el.style.opacity = '1';
+                        el.style.visibility = 'visible';
+                        el.classList.add('is-active');
+                    });
+                    return;
+                }
+
+                const vh = cameraViewport.clientHeight || window.innerHeight;
+                const isNarrow = window.innerWidth < 768;
+                const gap = isNarrow ? 280 : 380;
+                const minDwell = isNarrow ? 150 : 200;
+
+                segments = [];
+                let cursor = 0;
+                chambers.forEach(function (el, idx) {
+                    const h = el.offsetHeight || vh;
+                    const panDist = Math.max(0, h - vh + 10);
+                    const centerY = panDist === 0 ? Math.max(0, Math.round((vh - h) * 0.34)) : 0;
+                    const dwellLen = Math.max(minDwell, panDist + 140);
+                    const dwellStart = idx === 0 ? 0 : cursor + gap;
+                    const dwellEnd = dwellStart + dwellLen;
+                    cursor = dwellEnd;
+
+                    segments.push({
+                        idx: idx,
+                        id: el.id,
+                        name: el.getAttribute('data-gate-name') || ('GATE 0' + (idx + 1)),
+                        el: el,
+                        dwellStart: dwellStart,
+                        dwellEnd: dwellEnd,
+                        panDist: panDist,
+                        centerY: centerY,
+                        zWorld: idx * Z_SPACING
+                    });
                 });
-                navAnchors.forEach(function (a) {
-                    a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
+
+                totalScrollSpan = Math.max(1, cursor);
+                flightTrack.style.height = (vh + totalScrollSpan) + 'px';
+            }
+
+            function renderFlight(rawY) {
+                const y = Math.max(0, rawY);
+                const dy = y - lastScrollY;
+                lastScrollY = y;
+                window.__flightVel = clampVal((window.__flightVel || 0) * 0.65 + dy * 0.55, -145, 145);
+
+                if (rail && totalScrollSpan > 0) {
+                    rail.style.width = clampVal((y / totalScrollSpan) * 100, 0, 100) + '%';
+                }
+                if (reducedMotion || !segments.length) return;
+
+                /* Compute Camera World Z Depth */
+                let camZ = 0;
+                let closestIdx = 0;
+                let closestScore = Infinity;
+
+                for (let i = 0; i < segments.length; i++) {
+                    const s = segments[i];
+                    if (y >= s.dwellStart && y <= s.dwellEnd) {
+                        camZ = s.zWorld;
+                        closestIdx = i;
+                        closestScore = 0;
+                        break;
+                    }
+                    if (i < segments.length - 1) {
+                        const nx = segments[i + 1];
+                        if (y > s.dwellEnd && y < nx.dwellStart) {
+                            const t = (y - s.dwellEnd) / Math.max(1, nx.dwellStart - s.dwellEnd);
+                            camZ = s.zWorld + (nx.zWorld - s.zWorld) * t;
+                            closestIdx = t < 0.5 ? i : i + 1;
+                            closestScore = 0;
+                            break;
+                        }
+                    }
+                    const d = Math.abs(y - (s.dwellStart + s.dwellEnd) * 0.5);
+                    if (d < closestScore) { closestScore = d; closestIdx = i; }
+                }
+                window.__flightCamZ = camZ;
+                activeGateIdx = closestIdx;
+
+                /* Update Navigation, Depth Readout & Mobile Thrusters */
+                const zText = 'Z -' + Math.round(camZ) + 'M';
+                if (depthPill) depthPill.textContent = 'GATE 0' + (activeGateIdx + 1) + ' // ' + zText;
+                if (flightZTag) flightZTag.textContent = 'Z -' + String(Math.round(camZ)).padStart(4, '0') + 'M';
+                if (mobileFlightLabel) mobileFlightLabel.textContent = '0' + (activeGateIdx + 1) + '/07 • ' + segments[activeGateIdx].name;
+
+                if (flightPrevBtn) flightPrevBtn.disabled = activeGateIdx <= 0;
+                if (flightNextBtn) flightNextBtn.disabled = activeGateIdx >= segments.length - 1;
+                if (mobilePrevBtn) mobilePrevBtn.disabled = activeGateIdx <= 0;
+                if (mobileNextBtn) mobileNextBtn.disabled = activeGateIdx >= segments.length - 1;
+
+                flightNodes.forEach(function (n, idx) { n.classList.toggle('active', idx === activeGateIdx); });
+                const activeId = segments[activeGateIdx].id;
+                navAnchors.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + activeId); });
+
+                /* Position Each Spatial Chamber Along Z-Axis */
+                for (let i = 0; i < segments.length; i++) {
+                    const s = segments[i];
+                    let z = 0, ty = s.centerY, sc = 1, rx = 0, op = 1;
+
+                    if (i === 0 && y < s.dwellStart) {
+                        z = 0; ty = s.centerY; sc = 1; rx = 0; op = 1;
+                    } else if (y < s.dwellStart) {
+                        const prevEnd = i > 0 ? segments[i - 1].dwellEnd : 0;
+                        const tIn = clampVal((y - prevEnd) / Math.max(1, s.dwellStart - prevEnd), 0, 1);
+                        z = -1120 * (1 - tIn);
+                        sc = 0.74 + 0.26 * tIn;
+                        rx = 8 * (1 - tIn);
+                        ty = s.centerY;
+                        op = tIn <= 0.14 ? 0 : Math.min(1, (tIn - 0.14) / 0.68);
+                    } else if (y <= s.dwellEnd) {
+                        const td = s.dwellEnd > s.dwellStart ? (y - s.dwellStart) / (s.dwellEnd - s.dwellStart) : 0;
+                        if (s.panDist > 0) {
+                            const p = clampVal((td - 0.07) / 0.86, 0, 1);
+                            ty = -s.panDist * p;
+                        } else {
+                            ty = s.centerY;
+                        }
+                        z = 0; sc = 1; rx = 0; op = 1;
+                    } else {
+                        const nextStart = i < segments.length - 1 ? segments[i + 1].dwellStart : s.dwellEnd + 400;
+                        const tOut = clampVal((y - s.dwellEnd) / Math.max(1, nextStart - s.dwellEnd), 0, 1);
+                        z = 620 * tOut;
+                        sc = 1 + 0.24 * tOut;
+                        rx = -6.5 * tOut;
+                        ty = s.panDist > 0 ? -s.panDist : s.centerY;
+                        op = Math.max(0, 1 - tOut * 1.48);
+                    }
+
+                    const isVis = op > 0.01;
+                    const isFocused = op > 0.45 && Math.abs(z) < 340;
+                    s.el.style.opacity = op.toFixed(3);
+                    s.el.style.visibility = isVis ? 'visible' : 'hidden';
+                    s.el.classList.toggle('is-active', isFocused);
+                    s.el.style.transform =
+                        'translate3d(0px, ' + ty.toFixed(1) + 'px, ' + z.toFixed(1) + 'px) ' +
+                        'scale(' + sc.toFixed(4) + ') rotateX(' + rx.toFixed(2) + 'deg)';
+
+                    notifyChamberState(s.id, op > 0.12 && Math.abs(z) < 580);
+                }
+            }
+
+            let flightRaf = 0;
+            function requestFlightRender() {
+                if (flightRaf) return;
+                flightRaf = requestAnimationFrame(function () {
+                    flightRaf = 0;
+                    renderFlight(window.scrollY);
                 });
             }
-            window.addEventListener('scroll', updateActiveNav, { passive: true });
-            updateActiveNav();
 
-            /* Initialize on BGMI */
+            function flyToIndex(idx, instant) {
+                if (!segments.length) return;
+                const clamped = clampVal(idx, 0, segments.length - 1);
+                const seg = segments[clamped];
+                const targetY = seg.dwellStart + (seg.panDist > 0 ? 12 : Math.round((seg.dwellEnd - seg.dwellStart) * 0.12));
+                window.scrollTo({
+                    top: targetY,
+                    behavior: (instant || reducedMotion) ? 'instant' : 'smooth'
+                });
+                if (instant || reducedMotion) {
+                    renderFlight(targetY);
+                }
+            }
+
+            function flyToSectionId(id, instant) {
+                if (!id) return;
+                const clean = id.replace(/^#/, '');
+                const idx = segments.findIndex(function (s) { return s.id === clean; });
+                if (idx !== -1) {
+                    flyToIndex(idx, instant);
+                } else {
+                    const el = document.getElementById(clean);
+                    if (el && reducedMotion) el.scrollIntoView({ behavior: 'auto' });
+                }
+            }
+            window.__flyToSectionId = flyToSectionId;
+
+            /* Intercept All Internal Anchor Links & Warp Buttons For True 3D Gate Flight */
+            document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+                anchor.addEventListener('click', function (e) {
+                    const href = anchor.getAttribute('href');
+                    if (href === '#') {
+                        e.preventDefault();
+                        flyToIndex(0);
+                        return;
+                    }
+                    const targetId = href.slice(1);
+                    if (segments.some(function (s) { return s.id === targetId; })) {
+                        e.preventDefault();
+                        flyToSectionId(targetId);
+                        if (typeof window.__playUiSonar === 'function') window.__playUiSonar(760);
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-warp-target]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    flyToSectionId(btn.getAttribute('data-warp-target'));
+                    if (typeof window.__playUiSonar === 'function') window.__playUiSonar(840);
+                });
+            });
+
+            flightNodes.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    flyToIndex(Number(btn.getAttribute('data-flight-idx')) || 0);
+                    if (typeof window.__playUiSonar === 'function') window.__playUiSonar(780);
+                });
+            });
+
+            if (flightPrevBtn) flightPrevBtn.addEventListener('click', function () { flyToIndex(activeGateIdx - 1); });
+            if (flightNextBtn) flightNextBtn.addEventListener('click', function () { flyToIndex(activeGateIdx + 1); });
+            if (mobilePrevBtn) mobilePrevBtn.addEventListener('click', function () { flyToIndex(activeGateIdx - 1); });
+            if (mobileNextBtn) mobileNextBtn.addEventListener('click', function () { flyToIndex(activeGateIdx + 1); });
+
+            window.addEventListener('scroll', requestFlightRender, { passive: true });
+            window.addEventListener('resize', function () {
+                computeFlightLayout();
+                renderFlight(window.scrollY);
+            });
+
+            if ('ResizeObserver' in window) {
+                let resizeDebounce = 0;
+                const chObs = new ResizeObserver(function () {
+                    clearTimeout(resizeDebounce);
+                    resizeDebounce = setTimeout(function () {
+                        computeFlightLayout();
+                        renderFlight(window.scrollY);
+                    }, 60);
+                });
+                chambers.forEach(function (chEl) { chObs.observe(chEl); });
+            }
+
+            /* Initialize on BGMI, Compute Spatial Track & Honor Initial Hash */
             selectGame('bgmi', false);
+            computeFlightLayout();
+            renderFlight(window.scrollY);
+            if (window.location.hash && window.location.hash.length > 1) {
+                setTimeout(function () { flyToSectionId(window.location.hash, true); }, 60);
+            }
         })();
     </script>
 </body>
