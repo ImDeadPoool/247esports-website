@@ -6783,11 +6783,12 @@
                     } else if (y < s.dwellStart) {
                         const prevEnd = i > 0 ? segments[i - 1].dwellEnd : 0;
                         const tIn = clampVal((y - prevEnd) / Math.max(1, s.dwellStart - prevEnd), 0, 1);
-                        z = -1120 * (1 - tIn);
-                        sc = 0.74 + 0.26 * tIn;
-                        rx = 8 * (1 - tIn);
+                        const eIn = clampVal((tIn - 0.44) / 0.56, 0, 1);
+                        z = -960 * (1 - eIn);
+                        sc = 0.78 + 0.22 * eIn;
+                        rx = 7 * (1 - eIn);
                         ty = s.centerY;
-                        op = tIn <= 0.14 ? 0 : Math.min(1, (tIn - 0.14) / 0.68);
+                        op = tIn <= 0.44 ? 0 : Math.min(1, (tIn - 0.44) / 0.46);
                     } else if (y <= s.dwellEnd) {
                         const td = s.dwellEnd > s.dwellStart ? (y - s.dwellStart) / (s.dwellEnd - s.dwellStart) : 0;
                         if (s.panDist > 0) {
@@ -6800,11 +6801,12 @@
                     } else {
                         const nextStart = i < segments.length - 1 ? segments[i + 1].dwellStart : s.dwellEnd + 400;
                         const tOut = clampVal((y - s.dwellEnd) / Math.max(1, nextStart - s.dwellEnd), 0, 1);
-                        z = 620 * tOut;
-                        sc = 1 + 0.24 * tOut;
-                        rx = -6.5 * tOut;
+                        const eOut = clampVal(tOut / 0.44, 0, 1);
+                        z = 560 * eOut;
+                        sc = 1 + 0.18 * eOut;
+                        rx = -6 * eOut;
                         ty = s.panDist > 0 ? -s.panDist : s.centerY;
-                        op = Math.max(0, 1 - tOut * 1.48);
+                        op = Math.max(0, 1 - tOut / 0.44);
                     }
 
                     const isVis = op > 0.01;
@@ -6821,7 +6823,101 @@
             }
 
             let flightRaf = 0;
+            let glideRaf = 0;
+            let isTouching = false;
+            let touchAnchorY = 0;
+            let dragDeltaY = 0;
+            let scrollDir = 1;
+            let snapTimer = 0;
+            let lastSelfScrollTs = 0;
+
+            function stopGlide() {
+                if (glideRaf) {
+                    cancelAnimationFrame(glideRaf);
+                    glideRaf = 0;
+                }
+                lastSelfScrollTs = 0;
+            }
+
+            function glideScrollTo(targetY, durationMs) {
+                stopGlide();
+                const startY = window.scrollY;
+                const diff = targetY - startY;
+                if (Math.abs(diff) < 2 || reducedMotion) {
+                    lastSelfScrollTs = performance.now();
+                    window.scrollTo(0, targetY);
+                    renderFlight(targetY);
+                    return;
+                }
+                const dur = durationMs || 340;
+                let t0 = 0;
+
+                function step(now) {
+                    if (isTouching) {
+                        stopGlide();
+                        return;
+                    }
+                    if (!t0) t0 = now;
+                    const p = Math.min(1, (now - t0) / dur);
+                    const ease = 1 - Math.pow(1 - p, 3);
+                    const cur = Math.round(startY + diff * ease);
+                    lastSelfScrollTs = performance.now();
+                    window.scrollTo(0, cur);
+                    renderFlight(cur);
+                    if (p < 1) {
+                        glideRaf = requestAnimationFrame(step);
+                    } else {
+                        glideRaf = 0;
+                        lastSelfScrollTs = performance.now();
+                        window.scrollTo(0, targetY);
+                        renderFlight(targetY);
+                    }
+                }
+                glideRaf = requestAnimationFrame(step);
+            }
+
+            function getGateArriveY(seg, fromBelow) {
+                if (fromBelow) {
+                    return seg.panDist > 0 ? Math.max(seg.dwellStart, seg.dwellEnd - 10) : (seg.dwellStart + Math.round((seg.dwellEnd - seg.dwellStart) * 0.5));
+                }
+                return seg.dwellStart + (seg.panDist > 0 ? 10 : Math.round((seg.dwellEnd - seg.dwellStart) * 0.12));
+            }
+
+            function snapOutOfGapIfNeeded() {
+                if (reducedMotion || isTouching || glideRaf || !segments.length) return;
+                const y = window.scrollY;
+                for (let i = 0; i < segments.length - 1; i++) {
+                    const cur = segments[i];
+                    const next = segments[i + 1];
+                    if (y > cur.dwellEnd && y < next.dwellStart) {
+                        const gapLen = Math.max(1, next.dwellStart - cur.dwellEnd);
+                        const t = (y - cur.dwellEnd) / gapLen;
+                        const dir = dragDeltaY !== 0 ? (dragDeltaY > 0 ? 1 : -1) : scrollDir;
+                        const goForward = dir >= 0 ? (t >= 0.22) : (t > 0.78);
+                        const targetY = goForward ? getGateArriveY(next, false) : getGateArriveY(cur, true);
+
+                        dragDeltaY = 0;
+                        glideScrollTo(targetY, 340);
+                        return;
+                    }
+                }
+                dragDeltaY = 0;
+            }
+            window.__snapOutOfGapNow = snapOutOfGapIfNeeded;
+
+            function scheduleGapSnap(delayMs) {
+                clearTimeout(snapTimer);
+                if (reducedMotion || isTouching || glideRaf) return;
+                snapTimer = setTimeout(snapOutOfGapIfNeeded, delayMs || 130);
+            }
+
             function requestFlightRender() {
+                const nowY = window.scrollY;
+                const selfScrolling = glideRaf !== 0 || (performance.now() - lastSelfScrollTs) < 55;
+                if (!selfScrolling && nowY !== lastScrollY) {
+                    scrollDir = nowY > lastScrollY ? 1 : -1;
+                    scheduleGapSnap(135);
+                }
                 if (flightRaf) return;
                 flightRaf = requestAnimationFrame(function () {
                     flightRaf = 0;
@@ -6831,15 +6927,19 @@
 
             function flyToIndex(idx, instant) {
                 if (!segments.length) return;
+                clearTimeout(snapTimer);
                 const clamped = clampVal(idx, 0, segments.length - 1);
                 const seg = segments[clamped];
-                const targetY = seg.dwellStart + (seg.panDist > 0 ? 12 : Math.round((seg.dwellEnd - seg.dwellStart) * 0.12));
-                window.scrollTo({
-                    top: targetY,
-                    behavior: (instant || reducedMotion) ? 'instant' : 'smooth'
-                });
+                const targetY = getGateArriveY(seg, false);
                 if (instant || reducedMotion) {
+                    stopGlide();
+                    lastSelfScrollTs = performance.now();
+                    window.scrollTo(0, targetY);
                     renderFlight(targetY);
+                } else {
+                    const dist = Math.abs(targetY - window.scrollY);
+                    const dur = Math.min(700, Math.max(320, Math.round(dist * 0.25)));
+                    glideScrollTo(targetY, dur);
                 }
             }
 
@@ -6894,6 +6994,29 @@
             if (mobileNextBtn) mobileNextBtn.addEventListener('click', function () { flyToIndex(activeGateIdx + 1); });
 
             window.addEventListener('scroll', requestFlightRender, { passive: true });
+            window.addEventListener('wheel', function () {
+                if (glideRaf) stopGlide();
+            }, { passive: true });
+            window.addEventListener('scrollend', function () {
+                if (!glideRaf && (performance.now() - lastSelfScrollTs) >= 55 && !isTouching) scheduleGapSnap(40);
+            }, { passive: true });
+            window.addEventListener('touchstart', function () {
+                isTouching = true;
+                stopGlide();
+                touchAnchorY = window.scrollY;
+                dragDeltaY = 0;
+                clearTimeout(snapTimer);
+            }, { passive: true });
+            window.addEventListener('touchend', function () {
+                isTouching = false;
+                dragDeltaY = window.scrollY - touchAnchorY;
+                if (dragDeltaY !== 0) scrollDir = dragDeltaY > 0 ? 1 : -1;
+                scheduleGapSnap(110);
+            }, { passive: true });
+            window.addEventListener('touchcancel', function () {
+                isTouching = false;
+                scheduleGapSnap(110);
+            }, { passive: true });
             window.addEventListener('resize', function () {
                 computeFlightLayout();
                 renderFlight(window.scrollY);
