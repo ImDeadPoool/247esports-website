@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Heist Hack Terminal // 247 Esports</title>
+    <meta name="description" content="GTA-inspired cyberpunk 3-stage vault breach speedrun: Hex Match, Node Align rotating circuits, and Circuit Path memory trace across Rookie, Pro, and Master tiers.">
+    <style>
+        :root {
+            --bg: #06070d;
+            --panel: rgba(12, 15, 28, 0.9);
+            --accent: #00f0ff;
+            --accent-rgb: 0, 240, 255;
+            --cyan: #00f0ff;
+            --lime: #b4ff00;
+            --amber: #ffb800;
+            --magenta: #ff2a85;
+            --text: #f3f6ff;
+            --muted: #8b95b3;
+            --font-display: 'Bahnschrift', 'Segoe UI', 'Arial Narrow', system-ui, sans-serif;
+            --font-mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
+            --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body.state-warn {
+            --accent: #ffb800;
+            --accent-rgb: 255, 184, 0;
+        }
+
+        body.state-crit {
+            --accent: #ff2a85;
+            --accent-rgb: 255, 42, 133;
+        }
+
+        body.state-granted {
+            --accent: #b4ff00;
+            --accent-rgb: 180, 255, 0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            min-height: 100dvh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle 480px at 50% 10%, rgba(var(--accent-rgb), 0.16), transparent 64%),
+                radial-gradient(circle 440px at 85% 88%, rgba(255, 42, 133, 0.1), transparent 66%),
+                linear-gradient(rgba(var(--accent-rgb), 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(var(--accent-rgb), 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+            transition: background 0.25s ease;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px);
+            opacity: 0.45;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body.state-crit .terminal-card {
+            animation: critGlitch 0.9s infinite;
+        }
+
+        @keyframes critGlitch {
+            0%, 92%, 100% { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 22px rgba(255, 42, 133, 0.24); }
+            94% { transform: translate(-1px, 0); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 34px rgba(255, 42, 133, 0.55); }
+            96% { transform: translate(1px, -1px); }
+        }
+
+        .app-shell {
+            min-height: 100dvh;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: max(10px, env(safe-area-inset-top)) 12px max(6px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 9px;
+        }
+
+        .app-shell.shake-err { animation: errShake 0.28s ease; }
+        .app-shell.flash-ok { animation: okPulse 0.26s ease; }
+
+        @keyframes errShake {
+            0%, 100% { transform: translateX(0); }
+            24% { transform: translateX(-6px); }
+            54% { transform: translateX(6px); }
+            80% { transform: translateX(-3px); }
+        }
+        @keyframes okPulse {
+            0%, 100% { filter: brightness(1); }
+            45% { filter: brightness(1.18); }
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 14px;
+            background: var(--panel);
+            border: 1px solid rgba(var(--accent-rgb), 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .brand-tag {
+            background: var(--accent);
+            color: #05070d;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            transition: background 0.2s ease;
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            padding: 5px 8px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .chip-btn.active { border-color: rgba(var(--accent-rgb), 0.55); color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }
+        .chip-btn.muted { color: var(--muted); }
+
+        .terminal-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--panel);
+            border: 1px solid rgba(var(--accent-rgb), 0.34);
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Terminal Status + Countdown Bar */
+        .term-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed rgba(var(--accent-rgb), 0.25);
+        }
+
+        .term-status { color: var(--accent); display: inline-flex; align-items: center; gap: 6px; }
+        .term-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .timer-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, #ffffff 100%);
+            transition: width 0.08s linear;
+        }
+
+        .screen { display: none; flex-direction: column; gap: 11px; flex: 1; }
+        .screen.active { display: flex; }
+
+        .field-label {
+            font-family: var(--font-mono);
+            font-size: 0.63rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.7rem, 6vw, 2.3rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 0.96;
+        }
+        h1 span { color: var(--accent); }
+
+        .lead { font-size: 0.84rem; color: #c7d1ee; line-height: 1.42; }
+
+        .tier-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .tier-btn {
+            padding: 10px 6px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .tier-btn strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .tier-btn.active {
+            background: rgba(var(--accent-rgb), 0.15);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .mode-pills {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .stage-select-btn {
+            padding: 8px 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .stage-select-btn.active {
+            border-color: var(--lime);
+            color: var(--lime);
+            background: rgba(180, 255, 0, 0.12);
+        }
+
+        .alias-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .alias-input:focus { border-color: var(--accent); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, var(--accent) 0%, #ffffff 165%);
+            color: #05070d;
+            font-family: var(--font-display);
+            font-size: 1.14rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.28);
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            font-family: var(--font-display);
+            font-size: 0.98rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        /* Active Terminal HUD */
+        .play-hud {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .hud-box {
+            padding: 6px 4px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        .hud-k { font-family: var(--font-mono); font-size: 0.54rem; color: var(--muted); }
+        .hud-v { font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; color: var(--accent); }
+
+        .stage-instruction {
+            padding: 8px 10px;
+            border-radius: 11px;
+            background: rgba(var(--accent-rgb), 0.09);
+            border: 1px solid rgba(var(--accent-rgb), 0.28);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .peek-btn {
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(255, 184, 0, 0.15);
+            border: 1px solid rgba(255, 184, 0, 0.45);
+            color: var(--amber);
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* Target Sequence Slots (Stage 1 & Stage 3) */
+        .seq-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            min-height: 36px;
+        }
+
+        .seq-token {
+            padding: 6px 11px;
+            border-radius: 9px;
+            background: rgba(0, 0, 0, 0.52);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--muted);
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .seq-token.shown {
+            color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
+        }
+
+        .seq-token.solved {
+            background: rgba(180, 255, 0, 0.2);
+            border-color: var(--lime);
+            color: var(--lime);
+        }
+
+        .seq-token.masked {
+            color: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Active Tap Puzzle Matrix Container */
+        .puzzle-arena {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 6px 0;
+            touch-action: none;
+        }
+
+        .grid-matrix {
+            display: grid;
+            gap: 6px;
+            width: 100%;
+            max-width: 344px;
+            touch-action: none;
+        }
+
+        /* Hex Match Tiles */
+        .hex-tile {
+            aspect-ratio: 1.25 / 1;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            touch-action: none;
+            transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+        }
+
+        .hex-tile:active { transform: scale(0.95); }
+        .hex-tile.flash-hint {
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.35);
+        }
+        .hex-tile.locked {
+            background: rgba(180, 255, 0, 0.2);
+            border-color: var(--lime);
+            color: var(--lime);
+        }
+        .hex-tile.bad {
+            background: rgba(255, 42, 133, 0.28);
+            border-color: var(--magenta);
+            color: var(--magenta);
+        }
+
+        /* Stage 2: Node Align Pipe Grid */
+        .pipe-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .port-badge {
+            padding: 6px 5px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.56rem;
+            font-weight: 700;
+            text-align: center;
+            background: rgba(0, 240, 255, 0.14);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            flex-shrink: 0;
+        }
+
+        .port-badge.vault {
+            background: rgba(255, 42, 133, 0.14);
+            border-color: var(--magenta);
+            color: var(--magenta);
+        }
+        .port-badge.vault.unlocked {
+            background: rgba(180, 255, 0, 0.24);
+            border-color: var(--lime);
+            color: var(--lime);
+            box-shadow: 0 0 16px rgba(180, 255, 0, 0.45);
+        }
+
+        .pipe-tile {
+            aspect-ratio: 1 / 1;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            padding: 0;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .pipe-tile.powered {
+            background: rgba(0, 240, 255, 0.11);
+            border-color: rgba(0, 240, 255, 0.55);
+        }
+
+        .pipe-tile.solved-tile {
+            background: rgba(180, 255, 0, 0.18);
+            border-color: var(--lime);
+        }
+
+        .pipe-tile svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            transition: transform 0.12s ease;
+        }
+
+        /* Stage 3: Circuit Path Matrix */
+        .circuit-node {
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        .circuit-node.flash-path {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--cyan);
+            color: #fff;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+        }
+
+        .circuit-node.done-node {
+            background: rgba(180, 255, 0, 0.24);
+            border-color: var(--lime);
+            color: var(--lime);
+            box-shadow: 0 0 16px rgba(180, 255, 0, 0.3);
+        }
+
+        .circuit-node.current-cursor {
+            box-shadow: 0 0 22px rgba(180, 255, 0, 0.55);
+            border-width: 2px;
+        }
+
+        .circuit-node.bad {
+            background: rgba(255, 42, 133, 0.28);
+            border-color: var(--magenta);
+            color: var(--magenta);
+        }
+
+        /* End / Verdict View */
+        .end-banner {
+            text-align: center;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(var(--accent-rgb), 0.42);
+            background: linear-gradient(150deg, rgba(var(--accent-rgb), 0.16), rgba(6, 7, 13, 0.7));
+        }
+
+        .end-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: rgba(var(--accent-rgb), 0.18);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .end-time {
+            font-family: var(--font-display);
+            font-size: 2.35rem;
+            font-weight: 900;
+            line-height: 1;
+            color: #fff;
+        }
+
+        .end-sub {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-whatsapp {
+            grid-column: span 2;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(180, 255, 0, 0.55);
+            background: linear-gradient(135deg, var(--lime) 0%, #92ff48 100%);
+            color: #05070d;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .lb-box {
+            border-radius: 13px;
+            background: rgba(0, 0, 0, 0.44);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 9px 11px;
+        }
+        .lb-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+        }
+        .lb-mode-badge {
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.58rem;
+            font-weight: 700;
+            background: rgba(255, 184, 0, 0.14);
+            border: 1px solid rgba(255, 184, 0, 0.45);
+            color: var(--amber);
+        }
+        .lb-mode-badge.live {
+            background: rgba(180, 255, 0, 0.14);
+            border-color: rgba(180, 255, 0, 0.45);
+            color: var(--lime);
+        }
+        .lb-list {
+            list-style: none;
+            display: grid;
+            gap: 4px;
+            max-height: 145px;
+            overflow-y: auto;
+        }
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.035);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+        }
+        .lb-row.me { border: 1px solid rgba(0, 240, 255, 0.55); background: rgba(0, 240, 255, 0.1); }
+        .lb-rank { color: var(--amber); font-weight: 700; width: 28px; display: inline-block; }
+        .lb-score { color: var(--lime); font-weight: 700; }
+
+        .next-strip {
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .next-links { display: flex; flex-wrap: wrap; gap: 5px; }
+        .next-links a {
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .next-links a.here, .next-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+        .ad-dock {
+            margin-top: 4px;
+            padding: 6px 0 2px;
+            display: flex;
+            justify-content: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+        }
+        .ad-slot-320x50 {
+            width: 320px;
+            height: 50px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px dashed rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: rgba(139, 149, 179, 0.65);
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell" id="appShell">
+        <header class="topbar">
+            <a href="https://247esports.in" class="brand" aria-label="247 Esports Hub">
+                <span class="brand-tag">247</span>
+                <span>HEIST TERMINAL</span>
+            </a>
+            <div class="top-controls">
+                <button type="button" class="chip-btn active" id="aliasChip">TAG: GHOST_247</button>
+                <button type="button" class="chip-btn active" id="muteBtn" aria-pressed="false">🔊 ON</button>
+                <button type="button" class="chip-btn active" id="hapticBtn" aria-pressed="true">📳</button>
+            </div>
+        </header>
+
+        <main class="terminal-card">
+            <div class="term-header">
+                <span class="term-status"><span class="term-dot"></span><span id="termStatusText">FIREWALL STANDBY // READY</span></span>
+                <span id="termTimerTag" style="color: var(--accent);">48.0s</span>
+            </div>
+            <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+
+            <!-- SCREEN 1: TERMINAL SETUP -->
+            <section class="screen active" id="screenSetup">
+                <div>
+                    <span class="field-label">GTA-INSPIRED VAULT BYPASS SPEEDRUN</span>
+                    <h1>Crack 3 Locks. <span>Beat The Clock.</span></h1>
+                </div>
+                <p class="lead">Run the full 3-stage Heist Chain speedrun (Hex Match → Node Align → Circuit Path) for the verified tier leaderboard, or practice any single bypass.</p>
+
+                <div>
+                    <div class="field-label">1 // Security Clearance Tier</div>
+                    <div class="tier-grid" id="tierGrid">
+                        <button type="button" class="tier-btn active" data-tier="rookie"><strong>ROOKIE</strong>3×3 • 48s</button>
+                        <button type="button" class="tier-btn" data-tier="pro"><strong>PRO</strong>4×4 • 42s</button>
+                        <button type="button" class="tier-btn" data-tier="master"><strong>MASTER</strong>5×5 • 38s</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">2 // Operation Mode</div>
+                    <div class="mode-pills" id="stageModeGrid">
+                        <button type="button" class="stage-select-btn active" data-op="chain">FULL 3-STAGE CHAIN (RANKED)</button>
+                        <button type="button" class="stage-select-btn" data-op="1">PRACTICE: HEX MATCH</button>
+                        <button type="button" class="stage-select-btn" data-op="2">PRACTICE: NODE ALIGN</button>
+                        <button type="button" class="stage-select-btn" data-op="3">PRACTICE: CIRCUIT PATH</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">3 // Operative Callsign</div>
+                    <input type="text" id="aliasInput" class="alias-input" maxlength="16" minlength="2" placeholder="GHOST_247" autocomplete="nickname" spellcheck="false" aria-label="Player Alias">
+                </div>
+
+                <button type="button" class="btn-primary" id="startBtn">INITIATE BREACH ⚡</button>
+            </section>
+
+            <!-- SCREEN 2: ACTIVE BREACH STAGE -->
+            <section class="screen" id="screenPlay">
+                <div class="play-hud">
+                    <div class="hud-box"><div class="hud-k">STAGE</div><div class="hud-v" id="hudStage">1/3</div></div>
+                    <div class="hud-box"><div class="hud-k">ELAPSED</div><div class="hud-v" id="hudElapsed">0.00s</div></div>
+                    <div class="hud-box"><div class="hud-k">ERRORS</div><div class="hud-v" id="hudErrors">0</div></div>
+                    <div class="hud-box"><div class="hud-k">PENALTY</div><div class="hud-v" id="hudPenalty">+0.0s</div></div>
+                </div>
+
+                <div class="stage-instruction">
+                    <span id="stageHintText">STAGE 1 // MEMORIZE &amp; MATCH TARGET HEX BYTES</span>
+                    <button type="button" class="peek-btn" id="peekBtn" title="Briefly re-flash sequence (-1.5s)">PEEK -1.5s</button>
+                </div>
+
+                <div class="seq-bar" id="seqBar"></div>
+
+                <div class="puzzle-arena" id="puzzleArena"></div>
+            </section>
+
+            <!-- SCREEN 3: ACCESS GRANTED / LOCKED OUT -->
+            <section class="screen" id="screenEnd">
+                <div class="end-banner">
+                    <span class="end-tag" id="endBadge">ACCESS GRANTED</span>
+                    <div class="end-time" id="endHeadline">16.42s</div>
+                    <div class="end-sub" id="endSub">0 Mistakes • 25.6s Remaining</div>
+                </div>
+
+                <div class="action-row">
+                    <button type="button" class="btn-whatsapp" id="shareBtn">CHALLENGE SQUAD ON WHATSAPP ⚡</button>
+                    <button type="button" class="btn-primary" id="retryBtn">INSTANT RETRY ⚡</button>
+                    <button type="button" class="btn-secondary" id="setupBtn">CHANGE TIER</button>
+                </div>
+
+                <div class="lb-box">
+                    <div class="lb-head">
+                        <span style="color: var(--cyan); font-weight: 700;" id="lbTitle">FASTEST BREACH // ROOKIE</span>
+                        <span class="lb-mode-badge" id="lbBadge">LOCAL MODE</span>
+                    </div>
+                    <ol class="lb-list" id="lbList"></ol>
+                </div>
+
+                <div class="next-strip">
+                    <div class="field-label" style="margin-bottom: 5px;">Next Challenge // 247 Esports Network</div>
+                    <div class="next-links">
+                        <a href="https://2027.247esports.in">2027.247esports.in</a>
+                        <a href="https://audio.247esports.in">audio.247esports.in</a>
+                        <a href="https://reflex.247esports.in">reflex.247esports.in</a>
+                        <a href="https://hack.247esports.in" class="here">hack.247esports.in</a>
+                        <a href="https://247esports.in">247esports.in</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- STRICTLY SEPARATED 320x50 AD SLOT OUTSIDE ACTIVE TERMINAL -->
+        <aside class="ad-dock" aria-label="Advertisement Slot">
+            <div class="ad-slot-320x50" id="adSlot">
+                <!-- ADSTERRA 320x50 BANNER SLOT: Paste your Adsterra atOptions + invoke.js script below -->
+                <span>ADSTERRA 320×50 SAFE SLOT</span>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        (function () {
+            /* ==========================================================
+               1. FIREBASE CONFIG (v10 MODULAR CDN) & DIFFICULTY TIERS
+               ========================================================== */
+            const FIREBASE_CONFIG = {
+                apiKey: "AIzaSyDGSI4EfXNP6Q9O41FcOxGdc0Viot33Ytc",
+                authDomain: "esports-web-247.firebaseapp.com",
+                projectId: "esports-web-247",
+                storageBucket: "esports-web-247.firebasestorage.app",
+                messagingSenderId: "571827313317",
+                appId: "1:571827313317:web:0be1f87e072839f7ca8b4c"
+            };
+            const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+            const GAME_ID = 'hack';
+            const ALIAS_STORAGE_KEY = '247esports_alias';
+            const SUBDOMAIN_URL = 'https://hack.247esports.in';
+
+            const TIERS = {
+                rookie: { name: 'Rookie', time: 48.0, hexLen: 3, hexCols: 3, hexRows: 3, flashMs: 1550, pipeSize: 3, pathGrid: 3, pathLen: 4 },
+                pro:    { name: 'Pro',    time: 42.0, hexLen: 4, hexCols: 4, hexRows: 4, flashMs: 1250, pipeSize: 4, pathGrid: 4, pathLen: 5 },
+                master: { name: 'Master', time: 38.0, hexLen: 5, hexCols: 4, hexRows: 4, flashMs: 1000, pipeSize: 5, pathGrid: 4, pathLen: 6 }
+            };
+
+            const state = {
+                tier: 'rookie',
+                opMode: 'chain',
+                alias: 'GHOST_247',
+                muted: false,
+                hapticOn: true,
+                running: false,
+                stage: 1,
+                totalTime: 48.0,
+                timeLeft: 48.0,
+                elapsedMs: 0,
+                mistakes: 0,
+                lastTickWhole: 999,
+                rafId: 0,
+                lastTs: 0,
+                timers: [],
+                /* Stage 1 Hex Match */
+                hexTargets: [],
+                hexGridTokens: [],
+                hexMatchedCount: 0,
+                hexLocked: false,
+                /* Stage 2 Node Align */
+                pipeGrid: [],
+                pipeN: 3,
+                pipeStartRow: 0,
+                pipeEndRow: 0,
+                pipeLocked: false,
+                /* Stage 3 Circuit Path */
+                circN: 3,
+                circPath: [],
+                circCells: [],
+                circStep: 0,
+                circLocked: false,
+                /* Result */
+                lastSuccess: false,
+                lastTotalMs: 0
+            };
+
+            /* DOM */
+            const appShell = document.getElementById('appShell');
+            const aliasChip = document.getElementById('aliasChip');
+            const aliasInput = document.getElementById('aliasInput');
+            const muteBtn = document.getElementById('muteBtn');
+            const hapticBtn = document.getElementById('hapticBtn');
+
+            const termStatusText = document.getElementById('termStatusText');
+            const termTimerTag = document.getElementById('termTimerTag');
+            const timerFill = document.getElementById('timerFill');
+
+            const screenSetup = document.getElementById('screenSetup');
+            const screenPlay = document.getElementById('screenPlay');
+            const screenEnd = document.getElementById('screenEnd');
+
+            const tierBtns = document.querySelectorAll('.tier-btn');
+            const stageModeBtns = document.querySelectorAll('.stage-select-btn');
+            const startBtn = document.getElementById('startBtn');
+
+            const hudStage = document.getElementById('hudStage');
+            const hudElapsed = document.getElementById('hudElapsed');
+            const hudErrors = document.getElementById('hudErrors');
+            const hudPenalty = document.getElementById('hudPenalty');
+            const stageHintText = document.getElementById('stageHintText');
+            const peekBtn = document.getElementById('peekBtn');
+            const seqBar = document.getElementById('seqBar');
+            const puzzleArena = document.getElementById('puzzleArena');
+
+            const endBadge = document.getElementById('endBadge');
+            const endHeadline = document.getElementById('endHeadline');
+            const endSub = document.getElementById('endSub');
+            const shareBtn = document.getElementById('shareBtn');
+            const retryBtn = document.getElementById('retryBtn');
+            const setupBtn = document.getElementById('setupBtn');
+            const lbTitle = document.getElementById('lbTitle');
+            const lbBadge = document.getElementById('lbBadge');
+            const lbList = document.getElementById('lbList');
+
+            /* ==========================================================
+               2. HELPERS, AUDIO & STATE CLEANUP
+               ========================================================== */
+            function clearAllLoops() {
+                while (state.timers.length) clearTimeout(state.timers.pop());
+                if (state.rafId) {
+                    cancelAnimationFrame(state.rafId);
+                    state.rafId = 0;
+                }
+            }
+
+            function scheduleTimer(fn, ms) {
+                const id = setTimeout(fn, ms);
+                state.timers.push(id);
+                return id;
+            }
+
+            function sanitizeAlias(raw) {
+                const c = String(raw || '').trim().replace(/[^a-zA-Z0-9_\-\s]/g, '').slice(0, 16);
+                return c.length >= 2 ? c.toUpperCase() : 'GHOST_247';
+            }
+
+            function loadAlias() {
+                try {
+                    const s = localStorage.getItem(ALIAS_STORAGE_KEY);
+                    if (s) state.alias = sanitizeAlias(s);
+                } catch (e) {}
+                aliasInput.value = state.alias === 'GHOST_247' ? '' : state.alias;
+                aliasChip.textContent = 'TAG: ' + state.alias;
+            }
+
+            function saveAlias(val) {
+                state.alias = sanitizeAlias(val);
+                try { localStorage.setItem(ALIAS_STORAGE_KEY, state.alias); } catch (e) {}
+                aliasChip.textContent = 'TAG: ' + state.alias;
+                aliasInput.value = state.alias === 'GHOST_247' ? '' : state.alias;
+            }
+
+            function vibrate(pat) {
+                if (state.hapticOn && typeof navigator.vibrate === 'function') {
+                    try { navigator.vibrate(pat); } catch (e) {}
+                }
+            }
+
+            function fxFeedback(ok) {
+                appShell.classList.remove('shake-err', 'flash-ok');
+                void appShell.offsetWidth;
+                appShell.classList.add(ok ? 'flash-ok' : 'shake-err');
+            }
+
+            let audioCtx = null;
+            function playTone(freq, dur, type, vol, slideTo) {
+                if (state.muted) return;
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                if (!audioCtx) audioCtx = new Ctx();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+                const t = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = type || 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(vol || 0.07, t + 0.005);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(t); osc.stop(t + dur + 0.015);
+            }
+
+            function showScreen(target) {
+                [screenSetup, screenPlay, screenEnd].forEach(function (s) {
+                    s.classList.toggle('active', s === target);
+                });
+            }
+
+            function updateTensionClass() {
+                document.body.classList.remove('state-warn', 'state-crit', 'state-granted');
+                if (!state.running) return;
+                const pct = state.timeLeft / state.totalTime;
+                if (pct < 0.20) document.body.classList.add('state-crit');
+                else if (pct < 0.40) document.body.classList.add('state-warn');
+            }
+
+            function syncTimerDisplay() {
+                const pct = Math.max(0, Math.min(100, (state.timeLeft / state.totalTime) * 100));
+                timerFill.style.width = pct.toFixed(2) + '%';
+                termTimerTag.textContent = Math.max(0, state.timeLeft).toFixed(1) + 's';
+                hudElapsed.textContent = (state.elapsedMs / 1000).toFixed(2) + 's';
+                hudErrors.textContent = String(state.mistakes);
+                hudPenalty.textContent = '+' + (state.mistakes * 2.0).toFixed(1) + 's';
+                updateTensionClass();
+            }
+
+            function registerMistake() {
+                state.mistakes += 1;
+                state.timeLeft = Math.max(0, state.timeLeft - 2.0);
+                playTone(135, 0.16, 'sawtooth', 0.09, 70);
+                vibrate([30, 25, 30]);
+                fxFeedback(false);
+                syncTimerDisplay();
+                if (state.timeLeft <= 0) {
+                    endHeist(false);
+                    return true;
+                }
+                return false;
+            }
+
+            /* ==========================================================
+               3. STAGE 1: HEX MATCH GENERATOR & CONTROLLER
+               ========================================================== */
+            function randomHexByte(excludeSet) {
+                const chars = '0123456789ABCDEF';
+                for (let tries = 0; tries < 200; tries++) {
+                    const code = chars[Math.floor(Math.random() * 16)] + chars[Math.floor(Math.random() * 16)];
+                    if (!excludeSet.has(code)) return code;
+                }
+                return 'FF';
+            }
+
+            function setupStage1() {
+                state.stage = 1;
+                const cfg = TIERS[state.tier];
+                hudStage.textContent = state.opMode === 'chain' ? '1/3' : 'PRAC 1';
+                termStatusText.textContent = 'BYPASS 01 // HEX MATCH ACTIVE';
+                stageHintText.textContent = 'MEMORIZE SEQUENCE -> TAP IN EXACT ORDER';
+                peekBtn.style.display = 'inline-block';
+
+                const used = new Set();
+                state.hexTargets = [];
+                for (let i = 0; i < cfg.hexLen; i++) {
+                    const code = randomHexByte(used);
+                    used.add(code);
+                    state.hexTargets.push(code);
+                }
+
+                const totalCells = cfg.hexCols * cfg.hexRows;
+                const pool = state.hexTargets.slice();
+                while (pool.length < totalCells) {
+                    const nearSource = state.hexTargets[Math.floor(Math.random() * state.hexTargets.length)];
+                    const chars = '0123456789ABCDEF';
+                    const mutateIdx = Math.random() < 0.5 ? 0 : 1;
+                    const altChar = chars[(chars.indexOf(nearSource[mutateIdx]) + 1 + Math.floor(Math.random() * 3)) % 16];
+                    const distractor = mutateIdx === 0 ? (altChar + nearSource[1]) : (nearSource[0] + altChar);
+                    if (!used.has(distractor)) {
+                        used.add(distractor);
+                        pool.push(distractor);
+                    } else {
+                        const r = randomHexByte(used);
+                        used.add(r);
+                        pool.push(r);
+                    }
+                }
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+                }
+
+                state.hexGridTokens = pool;
+                state.hexMatchedCount = 0;
+                renderHexBoard(true);
+
+                state.hexLocked = true;
+                scheduleTimer(function () {
+                    if (!state.running || state.stage !== 1) return;
+                    state.hexLocked = false;
+                    renderHexSeq(false);
+                    puzzleArena.querySelectorAll('.hex-tile').forEach(function (el) { el.classList.remove('flash-hint'); });
+                }, cfg.flashMs);
+            }
+
+            function renderHexSeq(revealAll) {
+                seqBar.innerHTML = '';
+                state.hexTargets.forEach(function (tok, idx) {
+                    const span = document.createElement('span');
+                    const isSolved = idx < state.hexMatchedCount;
+                    const show = revealAll || isSolved;
+                    span.className = 'seq-token' + (isSolved ? ' solved' : revealAll ? ' shown' : ' masked');
+                    span.textContent = show ? tok : '??';
+                    seqBar.appendChild(span);
+                });
+            }
+
+            function renderHexBoard(showHints) {
+                const cfg = TIERS[state.tier];
+                renderHexSeq(showHints);
+                puzzleArena.innerHTML = '';
+
+                const grid = document.createElement('div');
+                grid.className = 'grid-matrix';
+                grid.style.gridTemplateColumns = 'repeat(' + cfg.hexCols + ', 1fr)';
+
+                state.hexGridTokens.forEach(function (code) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'hex-tile' + (showHints && state.hexTargets.indexOf(code) !== -1 ? ' flash-hint' : '');
+                    btn.textContent = code;
+                    btn.addEventListener('pointerdown', function (e) {
+                        e.preventDefault();
+                        if (!state.running || state.stage !== 1 || state.hexLocked) return;
+                        if (btn.classList.contains('locked')) return;
+
+                        const expected = state.hexTargets[state.hexMatchedCount];
+                        if (code === expected) {
+                            btn.classList.add('locked');
+                            state.hexMatchedCount += 1;
+                            renderHexSeq(false);
+                            playTone(740 + state.hexMatchedCount * 90, 0.07, 'triangle', 0.08);
+                            vibrate(14);
+                            fxFeedback(true);
+
+                            if (state.hexMatchedCount >= state.hexTargets.length) {
+                                state.hexLocked = true;
+                                scheduleTimer(advanceStage, 260);
+                            }
+                        } else {
+                            btn.classList.add('bad');
+                            setTimeout(function () { btn.classList.remove('bad'); }, 280);
+                            if (registerMistake()) return;
+                            /* Briefly re-flash next needed byte so player never gets softlocked */
+                            state.hexLocked = true;
+                            renderHexSeq(true);
+                            scheduleTimer(function () {
+                                if (!state.running || state.stage !== 1) return;
+                                state.hexLocked = false;
+                                renderHexSeq(false);
+                            }, 650);
+                        }
+                    });
+                    grid.appendChild(btn);
+                });
+                puzzleArena.appendChild(grid);
+            }
+
+            /* ==========================================================
+               4. STAGE 2: NODE ALIGN (GUARANTEED SOLVABLE PIPES)
+               ========================================================== */
+            /* Edges bitmask / dir indices: 0=N, 1=E, 2=S, 3=W */
+            const DR = [-1, 0, 1, 0];
+            const DC = [0, 1, 0, -1];
+
+            function buildGuaranteedPipePath(N) {
+                const startR = Math.floor(Math.random() * N);
+                const endR = Math.floor(Math.random() * N);
+                const visited = Array.from({ length: N }, function () { return Array(N).fill(false); });
+                const path = [];
+
+                function dfs(r, c) {
+                    visited[r][c] = true;
+                    path.push([r, c]);
+                    if (r === endR && c === N - 1) return true;
+
+                    /* Bias slightly toward advancing right while keeping zig-zags */
+                    const dirs = [0, 1, 2, 3];
+                    dirs.sort(function (a, b) {
+                        const wa = a === 1 ? -0.35 : 0;
+                        const wb = b === 1 ? -0.35 : 0;
+                        return (Math.random() + wa) - (Math.random() + wb);
+                    });
+
+                    for (let i = 0; i < dirs.length; i++) {
+                        const d = dirs[i];
+                        const nr = r + DR[d], nc = c + DC[d];
+                        if (nr >= 0 && nr < N && nc >= 0 && nc < N && !visited[nr][nc]) {
+                            if (dfs(nr, nc)) return true;
+                        }
+                    }
+                    path.pop();
+                    visited[r][c] = false;
+                    return false;
+                }
+
+                dfs(startR, 0);
+                return { startR: startR, endR: endR, path: path };
+            }
+
+            function dirBetween(r1, c1, r2, c2) {
+                if (r2 === r1 - 1) return 0;
+                if (c2 === c1 + 1) return 1;
+                if (r2 === r1 + 1) return 2;
+                return 3;
+            }
+
+            function getRotatedEdges(baseEdges, rot) {
+                return baseEdges.map(function (e) { return (e + rot) % 4; });
+            }
+
+            function setupStage2() {
+                state.stage = 2;
+                const N = TIERS[state.tier].pipeSize;
+                state.pipeN = N;
+                state.pipeLocked = false;
+                hudStage.textContent = state.opMode === 'chain' ? '2/3' : 'PRAC 2';
+                termStatusText.textContent = 'BYPASS 02 // CIRCUIT PIPE ALIGN';
+                stageHintText.textContent = 'TAP TILES TO ROTATE POWER LEFT → VAULT RIGHT';
+                peekBtn.style.display = 'none';
+                seqBar.innerHTML = '<span class="seq-token shown">SOURCE LEFT</span><span class="seq-token">→ CONNECT →</span><span class="seq-token">VAULT LOCK</span>';
+
+                const built = buildGuaranteedPipePath(N);
+                state.pipeStartRow = built.startR;
+                state.pipeEndRow = built.endR;
+
+                const grid = Array.from({ length: N }, function () {
+                    return Array.from({ length: N }, function () {
+                        const kindRoll = Math.random();
+                        const shape = kindRoll < 0.45 ? 'L' : kindRoll < 0.8 ? 'I' : 'T';
+                        const base = shape === 'I' ? [0, 2] : shape === 'L' ? [0, 1] : [0, 1, 2];
+                        return { shape: shape, base: base, rot: Math.floor(Math.random() * 4), onPath: false, powered: false };
+                    });
+                });
+
+                const path = built.path;
+                for (let i = 0; i < path.length; i++) {
+                    const r = path[i][0], c = path[i][1];
+                    const prevDir = i === 0 ? 3 : dirBetween(r, c, path[i - 1][0], path[i - 1][1]);
+                    const nextDir = i === path.length - 1 ? 1 : dirBetween(r, c, path[i + 1][0], path[i + 1][1]);
+                    const isStraight = (prevDir + 2) % 4 === nextDir;
+                    const base = isStraight ? [0, 2] : [0, 1];
+
+                    /* Find exact solved rotation matching {prevDir, nextDir} */
+                    let solvedRot = 0;
+                    for (let rot = 0; rot < 4; rot++) {
+                        const ed = getRotatedEdges(base, rot);
+                        if (ed.indexOf(prevDir) !== -1 && ed.indexOf(nextDir) !== -1) {
+                            solvedRot = rot;
+                            break;
+                        }
+                    }
+                    const scramble = isStraight ? ((solvedRot + 1 + Math.floor(Math.random() * 2) * 2) % 4) : ((solvedRot + 1 + Math.floor(Math.random() * 3)) % 4);
+                    grid[r][c] = { shape: isStraight ? 'I' : 'L', base: base, rot: scramble, onPath: true, powered: false };
+                }
+
+                state.pipeGrid = grid;
+                evaluatePipePower();
+                /* Safeguard if decoy alignment accidentally solved it at 0 taps */
+                if (state.pipeGrid[state.pipeEndRow][N - 1].solvedExit) {
+                    const pCell = path[Math.floor(path.length / 2)];
+                    state.pipeGrid[pCell[0]][pCell[1]].rot = (state.pipeGrid[pCell[0]][pCell[1]].rot + 1) % 4;
+                    evaluatePipePower();
+                }
+
+                renderPipeBoard();
+            }
+
+            function evaluatePipePower() {
+                const N = state.pipeN;
+                for (let r = 0; r < N; r++) {
+                    for (let c = 0; c < N; c++) {
+                        state.pipeGrid[r][c].powered = false;
+                        state.pipeGrid[r][c].solvedExit = false;
+                    }
+                }
+                const queue = [];
+                const startTile = state.pipeGrid[state.pipeStartRow][0];
+                if (getRotatedEdges(startTile.base, startTile.rot).indexOf(3) !== -1) {
+                    startTile.powered = true;
+                    queue.push([state.pipeStartRow, 0]);
+                }
+
+                let reachedVault = false;
+                while (queue.length) {
+                    const cur = queue.shift();
+                    const r = cur[0], c = cur[1];
+                    const tile = state.pipeGrid[r][c];
+                    const edges = getRotatedEdges(tile.base, tile.rot);
+
+                    if (r === state.pipeEndRow && c === N - 1 && edges.indexOf(1) !== -1) {
+                        reachedVault = true;
+                        tile.solvedExit = true;
+                    }
+
+                    edges.forEach(function (d) {
+                        const nr = r + DR[d], nc = c + DC[d];
+                        if (nr < 0 || nr >= N || nc < 0 || nc >= N) return;
+                        const nextTile = state.pipeGrid[nr][nc];
+                        if (nextTile.powered) return;
+                        const opp = (d + 2) % 4;
+                        if (getRotatedEdges(nextTile.base, nextTile.rot).indexOf(opp) !== -1) {
+                            nextTile.powered = true;
+                            queue.push([nr, nc]);
+                        }
+                    });
+                }
+                return reachedVault;
+            }
+
+            function buildPipeSvg(shape, powered, solved) {
+                const strokeCol = solved ? '#b4ff00' : powered ? '#00f0ff' : '#4b5575';
+                let d = '';
+                if (shape === 'I') d = 'M50 0 L50 100';
+                else if (shape === 'L') d = 'M50 0 L50 50 L100 50';
+                else d = 'M50 0 L50 100 M50 50 L100 50';
+
+                return '<svg viewBox="0 0 100 100" fill="none" stroke="' + strokeCol + '" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<path d="' + d + '"/>' +
+                    '<circle cx="50" cy="50" r="8" fill="' + strokeCol + '" stroke="none"/>' +
+                    '</svg>';
+            }
+
+            function renderPipeBoard() {
+                const N = state.pipeN;
+                const reached = evaluatePipePower();
+                puzzleArena.innerHTML = '';
+
+                const wrap = document.createElement('div');
+                wrap.className = 'pipe-wrap';
+
+                const srcBadge = document.createElement('div');
+                srcBadge.className = 'port-badge';
+                srcBadge.textContent = 'PWR ROW ' + (state.pipeStartRow + 1);
+                wrap.appendChild(srcBadge);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid-matrix';
+                grid.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+                grid.style.maxWidth = N === 5 ? '320px' : '296px';
+
+                for (let r = 0; r < N; r++) {
+                    for (let c = 0; c < N; c++) {
+                        (function (rr, cc) {
+                            const tile = state.pipeGrid[rr][cc];
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'pipe-tile' + (tile.powered ? ' powered' : '') + (reached && tile.powered ? ' solved-tile' : '');
+                            btn.innerHTML = buildPipeSvg(tile.shape, tile.powered, reached && tile.powered);
+                            const svgEl = btn.querySelector('svg');
+                            if (svgEl) svgEl.style.transform = 'rotate(' + (tile.rot * 90) + 'deg)';
+
+                            btn.addEventListener('pointerdown', function (e) {
+                                e.preventDefault();
+                                if (!state.running || state.stage !== 2 || state.pipeLocked) return;
+                                tile.rot = (tile.rot + 1) % 4;
+                                playTone(460 + tile.rot * 45, 0.04, 'triangle', 0.06);
+                                vibrate(10);
+                                const solvedNow = renderPipeBoard();
+                                if (solvedNow) {
+                                    state.pipeLocked = true;
+                                    playTone(987, 0.14, 'triangle', 0.09);
+                                    vibrate([18, 20, 28]);
+                                    fxFeedback(true);
+                                    scheduleTimer(advanceStage, 340);
+                                }
+                            });
+                            grid.appendChild(btn);
+                        })(r, c);
+                    }
+                }
+                wrap.appendChild(grid);
+
+                const dstBadge = document.createElement('div');
+                dstBadge.className = 'port-badge vault' + (reached ? ' unlocked' : '');
+                dstBadge.textContent = reached ? 'LOCK OPEN' : ('LOCK R' + (state.pipeEndRow + 1));
+                wrap.appendChild(dstBadge);
+
+                puzzleArena.appendChild(wrap);
+                return reached;
+            }
+
+            /* ==========================================================
+               5. STAGE 3: CIRCUIT PATH (GUARANTEED SOLVABLE CHAIN)
+               ========================================================== */
+            function setupStage3() {
+                state.stage = 3;
+                const cfg = TIERS[state.tier];
+                const N = cfg.pathGrid;
+                const K = cfg.pathLen;
+                state.circN = N;
+                state.circStep = 0;
+
+                hudStage.textContent = state.opMode === 'chain' ? '3/3' : 'PRAC 3';
+                termStatusText.textContent = 'BYPASS 03 // CIRCUIT TRACE LOCK';
+                stageHintText.textContent = 'TRACE ADJACENT NODES IN ORDER 01 → 0' + K;
+                peekBtn.style.display = 'inline-block';
+
+                /* Procedurally generate simple orthogonal chain of exact length K */
+                let path = [];
+                for (let attempt = 0; attempt < 200; attempt++) {
+                    const visited = Array.from({ length: N }, function () { return Array(N).fill(false); });
+                    const cur = [];
+                    let r = Math.floor(Math.random() * N);
+                    let c = Math.floor(Math.random() * N);
+                    visited[r][c] = true;
+                    cur.push([r, c]);
+
+                    while (cur.length < K) {
+                        const opts = [];
+                        for (let d = 0; d < 4; d++) {
+                            const nr = r + DR[d], nc = c + DC[d];
+                            if (nr >= 0 && nr < N && nc >= 0 && nc < N && !visited[nr][nc]) opts.push([nr, nc]);
+                        }
+                        if (!opts.length) break;
+                        const pick = opts[Math.floor(Math.random() * opts.length)];
+                        r = pick[0]; c = pick[1];
+                        visited[r][c] = true;
+                        cur.push([r, c]);
+                    }
+                    if (cur.length === K) {
+                        path = cur;
+                        break;
+                    }
+                }
+
+                state.circPath = path;
+                const cells = Array.from({ length: N }, function () {
+                    return Array.from({ length: N }, function () {
+                        return { label: '', stepIdx: -1, done: false };
+                    });
+                });
+
+                path.forEach(function (pt, idx) {
+                    cells[pt[0]][pt[1]] = { label: '0' + (idx + 1), stepIdx: idx, done: false };
+                });
+
+                /* Add realistic distractor step numbers on non-path cells */
+                for (let r = 0; r < N; r++) {
+                    for (let c = 0; c < N; c++) {
+                        if (cells[r][c].stepIdx === -1) {
+                            const decoyNum = 2 + Math.floor(Math.random() * (K - 1));
+                            cells[r][c].label = Math.random() < 0.72 ? ('0' + decoyNum) : '--';
+                        }
+                    }
+                }
+
+                state.circCells = cells;
+                renderCircuitSeq(true);
+                renderCircuitBoard(true);
+
+                state.circLocked = true;
+                scheduleTimer(function () {
+                    if (!state.running || state.stage !== 3) return;
+                    state.circLocked = false;
+                    puzzleArena.querySelectorAll('.circuit-node').forEach(function (el) { el.classList.remove('flash-path'); });
+                }, cfg.flashMs + 150);
+            }
+
+            function renderCircuitSeq(flashAll) {
+                seqBar.innerHTML = '';
+                for (let i = 0; i < state.circPath.length; i++) {
+                    const span = document.createElement('span');
+                    const solved = i < state.circStep;
+                    span.className = 'seq-token' + (solved ? ' solved' : (flashAll || i === state.circStep) ? ' shown' : '');
+                    span.textContent = '0' + (i + 1);
+                    seqBar.appendChild(span);
+                }
+            }
+
+            function renderCircuitBoard(flashPath) {
+                const N = state.circN;
+                puzzleArena.innerHTML = '';
+                const grid = document.createElement('div');
+                grid.className = 'grid-matrix';
+                grid.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+                grid.style.maxWidth = '310px';
+
+                for (let r = 0; r < N; r++) {
+                    for (let c = 0; c < N; c++) {
+                        (function (rr, cc) {
+                            const cell = state.circCells[rr][cc];
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'circuit-node' +
+                                (cell.done ? ' done-node' : (flashPath && cell.stepIdx !== -1 ? ' flash-path' : ''));
+                            btn.textContent = cell.label;
+
+                            btn.addEventListener('pointerdown', function (e) {
+                                e.preventDefault();
+                                if (!state.running || state.stage !== 3 || state.circLocked) return;
+                                if (cell.done) return;
+
+                                const targetPt = state.circPath[state.circStep];
+                                const prevPt = state.circStep > 0 ? state.circPath[state.circStep - 1] : null;
+                                const isAdjacent = !prevPt || (Math.abs(rr - prevPt[0]) + Math.abs(cc - prevPt[1]) === 1);
+                                const isTarget = rr === targetPt[0] && cc === targetPt[1] && isAdjacent;
+
+                                if (isTarget) {
+                                    cell.done = true;
+                                    state.circStep += 1;
+                                    grid.querySelectorAll('.current-cursor').forEach(function (x) { x.classList.remove('current-cursor'); });
+                                    btn.classList.add('done-node', 'current-cursor');
+                                    renderCircuitSeq(false);
+                                    playTone(760 + state.circStep * 85, 0.07, 'triangle', 0.08);
+                                    vibrate(14);
+                                    fxFeedback(true);
+
+                                    if (state.circStep >= state.circPath.length) {
+                                        state.circLocked = true;
+                                        scheduleTimer(advanceStage, 260);
+                                    }
+                                } else {
+                                    btn.classList.add('bad');
+                                    setTimeout(function () { btn.classList.remove('bad'); }, 280);
+                                    if (registerMistake()) return;
+                                    /* Flash next valid neighbor briefly */
+                                    state.circLocked = true;
+                                    const nextEl = grid.children[targetPt[0] * N + targetPt[1]];
+                                    if (nextEl) nextEl.classList.add('flash-path');
+                                    scheduleTimer(function () {
+                                        if (!state.running || state.stage !== 3) return;
+                                        if (nextEl) nextEl.classList.remove('flash-path');
+                                        state.circLocked = false;
+                                    }, 550);
+                                }
+                            });
+                            grid.appendChild(btn);
+                        })(r, c);
+                    }
+                }
+                puzzleArena.appendChild(grid);
+            }
+
+            /* ==========================================================
+               6. BREACH LOOP & STAGE ADVANCEMENT
+               ========================================================== */
+            function advanceStage() {
+                if (!state.running) return;
+                if (state.opMode !== 'chain') {
+                    endHeist(true);
+                    return;
+                }
+                if (state.stage === 1) {
+                    setupStage2();
+                } else if (state.stage === 2) {
+                    setupStage3();
+                } else {
+                    endHeist(true);
+                }
+            }
+
+            function timerLoop(ts) {
+                if (!state.running) return;
+                const dt = Math.min(0.08, Math.max(0.002, (ts - state.lastTs) / 1000));
+                state.lastTs = ts;
+                state.elapsedMs += dt * 1000;
+                state.timeLeft = Math.max(0, state.timeLeft - dt);
+
+                const whole = Math.ceil(state.timeLeft);
+                if (whole !== state.lastTickWhole) {
+                    state.lastTickWhole = whole;
+                    if (state.timeLeft / state.totalTime < 0.25 && whole > 0) {
+                        playTone(880, 0.04, 'square', 0.04);
+                    } else if (whole % 2 === 0 && whole > 0) {
+                        playTone(420, 0.025, 'sine', 0.025);
+                    }
+                }
+
+                syncTimerDisplay();
+                if (state.timeLeft <= 0) {
+                    endHeist(false);
+                    return;
+                }
+                state.rafId = requestAnimationFrame(timerLoop);
+            }
+
+            function startHeist() {
+                clearAllLoops();
+                if (aliasInput.value.trim()) saveAlias(aliasInput.value);
+
+                const cfg = TIERS[state.tier];
+                state.running = true;
+                state.totalTime = state.opMode === 'chain' ? cfg.time : Math.round(cfg.time * 0.65);
+                state.timeLeft = state.totalTime;
+                state.elapsedMs = 0;
+                state.mistakes = 0;
+                state.lastTickWhole = 999;
+                state.lastTs = performance.now();
+
+                showScreen(screenPlay);
+                syncTimerDisplay();
+                playTone(587, 0.08, 'triangle', 0.08);
+                vibrate(18);
+
+                if (state.opMode === '2') setupStage2();
+                else if (state.opMode === '3') setupStage3();
+                else setupStage1();
+
+                state.rafId = requestAnimationFrame(timerLoop);
+            }
+
+            function endHeist(granted) {
+                clearAllLoops();
+                state.running = false;
+                state.lastSuccess = granted;
+
+                document.body.classList.remove('state-warn', 'state-crit', 'state-granted');
+                if (granted) document.body.classList.add('state-granted');
+                else document.body.classList.add('state-crit');
+
+                const totalWithPenaltyMs = Math.round(state.elapsedMs + state.mistakes * 2000);
+                state.lastTotalMs = totalWithPenaltyMs;
+
+                if (granted) {
+                    termStatusText.textContent = 'VAULT UNLOCKED // BREACH COMPLETE';
+                    endBadge.textContent = state.opMode === 'chain' ? 'ACCESS GRANTED' : 'PRACTICE BYPASSED';
+                    endHeadline.textContent = (totalWithPenaltyMs / 1000).toFixed(2) + 's';
+                    endSub.textContent = 'Raw: ' + (state.elapsedMs / 1000).toFixed(2) + 's + ' + state.mistakes + ' err (' + (state.mistakes * 2) + 's) • Left: ' + state.timeLeft.toFixed(1) + 's';
+                    playTone(523, 0.1, 'triangle', 0.08);
+                    setTimeout(function () { playTone(784, 0.12, 'triangle', 0.09); }, 90);
+                    setTimeout(function () { playTone(1046, 0.22, 'triangle', 0.1); }, 180);
+                    vibrate([25, 30, 45]);
+                } else {
+                    termStatusText.textContent = 'FIREWALL LOCKOUT // TIME EXPIRED';
+                    endBadge.textContent = 'LOCKED OUT';
+                    endHeadline.textContent = 'LOCKOUT';
+                    endSub.textContent = 'Failed at Stage ' + state.stage + ' • Errors: ' + state.mistakes + ' • Try instant retry!';
+                    playTone(130, 0.35, 'sawtooth', 0.1, 65);
+                    vibrate([60, 40, 60]);
+                }
+
+                showScreen(screenEnd);
+                saveAndLoadLeaderboard(granted);
+            }
+
+            /* ==========================================================
+               7. FIREBASE v10 LEADERBOARD (ASCENDING FASTEST BREACH MS)
+               ========================================================== */
+            let fbModPromise = null;
+
+            function readLocalLb(key) {
+                try {
+                    const r = localStorage.getItem('247lb_' + key);
+                    if (r) {
+                        const a = JSON.parse(r);
+                        if (Array.isArray(a)) return a;
+                    }
+                } catch (e) {}
+                return [];
+            }
+
+            function saveLocalLb(key, alias, ms) {
+                const list = readLocalLb(key);
+                const idx = list.findIndex(function (x) { return x.alias === alias; });
+                if (idx !== -1) {
+                    if (ms < list[idx].score) list[idx].score = ms;
+                } else {
+                    list.push({ id: 'local_' + alias, alias: alias, score: ms });
+                }
+                list.sort(function (a, b) { return a.score - b.score; });
+                const trimmed = list.slice(0, 50);
+                try { localStorage.setItem('247lb_' + key, JSON.stringify(trimmed)); } catch (e) {}
+                return trimmed;
+            }
+
+            function renderLeaderboard(entries, myId, myAlias, isLive) {
+                lbTitle.textContent = 'FASTEST BREACH // ' + TIERS[state.tier].name.toUpperCase();
+                lbBadge.textContent = isLive ? 'LIVE DB' : 'LOCAL MODE';
+                lbBadge.classList.toggle('live', Boolean(isLive));
+                lbList.innerHTML = '';
+
+                if (!entries.length) {
+                    const li = document.createElement('li');
+                    li.className = 'lb-row';
+                    li.textContent = 'No verified ' + TIERS[state.tier].name + ' chain runs yet.';
+                    lbList.appendChild(li);
+                    return;
+                }
+
+                const myIdx = entries.findIndex(function (e) { return (myId && e.id === myId) || e.alias === myAlias; });
+                entries.slice(0, 10).forEach(function (item, idx) {
+                    const li = document.createElement('li');
+                    li.className = 'lb-row' + (idx === myIdx ? ' me' : '');
+                    li.innerHTML = '<span><span class="lb-rank">#' + (idx + 1) + '</span>' + escapeHtml(item.alias) + '</span><span class="lb-score">' + (item.score / 1000).toFixed(2) + 's</span>';
+                    lbList.appendChild(li);
+                });
+                if (myIdx >= 10) {
+                    const mine = entries[myIdx];
+                    const li = document.createElement('li');
+                    li.className = 'lb-row me';
+                    li.innerHTML = '<span><span class="lb-rank">#' + (myIdx + 1) + '</span>' + escapeHtml(mine.alias) + ' (YOU)</span><span class="lb-score">' + (mine.score / 1000).toFixed(2) + 's</span>';
+                    lbList.appendChild(li);
+                }
+            }
+
+            function escapeHtml(s) {
+                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+
+            async function getFirebase() {
+                if (!FIREBASE_CONFIG.apiKey) throw new Error('NO_KEY');
+                if (!fbModPromise) {
+                    fbModPromise = Promise.all([
+                        import(FIREBASE_SDK + 'firebase-app.js'),
+                        import(FIREBASE_SDK + 'firebase-auth.js'),
+                        import(FIREBASE_SDK + 'firebase-firestore.js')
+                    ]).then(function (m) {
+                        const app = m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(FIREBASE_CONFIG);
+                        return {
+                            auth: m[1].getAuth(app),
+                            signInAnonymously: m[1].signInAnonymously,
+                            db: m[2].getFirestore(app),
+                            collection: m[2].collection,
+                            doc: m[2].doc,
+                            getDoc: m[2].getDoc,
+                            setDoc: m[2].setDoc,
+                            getDocs: m[2].getDocs,
+                            query: m[2].query,
+                            orderBy: m[2].orderBy,
+                            limit: m[2].limit,
+                            serverTimestamp: m[2].serverTimestamp
+                        };
+                    });
+                }
+                return fbModPromise;
+            }
+
+            async function saveAndLoadLeaderboard(granted) {
+                const boardKey = 'hack_' + state.tier;
+                const qualifyRanked = granted && state.opMode === 'chain';
+                const localRows = qualifyRanked ? saveLocalLb(boardKey, state.alias, state.lastTotalMs) : readLocalLb(boardKey);
+                renderLeaderboard(localRows, 'local_' + state.alias, state.alias, false);
+
+                if (!FIREBASE_CONFIG.apiKey) return;
+
+                try {
+                    const fb = await getFirebase();
+                    if (qualifyRanked) {
+                        if (!fb.auth.currentUser) await fb.signInAnonymously(fb.auth);
+                        const uid = fb.auth.currentUser.uid;
+                        const ref = fb.doc(fb.db, 'leaderboards', boardKey, 'scores', uid);
+                        const snap = await fb.getDoc(ref);
+                        const prev = (snap.exists() && typeof snap.data().score === 'number') ? snap.data().score : null;
+                        if (prev === null || state.lastTotalMs < prev) {
+                            await fb.setDoc(ref, {
+                                alias: state.alias,
+                                score: state.lastTotalMs,
+                                gameId: GAME_ID,
+                                difficulty: state.tier,
+                                mistakes: state.mistakes,
+                                updatedAt: fb.serverTimestamp()
+                            });
+                        }
+                    }
+                    const q = fb.query(
+                        fb.collection(fb.db, 'leaderboards', boardKey, 'scores'),
+                        fb.orderBy('score', 'asc'),
+                        fb.limit(50)
+                    );
+                    const qSnap = await fb.getDocs(q);
+                    const rows = [];
+                    qSnap.forEach(function (d) {
+                        const data = d.data();
+                        if (data && typeof data.score === 'number') rows.push({ id: d.id, alias: data.alias || 'OPERATIVE', score: data.score });
+                    });
+                    const myUid = fb.auth.currentUser ? fb.auth.currentUser.uid : null;
+                    if (rows.length) renderLeaderboard(rows, myUid, state.alias, true);
+                } catch (err) {
+                    /* Seamless LOCAL MODE fallback already shown */
+                }
+            }
+
+            /* ==========================================================
+               8. EVENT WIRING
+               ========================================================== */
+            tierBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.tier = btn.getAttribute('data-tier');
+                    tierBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+                    state.totalTime = TIERS[state.tier].time;
+                    state.timeLeft = state.totalTime;
+                    termTimerTag.textContent = state.totalTime.toFixed(1) + 's';
+                    playTone(620, 0.05, 'triangle', 0.06);
+                });
+            });
+
+            stageModeBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.opMode = btn.getAttribute('data-op');
+                    stageModeBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+                    playTone(680, 0.05, 'triangle', 0.06);
+                });
+            });
+
+            peekBtn.addEventListener('click', function () {
+                if (!state.running) return;
+                state.timeLeft = Math.max(0.2, state.timeLeft - 1.5);
+                syncTimerDisplay();
+                playTone(540, 0.06, 'sine', 0.06);
+                if (state.stage === 1) {
+                    state.hexLocked = true;
+                    renderHexSeq(true);
+                    puzzleArena.querySelectorAll('.hex-tile').forEach(function (el) {
+                        if (state.hexTargets.indexOf(el.textContent) !== -1) el.classList.add('flash-hint');
+                    });
+                    scheduleTimer(function () {
+                        if (!state.running || state.stage !== 1) return;
+                        state.hexLocked = false;
+                        renderHexSeq(false);
+                        puzzleArena.querySelectorAll('.hex-tile').forEach(function (el) { el.classList.remove('flash-hint'); });
+                    }, 900);
+                } else if (state.stage === 3) {
+                    state.circLocked = true;
+                    const N = state.circN;
+                    const nodes = puzzleArena.querySelectorAll('.circuit-node');
+                    state.circPath.forEach(function (pt) {
+                        const idx = pt[0] * N + pt[1];
+                        if (nodes[idx]) nodes[idx].classList.add('flash-path');
+                    });
+                    scheduleTimer(function () {
+                        if (!state.running || state.stage !== 3) return;
+                        state.circLocked = false;
+                        nodes.forEach(function (el) { el.classList.remove('flash-path'); });
+                    }, 900);
+                }
+            });
+
+            startBtn.addEventListener('click', startHeist);
+            retryBtn.addEventListener('click', startHeist);
+            setupBtn.addEventListener('click', function () {
+                clearAllLoops();
+                state.running = false;
+                document.body.classList.remove('state-warn', 'state-crit', 'state-granted');
+                termStatusText.textContent = 'FIREWALL STANDBY // READY';
+                termTimerTag.textContent = TIERS[state.tier].time.toFixed(1) + 's';
+                timerFill.style.width = '100%';
+                showScreen(screenSetup);
+            });
+
+            aliasInput.addEventListener('change', function () { saveAlias(aliasInput.value); });
+            aliasChip.addEventListener('click', function () {
+                const entered = window.prompt('Enter your 247 Esports callsign (2-16 chars):', state.alias);
+                if (entered !== null) saveAlias(entered);
+            });
+
+            muteBtn.addEventListener('click', function () {
+                state.muted = !state.muted;
+                muteBtn.classList.toggle('muted', state.muted);
+                muteBtn.classList.toggle('active', !state.muted);
+                muteBtn.setAttribute('aria-pressed', String(state.muted));
+                muteBtn.textContent = state.muted ? '🔇 MUTED' : '🔊 ON';
+                if (!state.muted) playTone(740, 0.06, 'triangle', 0.07);
+            });
+
+            hapticBtn.addEventListener('click', function () {
+                state.hapticOn = !state.hapticOn;
+                hapticBtn.classList.toggle('active', state.hapticOn);
+                hapticBtn.classList.toggle('muted', !state.hapticOn);
+                hapticBtn.setAttribute('aria-pressed', String(state.hapticOn));
+                if (state.hapticOn) vibrate(15);
+            });
+
+            shareBtn.addEventListener('click', async function () {
+                const tierLabel = TIERS[state.tier].name.toUpperCase();
+                const text = state.lastSuccess
+                    ? '💻 ACCESS GRANTED [' + tierLabel + '] in ' + (state.lastTotalMs / 1000).toFixed(2) + 's (' + state.mistakes + ' mistakes) on the 247 Heist Hack Terminal! Think you can breach faster? 👉 ' + SUBDOMAIN_URL
+                    : '🚨 Got LOCKED OUT on [' + tierLabel + '] Stage ' + state.stage + ' at the 247 Heist Hack Terminal! Try cracking all 3 vaults 👉 ' + SUBDOMAIN_URL;
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: '247 Heist Hack Terminal', text: text, url: SUBDOMAIN_URL });
+                        return;
+                    } catch (err) {}
+                }
+                try { if (navigator.clipboard) await navigator.clipboard.writeText(text); } catch (e) {}
+                window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+                shareBtn.textContent = 'CHALLENGE COPIED ✓';
+                setTimeout(function () { shareBtn.textContent = 'CHALLENGE SQUAD ON WHATSAPP ⚡'; }, 1800);
+            });
+
+            /* Initialize */
+            loadAlias();
+        })();
+    </script>
+</body>
+</html>

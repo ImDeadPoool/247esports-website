@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>3D Stereo Audio Clutch Test // 247 Esports</title>
+    <meta name="description" content="Test if your earbuds actually work for competitive FPS gaming with real HRTF 3D spatial sound cues — built by 247 Esports.">
+    <style>
+        :root {
+            --bg: #06070d;
+            --panel: rgba(12, 15, 28, 0.86);
+            --panel-border: rgba(0, 240, 255, 0.22);
+            --cyan: #00f0ff;
+            --magenta: #ff2a85;
+            --lime: #b4ff00;
+            --amber: #ffb800;
+            --text: #f3f6ff;
+            --muted: #8b95b3;
+            --font-display: 'Bahnschrift', 'Segoe UI', 'Arial Narrow', system-ui, sans-serif;
+            --font-mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
+            --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            min-height: 100dvh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Cyberpunk Grid & CRT Atmospheric Layer */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle 480px at 18% 12%, rgba(0, 240, 255, 0.14), transparent 64%),
+                radial-gradient(circle 460px at 84% 78%, rgba(255, 42, 133, 0.12), transparent 64%),
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.2) 0px,
+                rgba(0, 0, 0, 0.2) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            opacity: 0.45;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .app-shell {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: max(10px, env(safe-area-inset-top)) 12px max(6px, env(safe-area-inset-bottom));
+            gap: 10px;
+            transition: transform 0.08s ease;
+        }
+
+        .app-shell.hit-flash-cyan { animation: flashCyan 0.24s ease; }
+        .app-shell.hit-flash-bad { animation: shakeBad 0.3s ease; }
+
+        @keyframes flashCyan {
+            0%, 100% { filter: brightness(1); }
+            45% { filter: brightness(1.16); }
+        }
+        @keyframes shakeBad {
+            0%, 100% { transform: translateX(0); }
+            22% { transform: translateX(-6px); }
+            48% { transform: translateX(6px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        /* Top Bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 14px;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .brand-tag {
+            background: var(--cyan);
+            color: #05070d;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            padding: 5px 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chip-btn.active {
+            border-color: rgba(0, 240, 255, 0.5);
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        .chip-btn.muted {
+            color: var(--muted);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Stage Card */
+        .stage-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen { display: none; flex-direction: column; gap: 14px; flex: 1; }
+        .screen.active { display: flex; }
+
+        .kicker {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--cyan);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 6vw, 2.35rem);
+            font-weight: 900;
+            line-height: 0.96;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        h1 span { color: var(--cyan); }
+
+        .lead {
+            font-size: 0.87rem;
+            color: #c7d1ee;
+            line-height: 1.45;
+        }
+
+        .notice-pill {
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(255, 184, 0, 0.1);
+            border: 1px solid rgba(255, 184, 0, 0.4);
+            color: var(--amber);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Headphone Check Card */
+        .lr-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .lr-btn {
+            padding: 14px 10px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 240, 255, 0.34);
+            background: rgba(0, 240, 255, 0.07);
+            color: var(--text);
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .lr-btn small {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .lr-btn.pinging {
+            background: rgba(0, 240, 255, 0.24);
+            border-color: var(--cyan);
+            box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+            transform: scale(0.98);
+        }
+
+        .lr-btn.right {
+            border-color: rgba(255, 42, 133, 0.4);
+            background: rgba(255, 42, 133, 0.08);
+        }
+        .lr-btn.right.pinging {
+            background: rgba(255, 42, 133, 0.26);
+            border-color: var(--magenta);
+            box-shadow: 0 0 22px rgba(255, 42, 133, 0.38);
+        }
+
+        /* Cue Selector */
+        .field-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .cue-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .cue-pill {
+            padding: 8px 4px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .cue-pill.active {
+            background: rgba(180, 255, 0, 0.16);
+            border-color: var(--lime);
+            color: var(--lime);
+        }
+
+        /* Alias Input */
+        .alias-box {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .alias-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .alias-input:focus { border-color: var(--cyan); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, var(--cyan) 0%, #52f7ff 100%);
+            color: #05070d;
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(0, 240, 255, 0.3);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        /* Active Game Compass HUD */
+        .hud-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .hud-box {
+            padding: 7px 6px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .hud-k {
+            font-family: var(--font-mono);
+            font-size: 0.56rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .hud-v {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--cyan);
+        }
+
+        .cue-banner {
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        /* Circular Neon Compass Tap Arena */
+        .compass-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 290px;
+            touch-action: none;
+        }
+
+        .compass-ring {
+            width: min(76vw, 315px);
+            height: min(76vw, 315px);
+            position: relative;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(6, 7, 13, 0.94) 72%);
+            border: 1.5px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 36px rgba(0, 240, 255, 0.12), inset 0 0 28px rgba(0, 0, 0, 0.85);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 8px;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .wedge-btn {
+            border-radius: 18px;
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px;
+            transition: transform 0.09s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            touch-action: none;
+        }
+
+        .wedge-btn[data-dir="L"] { border-top-left-radius: 120px; }
+        .wedge-btn[data-dir="R"] { border-top-right-radius: 120px; }
+        .wedge-btn[data-dir="RL"] { border-bottom-left-radius: 120px; }
+        .wedge-btn[data-dir="RR"] { border-bottom-right-radius: 120px; }
+
+        .wedge-btn:active:not(:disabled) { transform: scale(0.96); }
+        .wedge-btn:disabled { cursor: default; }
+
+        .wedge-arrow {
+            font-size: 1.25rem;
+            line-height: 1;
+            color: var(--cyan);
+        }
+
+        .wedge-btn[data-dir="RL"] .wedge-arrow,
+        .wedge-btn[data-dir="RR"] .wedge-arrow { color: var(--magenta); }
+
+        .wedge-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .wedge-sub {
+            font-family: var(--font-mono);
+            font-size: 0.56rem;
+            color: var(--muted);
+        }
+
+        .wedge-btn.correct {
+            background: rgba(180, 255, 0, 0.28);
+            border-color: var(--lime);
+            box-shadow: 0 0 26px rgba(180, 255, 0, 0.45);
+        }
+
+        .wedge-btn.wrong {
+            background: rgba(255, 42, 133, 0.3);
+            border-color: var(--magenta);
+            box-shadow: 0 0 26px rgba(255, 42, 133, 0.45);
+        }
+
+        .wedge-btn.reveal {
+            border-color: var(--lime);
+            box-shadow: 0 0 18px rgba(180, 255, 0, 0.45);
+        }
+
+        .compass-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: #070a14;
+            border: 2px solid var(--cyan);
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            z-index: 4;
+            cursor: pointer;
+            color: var(--text);
+            touch-action: none;
+        }
+
+        .compass-hub.pulsing::after {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px solid var(--cyan);
+            animation: hubPing 0.7s ease-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes hubPing {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+
+        .hub-icon { font-size: 0.9rem; color: var(--lime); }
+        .hub-text { font-family: var(--font-mono); font-size: 0.56rem; font-weight: 700; color: var(--cyan); }
+
+        .round-feedback {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            min-height: 20px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        /* Verdict & Breakdown Screen */
+        .verdict-head {
+            text-align: center;
+            padding: 12px;
+            border-radius: 16px;
+            background: linear-gradient(155deg, rgba(0, 240, 255, 0.14), rgba(255, 42, 133, 0.1));
+            border: 1px solid rgba(0, 240, 255, 0.35);
+        }
+
+        .verdict-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(180, 255, 0, 0.16);
+            border: 1px solid var(--lime);
+            color: var(--lime);
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .big-score {
+            font-family: var(--font-display);
+            font-size: 2.55rem;
+            font-weight: 900;
+            line-height: 1;
+            color: #fff;
+        }
+
+        .sub-metrics {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--cyan);
+            margin-top: 4px;
+        }
+
+        .dir-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .dir-card {
+            padding: 9px 11px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+        }
+
+        .dir-card strong { color: var(--lime); }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-whatsapp {
+            grid-column: span 2;
+            padding: 13px 16px;
+            border-radius: 13px;
+            border: 1px solid rgba(180, 255, 0, 0.55);
+            background: linear-gradient(135deg, var(--lime) 0%, #92ff48 100%);
+            color: #06090c;
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(180, 255, 0, 0.25);
+        }
+
+        /* Leaderboard Box */
+        .lb-box {
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 10px 12px;
+        }
+
+        .lb-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+        }
+
+        .lb-mode-badge {
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            background: rgba(255, 184, 0, 0.14);
+            border: 1px solid rgba(255, 184, 0, 0.45);
+            color: var(--amber);
+        }
+        .lb-mode-badge.live {
+            background: rgba(180, 255, 0, 0.14);
+            border-color: rgba(180, 255, 0, 0.45);
+            color: var(--lime);
+        }
+
+        .lb-list {
+            list-style: none;
+            display: grid;
+            gap: 5px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.035);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+        }
+
+        .lb-row.me {
+            border: 1px solid rgba(0, 240, 255, 0.55);
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        .lb-rank { color: var(--amber); font-weight: 700; width: 28px; display: inline-block; }
+        .lb-score { color: var(--cyan); font-weight: 700; }
+
+        /* Next Challenge Footer Strip */
+        .next-strip {
+            margin-top: 2px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .next-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .next-links a {
+            padding: 5px 9px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 0.63rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .next-links a.here,
+        .next-links a:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        /* Separated Bottom Adsterra 320x50 Slot (Strictly Outside Active Tap Zones) */
+        .ad-dock {
+            margin-top: 6px;
+            padding: 6px 0 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+        }
+
+        .ad-slot-320x50 {
+            width: 320px;
+            height: 50px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px dashed rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: rgba(139, 149, 179, 0.65);
+            overflow: hidden;
+        }
+
+        @media (max-height: 700px) {
+            .stage-card { padding: 12px; }
+            .compass-wrap { min-height: 245px; }
+            .compass-ring { width: min(68vw, 260px); height: min(68vw, 260px); padding: 9px; gap: 6px; }
+            .compass-hub { width: 70px; height: 70px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell" id="appShell">
+        <header class="topbar">
+            <a href="https://247esports.in" class="brand" aria-label="247 Esports Hub">
+                <span class="brand-tag">247</span>
+                <span>AUDIO CLUTCH</span>
+            </a>
+            <div class="top-controls">
+                <button type="button" class="chip-btn active" id="aliasChip" title="Edit Player Alias">TAG: GHOST_247</button>
+                <button type="button" class="chip-btn active" id="muteBtn" aria-pressed="false">🔊 ON</button>
+                <button type="button" class="chip-btn active" id="hapticBtn" aria-pressed="true">📳</button>
+            </div>
+        </header>
+
+        <main class="stage-card">
+            <!-- SCREEN 1: HEADPHONE CHECK & SETUP -->
+            <section class="screen active" id="screenSetup">
+                <div>
+                    <span class="kicker">HRTF 3D SPATIAL EARBUD BENCHMARK</span>
+                    <h1>Do Your Buds Have <span>Wallhack Ears?</span></h1>
+                </div>
+                <p class="lead">Hear tactical cues positioned around 4 real HRTF 3D coordinates (Left, Right, Rear-Left, Rear-Right) and lock the attacker fast across 10 rounds.</p>
+
+                <div class="notice-pill">
+                    <span>⚠ TURN OFF SILENT MODE &bull; USE STEREO EARBUDS</span>
+                </div>
+
+                <div>
+                    <div class="field-label">Step 1 // Earbud Polarity Check (Left vs Right)</div>
+                    <div class="lr-grid">
+                        <button type="button" class="lr-btn" id="testLeftBtn">
+                            ◀ TEST LEFT
+                            <small>Plays Only Left Channel</small>
+                        </button>
+                        <button type="button" class="lr-btn right" id="testRightBtn">
+                            TEST RIGHT ▶
+                            <small>Plays Only Right Channel</small>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">Step 2 // Spatial Cue Mode</div>
+                    <div class="cue-grid" id="cueGrid">
+                        <button type="button" class="cue-pill active" data-cue="rotate">ROTATE</button>
+                        <button type="button" class="cue-pill" data-cue="step">STEPS</button>
+                        <button type="button" class="cue-pill" data-cue="sonar">SONAR</button>
+                        <button type="button" class="cue-pill" data-cue="glitch">GLITCH</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">Step 3 // Squad Callsign</div>
+                    <div class="alias-box">
+                        <input type="text" id="aliasInput" class="alias-input" maxlength="16" minlength="2" placeholder="GHOST_247" autocomplete="nickname" spellcheck="false" aria-label="Player Alias">
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" id="startBtn">START 10-ROUND GAUNTLET ⚡</button>
+            </section>
+
+            <!-- SCREEN 2: ACTIVE 10-ROUND 3D COMPASS TEST -->
+            <section class="screen" id="screenPlay">
+                <div class="hud-row">
+                    <div class="hud-box"><div class="hud-k">ROUND</div><div class="hud-v" id="hudRound">1/10</div></div>
+                    <div class="hud-box"><div class="hud-k">SCORE</div><div class="hud-v" id="hudScore">0</div></div>
+                    <div class="hud-box"><div class="hud-k">STREAK</div><div class="hud-v" id="hudStreak">x0</div></div>
+                    <div class="hud-box"><div class="hud-k">AVG RT</div><div class="hud-v" id="hudRt">--</div></div>
+                </div>
+
+                <div class="cue-banner" id="cueBanner">LISTENING // PREPARE FOR AUDIO CUE...</div>
+
+                <div class="compass-wrap">
+                    <div class="compass-ring" id="compassRing">
+                        <button type="button" class="wedge-btn" data-dir="L">
+                            <span class="wedge-arrow">◀</span>
+                            <span class="wedge-title">LEFT</span>
+                            <span class="wedge-sub">FRONT-SIDE</span>
+                        </button>
+                        <button type="button" class="wedge-btn" data-dir="R">
+                            <span class="wedge-arrow">▶</span>
+                            <span class="wedge-title">RIGHT</span>
+                            <span class="wedge-sub">FRONT-SIDE</span>
+                        </button>
+                        <button type="button" class="wedge-btn" data-dir="RL">
+                            <span class="wedge-arrow">↙</span>
+                            <span class="wedge-title">REAR-L</span>
+                            <span class="wedge-sub">BEHIND SHOULDER</span>
+                        </button>
+                        <button type="button" class="wedge-btn" data-dir="RR">
+                            <span class="wedge-arrow">↘</span>
+                            <span class="wedge-title">REAR-R</span>
+                            <span class="wedge-sub">BEHIND SHOULDER</span>
+                        </button>
+
+                        <button type="button" class="compass-hub" id="replayBtn" title="Replay Current Cue">
+                            <span class="hub-icon">▲</span>
+                            <span class="hub-text">REPLAY</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="round-feedback" id="roundFeedback">Tap matching quadrant as soon as you pinpoint the sound.</div>
+            </section>
+
+            <!-- SCREEN 3: VERDICT, BREAKDOWN & LEADERBOARD -->
+            <section class="screen" id="screenResult">
+                <div class="verdict-head">
+                    <span class="verdict-badge" id="verdictBadge">CLUTCH READY</span>
+                    <div class="big-score" id="finalScore">0 PTS</div>
+                    <div class="sub-metrics" id="finalStats">0/10 ACCURACY &bull; 0ms AVG RT</div>
+                </div>
+
+                <div>
+                    <div class="field-label">Per-Direction Breakdown</div>
+                    <div class="dir-grid" id="dirBreakdown"></div>
+                </div>
+
+                <div class="action-row">
+                    <button type="button" class="btn-whatsapp" id="shareBtn">CHALLENGE SQUAD ON WHATSAPP ⚡</button>
+                    <button type="button" class="btn-primary" id="retryBtn">PLAY AGAIN</button>
+                    <button type="button" class="btn-secondary" id="backSetupBtn">EARBUD CHECK</button>
+                </div>
+
+                <div class="lb-box">
+                    <div class="lb-head">
+                        <span style="color: var(--cyan); font-weight: 700;">TOP 10 // AUDIO CLUTCH</span>
+                        <span class="lb-mode-badge" id="lbBadge">LOCAL MODE</span>
+                    </div>
+                    <div class="alias-box" style="margin-bottom: 8px;">
+                        <input type="text" id="resultAliasInput" class="alias-input" maxlength="16" minlength="2" placeholder="GHOST_247" autocomplete="nickname" spellcheck="false" aria-label="Save Callsign To Leaderboard" style="padding: 7px 10px; font-size: 0.76rem;">
+                        <button type="button" class="chip-btn active" id="saveResultAliasBtn" style="padding: 8px 10px;">SAVE TAG</button>
+                    </div>
+                    <ol class="lb-list" id="lbList"></ol>
+                </div>
+
+                <div class="next-strip">
+                    <div class="field-label">Next Challenge // 247 Esports Network</div>
+                    <div class="next-links">
+                        <a href="https://2027.247esports.in">2027.247esports.in</a>
+                        <a href="https://audio.247esports.in" class="here">audio.247esports.in</a>
+                        <a href="https://reflex.247esports.in">reflex.247esports.in</a>
+                        <a href="https://hack.247esports.in">hack.247esports.in</a>
+                        <a href="https://247esports.in">247esports.in</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- STRICTLY SEPARATED 320x50 AD SLOT OUTSIDE ACTIVE TAP ARENA -->
+        <aside class="ad-dock" aria-label="Advertisement Slot">
+            <div class="ad-slot-320x50" id="adSlot">
+                <!-- ADSTERRA 320x50 BANNER SLOT: Paste your Adsterra atOptions + invoke.js script below -->
+                <span>ADSTERRA 320×50 SAFE SLOT</span>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        (function () {
+            /* ==========================================================
+               1. FIREBASE CONFIG (v10 MODULAR CDN) & SHARED CONSTANTS
+               ========================================================== */
+            const FIREBASE_CONFIG = {
+                apiKey: "AIzaSyDGSI4EfXNP6Q9O41FcOxGdc0Viot33Ytc",
+                authDomain: "esports-web-247.firebaseapp.com",
+                projectId: "esports-web-247",
+                storageBucket: "esports-web-247.firebasestorage.app",
+                messagingSenderId: "571827313317",
+                appId: "1:571827313317:web:0be1f87e072839f7ca8b4c"
+            };
+            const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+            const GAME_ID = 'audio';
+            const BOARD_KEY = 'audio_clutch';
+            const ALIAS_STORAGE_KEY = '247esports_alias';
+            const LOCAL_LB_KEY = '247lb_' + BOARD_KEY;
+            const SUBDOMAIN_URL = 'https://audio.247esports.in';
+
+            const DIRS = ['L', 'R', 'RL', 'RR'];
+            const DIR_NAMES = { L: 'Left', R: 'Right', RL: 'Rear-Left', RR: 'Rear-Right' };
+            /* 3D coordinates around listener facing -Z */
+            const DIR_COORDS = {
+                L:  { x: -2.4, y: 0.0, z: -0.35, shadowFreq: 14500, gain: 1.0 },
+                R:  { x:  2.4, y: 0.0, z: -0.35, shadowFreq: 14500, gain: 1.0 },
+                RL: { x: -1.85, y: -0.1, z: 2.25, shadowFreq: 1750, gain: 0.78 },
+                RR: { x:  1.85, y: -0.1, z: 2.25, shadowFreq: 1750, gain: 0.78 }
+            };
+
+            const state = {
+                cueMode: 'rotate',
+                muted: false,
+                hapticOn: true,
+                alias: 'GHOST_247',
+                round: 0,
+                totalRounds: 10,
+                score: 0,
+                streak: 0,
+                maxStreak: 0,
+                hits: 0,
+                rtList: [],
+                sequence: [],
+                dirStats: { L: { h: 0, t: 0 }, R: { h: 0, t: 0 }, RL: { h: 0, t: 0 }, RR: { h: 0, t: 0 } },
+                lrSwappedErrors: 0,
+                cueStartTs: 0,
+                accepting: false,
+                activeCueDir: 'L',
+                activeCueSound: 'step',
+                replaysLeft: 1,
+                timers: []
+            };
+
+            /* DOM Cache */
+            const appShell = document.getElementById('appShell');
+            const aliasChip = document.getElementById('aliasChip');
+            const aliasInput = document.getElementById('aliasInput');
+            const muteBtn = document.getElementById('muteBtn');
+            const hapticBtn = document.getElementById('hapticBtn');
+
+            const screenSetup = document.getElementById('screenSetup');
+            const screenPlay = document.getElementById('screenPlay');
+            const screenResult = document.getElementById('screenResult');
+
+            const testLeftBtn = document.getElementById('testLeftBtn');
+            const testRightBtn = document.getElementById('testRightBtn');
+            const cuePills = document.querySelectorAll('.cue-pill');
+            const startBtn = document.getElementById('startBtn');
+
+            const hudRound = document.getElementById('hudRound');
+            const hudScore = document.getElementById('hudScore');
+            const hudStreak = document.getElementById('hudStreak');
+            const hudRt = document.getElementById('hudRt');
+            const cueBanner = document.getElementById('cueBanner');
+            const compassHub = document.getElementById('replayBtn');
+            const wedgeBtns = document.querySelectorAll('.wedge-btn');
+            const roundFeedback = document.getElementById('roundFeedback');
+
+            const verdictBadge = document.getElementById('verdictBadge');
+            const finalScore = document.getElementById('finalScore');
+            const finalStats = document.getElementById('finalStats');
+            const dirBreakdown = document.getElementById('dirBreakdown');
+            const shareBtn = document.getElementById('shareBtn');
+            const retryBtn = document.getElementById('retryBtn');
+            const backSetupBtn = document.getElementById('backSetupBtn');
+            const lbBadge = document.getElementById('lbBadge');
+            const lbList = document.getElementById('lbList');
+            const resultAliasInput = document.getElementById('resultAliasInput');
+            const saveResultAliasBtn = document.getElementById('saveResultAliasBtn');
+
+            /* ==========================================================
+               2. HELPERS: TIMERS, ALIAS, HAPTICS & UI FX
+               ========================================================== */
+            function scheduleTimer(fn, ms) {
+                const id = setTimeout(fn, ms);
+                state.timers.push(id);
+                return id;
+            }
+
+            function clearAllTimers() {
+                while (state.timers.length) clearTimeout(state.timers.pop());
+            }
+
+            function sanitizeAlias(raw) {
+                const cleaned = String(raw || '').trim().replace(/[^a-zA-Z0-9_\-\s]/g, '').slice(0, 16);
+                return cleaned.length >= 2 ? cleaned.toUpperCase() : 'GHOST_247';
+            }
+
+            function loadAlias() {
+                try {
+                    const saved = localStorage.getItem(ALIAS_STORAGE_KEY);
+                    if (saved) state.alias = sanitizeAlias(saved);
+                } catch (e) {}
+                aliasInput.value = state.alias === 'GHOST_247' ? '' : state.alias;
+                if (resultAliasInput) resultAliasInput.value = state.alias === 'GHOST_247' ? '' : state.alias;
+                aliasChip.textContent = 'TAG: ' + state.alias;
+            }
+
+            function saveAlias(val) {
+                state.alias = sanitizeAlias(val);
+                try { localStorage.setItem(ALIAS_STORAGE_KEY, state.alias); } catch (e) {}
+                aliasChip.textContent = 'TAG: ' + state.alias;
+                const displayVal = state.alias === 'GHOST_247' ? '' : state.alias;
+                if (aliasInput) aliasInput.value = displayVal;
+                if (resultAliasInput) resultAliasInput.value = displayVal;
+            }
+
+            function vibrate(pattern) {
+                if (state.hapticOn && typeof navigator.vibrate === 'function') {
+                    try { navigator.vibrate(pattern); } catch (e) {}
+                }
+            }
+
+            function triggerFlash(good) {
+                appShell.classList.remove('hit-flash-cyan', 'hit-flash-bad');
+                void appShell.offsetWidth;
+                appShell.classList.add(good ? 'hit-flash-cyan' : 'hit-flash-bad');
+            }
+
+            function showScreen(target) {
+                [screenSetup, screenPlay, screenResult].forEach(function (s) {
+                    s.classList.toggle('active', s === target);
+                });
+            }
+
+            /* ==========================================================
+               3. ZERO-DEPENDENCY WEB AUDIO HRTF 3D SPATIAL ENGINE
+               ========================================================== */
+            let audioCtx = null;
+            let noiseBuffer = null;
+
+            function ensureAudioUnlocked() {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return null;
+                if (!audioCtx) {
+                    audioCtx = new Ctx();
+                    const l = audioCtx.listener;
+                    if (l.forwardX) {
+                        l.forwardX.value = 0; l.forwardY.value = 0; l.forwardZ.value = -1;
+                        l.upX.value = 0; l.upY.value = 1; l.upZ.value = 0;
+                    } else if (l.setOrientation) {
+                        l.setOrientation(0, 0, -1, 0, 1, 0);
+                    }
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(function () {});
+                }
+                if (!noiseBuffer) {
+                    const len = Math.floor(audioCtx.sampleRate * 0.25);
+                    noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+                    const chData = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < len; i++) chData[i] = Math.random() * 2 - 1;
+                }
+                return audioCtx;
+            }
+
+            function playUiBeep(freq, dur, type) {
+                if (state.muted) return;
+                const ctx = ensureAudioUnlocked();
+                if (!ctx) return;
+                const t = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = type || 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.07, t + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g);
+                g.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            }
+
+            function buildSpatialChain(ctx, dirKey) {
+                const cfg = DIR_COORDS[dirKey] || DIR_COORDS.L;
+                const now = ctx.currentTime;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(cfg.shadowFreq, now);
+                filter.Q.setValueAtTime(dirKey.startsWith('R') && dirKey.length === 2 ? 1.25 : 0.7, now);
+
+                const panner = ctx.createPanner();
+                panner.panningModel = 'HRTF';
+                panner.distanceModel = 'inverse';
+                panner.refDistance = 1;
+                panner.maxDistance = 18;
+                panner.rolloffFactor = 1.25;
+                if (panner.positionX) {
+                    panner.positionX.setValueAtTime(cfg.x, now);
+                    panner.positionY.setValueAtTime(cfg.y, now);
+                    panner.positionZ.setValueAtTime(cfg.z, now);
+                } else if (panner.setPosition) {
+                    panner.setPosition(cfg.x, cfg.y, cfg.z);
+                }
+
+                const master = ctx.createGain();
+                master.gain.setValueAtTime(cfg.gain * 0.9, now);
+
+                filter.connect(panner);
+                panner.connect(master);
+                master.connect(ctx.destination);
+                return filter;
+            }
+
+            function playSpatialCue(dirKey, cueType) {
+                if (state.muted) return;
+                const ctx = ensureAudioUnlocked();
+                if (!ctx) return;
+
+                const dest = buildSpatialChain(ctx, dirKey);
+                const now = ctx.currentTime;
+
+                if (cueType === 'step') {
+                    /* Double tactical footstep: grit crunch + low boot thump */
+                    [0, 0.165].forEach(function (off, idx) {
+                        const t = now + off;
+                        const src = ctx.createBufferSource();
+                        src.buffer = noiseBuffer;
+                        const bp = ctx.createBiquadFilter();
+                        bp.type = 'bandpass';
+                        bp.frequency.setValueAtTime(idx === 0 ? 2250 : 1950, t);
+                        bp.Q.setValueAtTime(1.6, t);
+                        const ng = ctx.createGain();
+                        ng.gain.setValueAtTime(0.0001, t);
+                        ng.gain.exponentialRampToValueAtTime(0.42, t + 0.008);
+                        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+                        src.connect(bp); bp.connect(ng); ng.connect(dest);
+                        src.start(t); src.stop(t + 0.11);
+
+                        const thump = ctx.createOscillator();
+                        const tg = ctx.createGain();
+                        thump.type = 'sine';
+                        thump.frequency.setValueAtTime(125, t);
+                        thump.frequency.exponentialRampToValueAtTime(48, t + 0.085);
+                        tg.gain.setValueAtTime(0.0001, t);
+                        tg.gain.exponentialRampToValueAtTime(0.36, t + 0.005);
+                        tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+                        thump.connect(tg); tg.connect(dest);
+                        thump.start(t); thump.stop(t + 0.11);
+                    });
+                } else if (cueType === 'sonar') {
+                    const osc = ctx.createOscillator();
+                    const over = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1180, now);
+                    osc.frequency.exponentialRampToValueAtTime(980, now + 0.28);
+                    over.type = 'triangle';
+                    over.frequency.setValueAtTime(2360, now);
+                    g.gain.setValueAtTime(0.0001, now);
+                    g.gain.exponentialRampToValueAtTime(0.35, now + 0.012);
+                    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+                    osc.connect(g); over.connect(g); g.connect(dest);
+                    osc.start(now); over.start(now);
+                    osc.stop(now + 0.36); over.stop(now + 0.36);
+                } else {
+                    /* Glitch Pulse: triple rapid cyber micro-chirp */
+                    [820, 1480, 1020].forEach(function (f, i) {
+                        const t = now + i * 0.058;
+                        const osc = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(f, t);
+                        osc.frequency.exponentialRampToValueAtTime(f * 1.28, t + 0.048);
+                        g.gain.setValueAtTime(0.0001, t);
+                        g.gain.exponentialRampToValueAtTime(0.24, t + 0.004);
+                        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.052);
+                        osc.connect(g); g.connect(dest);
+                        osc.start(t); osc.stop(t + 0.06);
+                    });
+                }
+            }
+
+            /* Pure L/R calibration beep using StereoPannerNode */
+            function playCalibration(pan) {
+                const ctx = ensureAudioUnlocked();
+                if (!ctx || state.muted) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(pan < 0 ? 587.33 : 783.99, now);
+                g.gain.setValueAtTime(0.0001, now);
+                g.gain.exponentialRampToValueAtTime(0.28, now + 0.012);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+                if (ctx.createStereoPanner) {
+                    const sp = ctx.createStereoPanner();
+                    sp.pan.setValueAtTime(pan, now);
+                    osc.connect(g); g.connect(sp); sp.connect(ctx.destination);
+                } else {
+                    const pn = ctx.createPanner();
+                    pn.panningModel = 'HRTF';
+                    pn.setPosition(pan * 3, 0, 0);
+                    osc.connect(g); g.connect(pn); pn.connect(ctx.destination);
+                }
+                osc.start(now);
+                osc.stop(now + 0.26);
+            }
+
+            /* ==========================================================
+               4. GAME FLOW: 10-ROUND CLUTCH GAUNTLET
+               ========================================================== */
+            function buildSequence() {
+                /* Balanced distribution ensuring every direction appears cleanly */
+                const base = ['L', 'R', 'RL', 'RR', 'L', 'R', 'RL', 'RR', DIRS[Math.floor(Math.random() * 4)], DIRS[Math.floor(Math.random() * 4)]];
+                for (let i = base.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = base[i]; base[i] = base[j]; base[j] = tmp;
+                }
+                return base;
+            }
+
+            function pickSoundForRound(idx) {
+                if (state.cueMode !== 'rotate') return state.cueMode;
+                const rot = ['step', 'sonar', 'glitch'];
+                return rot[idx % rot.length];
+            }
+
+            function resetCompassUI(locked) {
+                wedgeBtns.forEach(function (b) {
+                    b.classList.remove('correct', 'wrong', 'reveal');
+                    b.disabled = Boolean(locked);
+                });
+            }
+
+            function updatePlayHud() {
+                hudRound.textContent = (state.round + 1) + '/' + state.totalRounds;
+                hudScore.textContent = state.score;
+                hudStreak.textContent = 'x' + state.streak;
+                const avg = state.rtList.length ? Math.round(state.rtList.reduce(function (a, b) { return a + b; }, 0) / state.rtList.length) + 'ms' : '--';
+                hudRt.textContent = avg;
+            }
+
+            function startGauntlet() {
+                clearAllTimers();
+                ensureAudioUnlocked();
+                if (aliasInput.value.trim()) saveAlias(aliasInput.value);
+
+                state.round = 0;
+                state.score = 0;
+                state.streak = 0;
+                state.maxStreak = 0;
+                state.hits = 0;
+                state.rtList = [];
+                state.lrSwappedErrors = 0;
+                state.sequence = buildSequence();
+                state.dirStats = { L: { h: 0, t: 0 }, R: { h: 0, t: 0 }, RL: { h: 0, t: 0 }, RR: { h: 0, t: 0 } };
+
+                resetCompassUI(true);
+                updatePlayHud();
+                showScreen(screenPlay);
+                vibrate(18);
+                scheduleTimer(runRound, 240);
+            }
+
+            function runRound() {
+                if (state.round >= state.totalRounds) {
+                    finishGauntlet();
+                    return;
+                }
+                resetCompassUI(true);
+                state.accepting = false;
+                state.replaysLeft = 1;
+                state.activeCueDir = state.sequence[state.round];
+                state.activeCueSound = pickSoundForRound(state.round);
+                updatePlayHud();
+
+                cueBanner.textContent = 'ARMED // LOCKING SPATIAL CUE...';
+                roundFeedback.textContent = 'Listen closely for directional position...';
+                roundFeedback.style.color = 'var(--muted)';
+                compassHub.classList.remove('pulsing');
+
+                scheduleTimer(function () {
+                    playSpatialCue(state.activeCueDir, state.activeCueSound);
+                    state.cueStartTs = performance.now();
+                    state.accepting = true;
+                    wedgeBtns.forEach(function (b) { b.disabled = false; });
+                    compassHub.classList.add('pulsing');
+                    cueBanner.textContent = 'CUE FIRED // TAP MATCHING QUADRANT (' + state.activeCueSound.toUpperCase() + ')';
+                }, 460);
+            }
+
+            function handleWedgeTap(chosenDir) {
+                if (!state.accepting) return;
+                state.accepting = false;
+                compassHub.classList.remove('pulsing');
+
+                const rt = Math.max(85, Math.round(performance.now() - state.cueStartTs));
+                const actualDir = state.activeCueDir;
+                const isHit = chosenDir === actualDir;
+
+                state.dirStats[actualDir].t += 1;
+
+                wedgeBtns.forEach(function (b) {
+                    b.disabled = true;
+                    const d = b.getAttribute('data-dir');
+                    if (d === chosenDir) b.classList.add(isHit ? 'correct' : 'wrong');
+                    if (!isHit && d === actualDir) b.classList.add('reveal');
+                });
+
+                if (isHit) {
+                    state.hits += 1;
+                    state.streak += 1;
+                    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+                    state.rtList.push(rt);
+                    state.dirStats[actualDir].h += 1;
+
+                    const speedBonus = Math.max(0, Math.round((1650 - rt) * 0.28));
+                    const roundPts = 180 + speedBonus + state.streak * 40;
+                    state.score += roundPts;
+
+                    roundFeedback.textContent = 'LOCKED ' + DIR_NAMES[actualDir].toUpperCase() + ' in ' + rt + 'ms (+' + roundPts + ' PTS)';
+                    roundFeedback.style.color = 'var(--lime)';
+                    playUiBeep(880 + state.streak * 45, 0.09, 'triangle');
+                    vibrate(20);
+                    triggerFlash(true);
+                } else {
+                    if ((chosenDir === 'L' && actualDir === 'R') || (chosenDir === 'R' && actualDir === 'L') ||
+                        (chosenDir === 'RL' && actualDir === 'RR') || (chosenDir === 'RR' && actualDir === 'RL')) {
+                        state.lrSwappedErrors += 1;
+                    }
+                    state.streak = 0;
+                    roundFeedback.textContent = 'MISS — Cue came from ' + DIR_NAMES[actualDir].toUpperCase() + '!';
+                    roundFeedback.style.color = 'var(--magenta)';
+                    playUiBeep(175, 0.14, 'sawtooth');
+                    vibrate([30, 30, 30]);
+                    triggerFlash(false);
+                }
+
+                updatePlayHud();
+                state.round += 1;
+                scheduleTimer(runRound, 640);
+            }
+
+            function finishGauntlet() {
+                clearAllTimers();
+                compassHub.classList.remove('pulsing');
+
+                const avgRt = state.rtList.length ? Math.round(state.rtList.reduce(function (a, b) { return a + b; }, 0) / state.rtList.length) : 0;
+                let verdict = 'MID-FIELD RADAR';
+                if (state.hits >= 9 && avgRt > 0 && avgRt < 620) verdict = 'WALLHACK EARS';
+                else if (state.hits >= 8) verdict = 'CLUTCH READY';
+                else if (state.lrSwappedErrors >= 3 || state.hits <= 4) verdict = 'CHECK MONO SETTINGS / BACKWARDS BUDS';
+                else if (state.dirStats.RL.h + state.dirStats.RR.h <= 1) verdict = 'REAR BLIND-SPOT DETECTED';
+
+                verdictBadge.textContent = verdict;
+                finalScore.textContent = state.score.toLocaleString() + ' PTS';
+                finalStats.textContent = state.hits + '/10 ACCURACY • ' + (avgRt || '--') + 'ms AVG RT • MAX STREAK x' + state.maxStreak;
+
+                dirBreakdown.innerHTML = '';
+                DIRS.forEach(function (d) {
+                    const st = state.dirStats[d];
+                    const card = document.createElement('div');
+                    card.className = 'dir-card';
+                    const pct = st.t ? Math.round((st.h / st.t) * 100) : 100;
+                    card.innerHTML = '<span>' + DIR_NAMES[d] + '</span><strong>' + st.h + '/' + st.t + ' (' + pct + '%)</strong>';
+                    dirBreakdown.appendChild(card);
+                });
+
+                showScreen(screenResult);
+                playUiBeep(state.hits >= 7 ? 1046 : 440, 0.22, 'triangle');
+
+                saveAndLoadLeaderboard(state.score, verdict, avgRt);
+            }
+
+            /* ==========================================================
+               5. FIREBASE v10 MODULAR LEADERBOARD + LOCAL FALLBACK
+               ========================================================== */
+            let fbModPromise = null;
+
+            function loadLocalLb() {
+                try {
+                    const raw = localStorage.getItem(LOCAL_LB_KEY);
+                    if (raw) {
+                        const arr = JSON.parse(raw);
+                        if (Array.isArray(arr)) return arr;
+                    }
+                } catch (e) {}
+                return [];
+            }
+
+            function saveLocalLb(alias, score) {
+                const list = loadLocalLb();
+                const existingIdx = list.findIndex(function (x) { return x.alias === alias; });
+                if (existingIdx !== -1) {
+                    if (score > list[existingIdx].score) list[existingIdx].score = score;
+                } else {
+                    list.push({ id: 'local_' + alias, alias: alias, score: score });
+                }
+                list.sort(function (a, b) { return b.score - a.score; });
+                const trimmed = list.slice(0, 50);
+                try { localStorage.setItem(LOCAL_LB_KEY, JSON.stringify(trimmed)); } catch (e) {}
+                return trimmed;
+            }
+
+            function renderLeaderboard(entries, myId, myAlias, isLive) {
+                lbBadge.textContent = isLive ? 'LIVE DB' : 'LOCAL MODE';
+                lbBadge.classList.toggle('live', Boolean(isLive));
+                lbList.innerHTML = '';
+
+                if (!entries.length) {
+                    const li = document.createElement('li');
+                    li.className = 'lb-row';
+                    li.textContent = 'No scores recorded yet — claim #1!';
+                    lbList.appendChild(li);
+                    return;
+                }
+
+                const top10 = entries.slice(0, 10);
+                let myIndex = entries.findIndex(function (e) { return (myId && e.id === myId) || e.alias === myAlias; });
+
+                top10.forEach(function (item, idx) {
+                    const li = document.createElement('li');
+                    const isMe = idx === myIndex;
+                    li.className = 'lb-row' + (isMe ? ' me' : '');
+                    li.innerHTML = '<span><span class="lb-rank">#' + (idx + 1) + '</span>' + escapeHtml(item.alias) + '</span><span class="lb-score">' + item.score + '</span>';
+                    lbList.appendChild(li);
+                });
+
+                if (myIndex >= 10) {
+                    const mine = entries[myIndex];
+                    const sep = document.createElement('li');
+                    sep.className = 'lb-row me';
+                    sep.innerHTML = '<span><span class="lb-rank">#' + (myIndex + 1) + '</span>' + escapeHtml(mine.alias) + ' (YOU)</span><span class="lb-score">' + mine.score + '</span>';
+                    lbList.appendChild(sep);
+                }
+            }
+
+            function escapeHtml(s) {
+                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+
+            async function getFirebase() {
+                if (!FIREBASE_CONFIG.apiKey) throw new Error('NO_API_KEY');
+                if (!fbModPromise) {
+                    fbModPromise = Promise.all([
+                        import(FIREBASE_SDK + 'firebase-app.js'),
+                        import(FIREBASE_SDK + 'firebase-auth.js'),
+                        import(FIREBASE_SDK + 'firebase-firestore.js')
+                    ]).then(function (m) {
+                        const app = m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(FIREBASE_CONFIG);
+                        return {
+                            auth: m[1].getAuth(app),
+                            signInAnonymously: m[1].signInAnonymously,
+                            db: m[2].getFirestore(app),
+                            collection: m[2].collection,
+                            doc: m[2].doc,
+                            getDoc: m[2].getDoc,
+                            setDoc: m[2].setDoc,
+                            getDocs: m[2].getDocs,
+                            query: m[2].query,
+                            orderBy: m[2].orderBy,
+                            limit: m[2].limit,
+                            serverTimestamp: m[2].serverTimestamp
+                        };
+                    });
+                }
+                return fbModPromise;
+            }
+
+            async function saveAndLoadLeaderboard(scoreVal, verdict, avgRt) {
+                const localEntries = saveLocalLb(state.alias, scoreVal);
+                renderLeaderboard(localEntries, 'local_' + state.alias, state.alias, false);
+
+                if (!FIREBASE_CONFIG.apiKey) return;
+
+                try {
+                    const fb = await getFirebase();
+                    if (!fb.auth.currentUser) await fb.signInAnonymously(fb.auth);
+                    const uid = fb.auth.currentUser.uid;
+                    const ref = fb.doc(fb.db, 'leaderboards', BOARD_KEY, 'scores', uid);
+                    const snap = await fb.getDoc(ref);
+                    const prevScore = (snap.exists() && typeof snap.data().score === 'number') ? snap.data().score : -1;
+                    if (scoreVal > prevScore) {
+                        await fb.setDoc(ref, {
+                            alias: state.alias,
+                            score: scoreVal,
+                            gameId: GAME_ID,
+                            mode: 'clutch_10',
+                            updatedAt: fb.serverTimestamp()
+                        });
+                    }
+                    const q = fb.query(fb.collection(fb.db, 'leaderboards', BOARD_KEY, 'scores'), fb.orderBy('score', 'desc'), fb.limit(50));
+                    const qSnap = await fb.getDocs(q);
+                    const rows = [];
+                    qSnap.forEach(function (d) {
+                        const data = d.data();
+                        if (data && typeof data.score === 'number') rows.push({ id: d.id, alias: data.alias || 'OPERATIVE', score: data.score });
+                    });
+                    if (rows.length) renderLeaderboard(rows, uid, state.alias, true);
+                } catch (err) {
+                    /* Graceful fallback to LOCAL MODE already rendered above */
+                }
+            }
+
+            /* ==========================================================
+               6. SHARE & EVENT WIRING
+               ========================================================== */
+            testLeftBtn.addEventListener('click', function () {
+                playCalibration(-1);
+                testLeftBtn.classList.add('pinging');
+                vibrate(14);
+                setTimeout(function () { testLeftBtn.classList.remove('pinging'); }, 260);
+            });
+
+            testRightBtn.addEventListener('click', function () {
+                playCalibration(1);
+                testRightBtn.classList.add('pinging');
+                vibrate(14);
+                setTimeout(function () { testRightBtn.classList.remove('pinging'); }, 260);
+            });
+
+            cuePills.forEach(function (pill) {
+                pill.addEventListener('click', function () {
+                    ensureAudioUnlocked();
+                    state.cueMode = pill.getAttribute('data-cue');
+                    cuePills.forEach(function (p) { p.classList.toggle('active', p === pill); });
+                    playUiBeep(720, 0.06, 'triangle');
+                    vibrate(10);
+                });
+            });
+
+            aliasInput.addEventListener('change', function () { saveAlias(aliasInput.value); });
+            if (saveResultAliasBtn && resultAliasInput) {
+                saveResultAliasBtn.addEventListener('click', function () {
+                    saveAlias(resultAliasInput.value);
+                    saveResultAliasBtn.textContent = 'SAVED ✓';
+                    saveAndLoadLeaderboard(state.score, verdictBadge.textContent, 0);
+                    setTimeout(function () { saveResultAliasBtn.textContent = 'SAVE TAG'; }, 1400);
+                });
+            }
+            aliasChip.addEventListener('click', function () {
+                const entered = window.prompt('Enter your 247 Esports callsign (2-16 chars):', state.alias);
+                if (entered !== null) {
+                    saveAlias(entered);
+                    aliasInput.value = state.alias;
+                }
+            });
+
+            muteBtn.addEventListener('click', function () {
+                state.muted = !state.muted;
+                muteBtn.classList.toggle('muted', state.muted);
+                muteBtn.classList.toggle('active', !state.muted);
+                muteBtn.setAttribute('aria-pressed', String(state.muted));
+                muteBtn.textContent = state.muted ? '🔇 MUTED' : '🔊 ON';
+                if (!state.muted) playUiBeep(740, 0.06, 'triangle');
+            });
+
+            hapticBtn.addEventListener('click', function () {
+                state.hapticOn = !state.hapticOn;
+                hapticBtn.classList.toggle('active', state.hapticOn);
+                hapticBtn.classList.toggle('muted', !state.hapticOn);
+                hapticBtn.setAttribute('aria-pressed', String(state.hapticOn));
+                if (state.hapticOn) vibrate(15);
+            });
+
+            startBtn.addEventListener('click', startGauntlet);
+            retryBtn.addEventListener('click', startGauntlet);
+            backSetupBtn.addEventListener('click', function () {
+                clearAllTimers();
+                showScreen(screenSetup);
+                playUiBeep(520, 0.06, 'triangle');
+            });
+
+            wedgeBtns.forEach(function (btn) {
+                btn.addEventListener('pointerdown', function (e) {
+                    e.preventDefault();
+                    handleWedgeTap(btn.getAttribute('data-dir'));
+                });
+            });
+
+            compassHub.addEventListener('pointerdown', function (e) {
+                e.preventDefault();
+                if (!state.accepting || state.replaysLeft <= 0) return;
+                state.replaysLeft -= 1;
+                playSpatialCue(state.activeCueDir, state.activeCueSound);
+                vibrate(10);
+                cueBanner.textContent = 'REPLAYED CUE // LOCKING TARGET...';
+            });
+
+            /* Keyboard support for desktop testing */
+            document.addEventListener('keydown', function (e) {
+                if (!screenPlay.classList.contains('active') || !state.accepting) return;
+                const k = e.key.toLowerCase();
+                if (k === 'q' || k === 'a' || e.key === 'ArrowLeft') handleWedgeTap('L');
+                else if (k === 'e' || k === 'd' || e.key === 'ArrowRight') handleWedgeTap('R');
+                else if (k === 'z' || k === '1' || e.key === 'ArrowDown') handleWedgeTap('RL');
+                else if (k === 'c' || k === '3') handleWedgeTap('RR');
+                else if (k === ' ') compassHub.dispatchEvent(new PointerEvent('pointerdown'));
+            });
+
+            shareBtn.addEventListener('click', async function () {
+                const verdict = verdictBadge.textContent;
+                const avgTxt = state.rtList.length ? Math.round(state.rtList.reduce(function (a, b) { return a + b; }, 0) / state.rtList.length) + 'ms' : '--';
+                const text = '🎧 I scored ' + state.score + ' PTS (' + state.hits + '/10 • ' + avgTxt + ' avg) — [' + verdict + '] in the 247 Esports 3D Audio Clutch Test! Beat me or check your earbuds 👉 ' + SUBDOMAIN_URL;
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: '247 Audio Clutch Test', text: text, url: SUBDOMAIN_URL });
+                        return;
+                    } catch (err) {}
+                }
+                try {
+                    if (navigator.clipboard) await navigator.clipboard.writeText(text);
+                } catch (e) {}
+                window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+                shareBtn.textContent = 'CHALLENGE COPIED & OPENED ✓';
+                setTimeout(function () { shareBtn.textContent = 'CHALLENGE SQUAD ON WHATSAPP ⚡'; }, 1800);
+            });
+
+            /* Bootstrap initial state */
+            loadAlias();
+        })();
+    </script>
+</body>
+</html>

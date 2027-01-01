@@ -3,11 +3,30 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isValidGame(gameId) {
+    function isMainHubGame(gameId) {
       return gameId in ['bgmi', 'codm', 'fcm', 'deadpool'];
     }
 
-    function maxScoreForGame(gameId) {
+    function isReflexBoard(gameId) {
+      return gameId in ['reflex_reaction', 'reflex_flick15', 'reflex_jitter12'];
+    }
+
+    function isHackBoard(gameId) {
+      return gameId in ['hack_rookie', 'hack_pro', 'hack_master'];
+    }
+
+    function isValidGame(gameId) {
+      return isMainHubGame(gameId)
+          || gameId == 'audio_clutch'
+          || isReflexBoard(gameId)
+          || isHackBoard(gameId);
+    }
+
+    function isLowerScoreBetter(gameId) {
+      return gameId in ['reflex_reaction', 'reflex_flick15', 'hack_rookie', 'hack_pro', 'hack_master'];
+    }
+
+    function maxScoreForMainGame(gameId) {
       return gameId == 'bgmi'     ? 20000
            : gameId == 'codm'     ? 20000
            : gameId == 'fcm'      ? 25000
@@ -15,20 +34,73 @@ service cloud.firestore {
            : 0;
     }
 
-    function hasExactScoreFields(data) {
+    function isValidAlias(alias) {
+      return alias is string
+          && alias.trim().size() >= 2
+          && alias.trim().size() <= 16;
+    }
+
+    function isValidMainHubPayload(gameId, data) {
       return data.keys().hasAll(['alias', 'score', 'updatedAt'])
-          && data.keys().hasOnly(['alias', 'score', 'updatedAt']);
+          && data.keys().hasOnly(['alias', 'score', 'updatedAt'])
+          && isValidAlias(data.alias)
+          && data.score is int
+          && data.score >= 0
+          && data.score <= maxScoreForMainGame(gameId)
+          && data.updatedAt == request.time;
+    }
+
+    function isValidAudioPayload(data) {
+      return data.keys().hasAll(['alias', 'score', 'gameId', 'mode', 'updatedAt'])
+          && data.keys().hasOnly(['alias', 'score', 'gameId', 'mode', 'updatedAt'])
+          && isValidAlias(data.alias)
+          && data.gameId == 'audio'
+          && data.mode == 'clutch_10'
+          && data.score is int
+          && data.score >= 0
+          && data.score <= 8000
+          && data.updatedAt == request.time;
+    }
+
+    function isValidReflexPayload(gameId, data) {
+      return data.keys().hasAll(['alias', 'score', 'gameId', 'mode', 'grade', 'updatedAt'])
+          && data.keys().hasOnly(['alias', 'score', 'gameId', 'mode', 'grade', 'updatedAt'])
+          && isValidAlias(data.alias)
+          && data.gameId == 'reflex'
+          && data.grade in ['S+', 'S', 'A', 'B', 'C', 'D']
+          && data.score is int
+          && data.updatedAt == request.time
+          && (
+               (gameId == 'reflex_reaction' && data.mode == 'reaction' && data.score >= 50 && data.score <= 15000)
+            || (gameId == 'reflex_flick15'  && data.mode == 'flick15'  && data.score >= 500 && data.score <= 120000)
+            || (gameId == 'reflex_jitter12' && data.mode == 'jitter12' && data.score >= 0 && data.score <= 25000)
+          );
+    }
+
+    function isValidHackPayload(gameId, data) {
+      return data.keys().hasAll(['alias', 'score', 'gameId', 'difficulty', 'mistakes', 'updatedAt'])
+          && data.keys().hasOnly(['alias', 'score', 'gameId', 'difficulty', 'mistakes', 'updatedAt'])
+          && isValidAlias(data.alias)
+          && data.gameId == 'hack'
+          && data.mistakes is int
+          && data.mistakes >= 0
+          && data.mistakes <= 60
+          && data.score is int
+          && data.score >= 500
+          && data.score <= 180000
+          && data.updatedAt == request.time
+          && (
+               (gameId == 'hack_rookie' && data.difficulty == 'rookie')
+            || (gameId == 'hack_pro'    && data.difficulty == 'pro')
+            || (gameId == 'hack_master' && data.difficulty == 'master')
+          );
     }
 
     function isValidScorePayload(gameId, data) {
-      return hasExactScoreFields(data)
-          && data.alias is string
-          && data.alias.trim().size() >= 2
-          && data.alias.trim().size() <= 16
-          && data.score is int
-          && data.score >= 0
-          && data.score <= maxScoreForGame(gameId)
-          && data.updatedAt == request.time;
+      return (isMainHubGame(gameId) && isValidMainHubPayload(gameId, data))
+          || (gameId == 'audio_clutch' && isValidAudioPayload(data))
+          || (isReflexBoard(gameId) && isValidReflexPayload(gameId, data))
+          || (isHackBoard(gameId) && isValidHackPayload(gameId, data));
     }
 
     match /leaderboards/{gameId}/scores/{uid} {
@@ -43,7 +115,11 @@ service cloud.firestore {
                     && request.auth != null
                     && request.auth.uid == uid
                     && isValidScorePayload(gameId, request.resource.data)
-                    && request.resource.data.score > resource.data.score;
+                    && (
+                         isLowerScoreBetter(gameId)
+                           ? request.resource.data.score < resource.data.score
+                           : request.resource.data.score > resource.data.score
+                       );
 
       allow delete: if false;
     }
