@@ -1670,7 +1670,7 @@
         /* --- CLICKABLE SIDEKICK PORTAL BANNER --- */
         .sidekick-portal {
             display: grid;
-            grid-template-columns: 1fr 1.15fr;
+            grid-template-columns: 0.92fr 1.18fr;
             align-items: center;
             border-color: rgba(var(--active-rgb), 0.42);
         }
@@ -1807,22 +1807,43 @@
             pointer-events: none;
         }
 
+        .portal-phones-row {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+        }
+
         .portal-phone-frame {
             position: relative;
             z-index: 2;
-            width: 184px;
+            width: 168px;
             aspect-ratio: 9 / 17.5;
             padding: 7px;
             border-radius: 26px;
             background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(20, 24, 34, 0.92) 45%, rgba(var(--active-rgb), 0.22) 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.24);
             box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), 0 0 28px rgba(var(--active-rgb), 0.2);
-            transform: perspective(900px) rotateY(-8deg) rotateX(3deg);
+            transform: perspective(900px) rotateY(-8deg) rotateX(2deg);
             transition: transform 0.35s ease, box-shadow 0.35s ease;
+            flex-shrink: 0;
+        }
+
+        .portal-phone-frame.secondary {
+            border-color: rgba(16, 185, 129, 0.42);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), 0 0 28px rgba(16, 185, 129, 0.2);
+            transform: perspective(900px) rotateY(8deg) rotateX(2deg) translateY(8px);
         }
 
         .sidekick-portal:hover .portal-phone-frame {
             transform: perspective(900px) rotateY(-2deg) rotateX(0deg) translateY(-4px);
+        }
+
+        .sidekick-portal:hover .portal-phone-frame.secondary {
+            transform: perspective(900px) rotateY(2deg) rotateX(0deg) translateY(2px);
         }
 
         .portal-phone-screen {
@@ -2232,7 +2253,10 @@
             .console-info h2 { font-size: 1.65rem; }
             .console-info p { font-size: 0.78rem; }
             #deckHoloCanvas { height: 130px; }
-            .portal-phone-frame { width: 156px; transform: none; }
+            .portal-phones-row { gap: 12px; }
+            .portal-phone-frame,
+            .portal-phone-frame.secondary { width: clamp(118px, 37vw, 148px); transform: none; padding: 5px; border-radius: 20px; }
+            .portal-phone-frame .portal-phone-screen { border-radius: 16px; }
             .signal-actions-row .btn-active { flex: 1 1 100%; }
             .signal-actions-row .btn-glass { flex: 1 1 calc(50% - 5px); }
             .vision-section { padding: 12px 0 38px; }
@@ -2700,12 +2724,21 @@
 
                 <div class="portal-visual">
                     <img src="sidekick-banner.jpg" alt="" class="portal-bg-img" aria-hidden="true">
-                    <div class="portal-phone-frame">
-                        <div class="portal-phone-screen">
-                            <video id="sidekickVideo" autoplay loop muted playsinline preload="metadata" poster="screen-1.png">
-                                <source src="app-preview-10s.mp4" type="video/mp4">
-                            </video>
-                            <img id="sidekickShotImg" src="screen-1.png" alt="Sidekick App Screen Preview" class="hidden-media">
+                    <div class="portal-phones-row">
+                        <div class="portal-phone-frame">
+                            <div class="portal-phone-screen">
+                                <video id="sidekickVideo" autoplay loop muted playsinline preload="metadata" poster="screen-1.png">
+                                    <source src="app-preview-10s.mp4" type="video/mp4">
+                                </video>
+                                <img id="sidekickShotImg" src="screen-1.png" alt="Sidekick App Screen Preview" class="hidden-media">
+                            </div>
+                        </div>
+                        <div class="portal-phone-frame secondary">
+                            <div class="portal-phone-screen">
+                                <video id="sidekickFlowVideo" autoplay loop muted playsinline preload="metadata" poster="screen-2.png">
+                                    <source src="flow-4.mp4" type="video/mp4">
+                                </video>
+                            </div>
                         </div>
                     </div>
                     <div class="portal-screen-tabs" id="sidekickScreenTabs" role="tablist" aria-label="Preview Sidekick App Screens">
@@ -6361,9 +6394,20 @@
             /* --- 4C. Interactive Sidekick Device Preview Stage --- */
             (function initSidekickStage() {
                 const vid = document.getElementById('sidekickVideo');
+                const flowVid = document.getElementById('sidekickFlowVideo');
                 const img = document.getElementById('sidekickShotImg');
                 const tabs = document.querySelectorAll('.screen-tab-pill');
                 if (!vid || !img || !tabs.length) return;
+
+                function syncPlayback(playNow) {
+                    if (playNow) {
+                        if (!vid.classList.contains('hidden-media') && vid.paused) vid.play().catch(function () {});
+                        if (flowVid && flowVid.paused) flowVid.play().catch(function () {});
+                    } else {
+                        if (!vid.paused) vid.pause();
+                        if (flowVid && !flowVid.paused) flowVid.pause();
+                    }
+                }
 
                 tabs.forEach(function (tab) {
                     tab.addEventListener('click', function () {
@@ -6385,16 +6429,15 @@
                 });
 
                 window.__setSidekickStageVis = function (visNow) {
-                    if (!vid.classList.contains('hidden-media')) {
-                        if (visNow) vid.play().catch(function () {});
-                        else if (!vid.paused) vid.pause();
-                    }
+                    syncPlayback(Boolean(visNow));
                 };
                 document.addEventListener('visibilitychange', function () {
-                    if (!document.hidden && !vid.classList.contains('hidden-media')) {
-                        vid.play().catch(function () {});
-                    } else if (document.hidden && !vid.paused) {
-                        vid.pause();
+                    const sec = document.getElementById('sidekick-banner');
+                    const isFocused = sec && sec.classList.contains('is-active');
+                    if (!document.hidden && isFocused) {
+                        syncPlayback(true);
+                    } else if (document.hidden) {
+                        syncPlayback(false);
                     }
                 });
             })();
